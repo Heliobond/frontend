@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button, FormField, FormInput, FormSelect, sanitizeAmount } from '@/components'
 import {
@@ -105,12 +105,23 @@ export function OracleForms({
   const target = projects.find((p) => p.id === scoreId)
   const fundTarget = projects.find((p) => p.id === fundId)
 
-  // Inputs stay filled on failure, so the admin can retry. They clear only on success.
+  const currentScoreDraft = useRef({ id: scoreId, credit, green })
+  const currentFundDraft = useRef({ id: fundId, amount })
+  useLayoutEffect(() => {
+    currentScoreDraft.current = { id: scoreId, credit, green }
+  }, [scoreId, credit, green])
+  useLayoutEffect(() => {
+    currentFundDraft.current = { id: fundId, amount }
+  }, [fundId, amount])
+
+  // Clear only the exact draft that was submitted, so later edits survive confirmation.
   const submitScores = async () => {
     if (!target || !scoresValid || scoresDisabledReason || scorePending) return
+    const submittedDraft = currentScoreDraft.current
     setScorePending(true)
     try {
-      if (await onPushScores(scoreId, clampScore(credit), clampScore(green))) {
+      const succeeded = await onPushScores(scoreId, clampScore(credit), clampScore(green))
+      if (succeeded && currentScoreDraft.current === submittedDraft) {
         setCredit('')
         setGreen('')
       }
@@ -121,9 +132,12 @@ export function OracleForms({
 
   const submitFund = async () => {
     if (!fundTarget || !fundValid || fundPending) return
+    const submittedDraft = currentFundDraft.current
     setFundPending(true)
     try {
-      if (await onFund(fundId, amountN)) setAmount('')
+      if ((await onFund(fundId, amountN)) && currentFundDraft.current === submittedDraft) {
+        setAmount('')
+      }
     } finally {
       setFundPending(false)
     }
