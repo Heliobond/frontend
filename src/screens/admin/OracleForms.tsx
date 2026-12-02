@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button, FormField, FormInput, FormSelect, sanitizeAmount } from '@/components'
 import {
@@ -107,25 +107,23 @@ export function OracleForms({
 
   const currentScoreDraft = useRef({ id: scoreId, credit, green })
   const currentFundDraft = useRef({ id: fundId, amount })
-  currentScoreDraft.current = { id: scoreId, credit, green }
-  currentFundDraft.current = { id: fundId, amount }
+  useLayoutEffect(() => {
+    currentScoreDraft.current = { id: scoreId, credit, green }
+  }, [scoreId, credit, green])
+  useLayoutEffect(() => {
+    currentFundDraft.current = { id: fundId, amount }
+  }, [fundId, amount])
 
-  // Inputs stay filled on failure, so the admin can retry. They clear only on success.
+  // Clear only the exact draft that was submitted, so later edits survive confirmation.
   const submitScores = async () => {
     if (!target || !scoresValid || scoresDisabledReason || scorePending) return
     const submittedDraft = currentScoreDraft.current
     setScorePending(true)
     try {
-      if (await onPushScores(scoreId, clampScore(credit), clampScore(green))) {
-        const current = currentScoreDraft.current
-        if (
-          current.id === submittedDraft.id &&
-          current.credit === submittedDraft.credit &&
-          current.green === submittedDraft.green
-        ) {
-          setCredit('')
-          setGreen('')
-        }
+      const succeeded = await onPushScores(scoreId, clampScore(credit), clampScore(green))
+      if (succeeded && currentScoreDraft.current === submittedDraft) {
+        setCredit('')
+        setGreen('')
       }
     } finally {
       setScorePending(false)
@@ -137,11 +135,8 @@ export function OracleForms({
     const submittedDraft = currentFundDraft.current
     setFundPending(true)
     try {
-      if (await onFund(fundId, amountN)) {
-        const current = currentFundDraft.current
-        if (current.id === submittedDraft.id && current.amount === submittedDraft.amount) {
-          setAmount('')
-        }
+      if ((await onFund(fundId, amountN)) && currentFundDraft.current === submittedDraft) {
+        setAmount('')
       }
     } finally {
       setFundPending(false)

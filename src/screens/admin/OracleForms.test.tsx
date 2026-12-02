@@ -1,4 +1,4 @@
-import { screen, fireEvent } from '@testing-library/react'
+import { act, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from '@/test/bun'
 import type { RegistryEntry } from '@/data/admin'
 
@@ -40,6 +40,7 @@ await vi.mockModule(import.meta.resolve('@/components'), async (importOriginal) 
 
 const { render } = await import('@/test/render')
 const { OracleForms } = await import('./OracleForms')
+const noop = async () => true
 
 describe('OracleForms validation', () => {
   it('disables score submission when both fields are empty', () => {
@@ -297,24 +298,18 @@ describe('Issue #1008: preserve drafts during asynchronous submission', () => {
     fireEvent.change(inputs[0], { target: { value: '60' } })
     fireEvent.change(inputs[1], { target: { value: '70' } })
 
-    request.resolve(true)
+    await act(async () => request.resolve(true))
 
-    await waitFor(() => {
-      expect(inputs[0]).toHaveValue(60)
-      expect(inputs[1]).toHaveValue(70)
-    })
+    expect(onPushScores).toHaveBeenCalledWith(1, 40, 50)
+    expect(inputs[0]).toHaveValue(60)
+    expect(inputs[1]).toHaveValue(70)
   })
 
   it('does not clear a newly edited amount after an earlier request succeeds', async () => {
     const request = deferred<boolean>()
     const onFund = vi.fn(() => request.promise)
     render(
-      <OracleForms
-        projects={mockProjects}
-        liquid={50_000}
-        onPushScores={noop}
-        onFund={onFund}
-      />,
+      <OracleForms projects={mockProjects} liquid={50_000} onPushScores={noop} onFund={onFund} />,
     )
 
     const amountInput = screen.getByPlaceholderText('0.00')
@@ -322,9 +317,42 @@ describe('Issue #1008: preserve drafts during asynchronous submission', () => {
     fireEvent.click(screen.getByText('Fund from the vault'))
     fireEvent.change(amountInput, { target: { value: '2000' } })
 
-    request.resolve(true)
+    await act(async () => request.resolve(true))
 
-    await waitFor(() => expect(amountInput).toHaveValue('2000'))
+    expect(onFund).toHaveBeenCalledWith(1, 1000)
+    expect(amountInput).toHaveValue('2000')
+  })
+
+  it('keeps values after the current project changes during confirmation', async () => {
+    const request = deferred<boolean>()
+    const onPushScores = vi.fn(() => request.promise)
+    const { rerender } = render(
+      <OracleForms
+        projects={mockProjects}
+        liquid={50_000}
+        onPushScores={onPushScores}
+        onFund={noop}
+      />,
+    )
+    const inputs = screen.getAllByRole('spinbutton')
+    fireEvent.change(inputs[0], { target: { value: '40' } })
+    fireEvent.change(inputs[1], { target: { value: '50' } })
+    fireEvent.click(screen.getByText('Update on-chain scores'))
+
+    rerender(
+      <OracleForms
+        projects={[{ ...mockProjects[0], id: 2, name: 'Solar Beta' }]}
+        liquid={50_000}
+        onPushScores={onPushScores}
+        onFund={noop}
+      />,
+    )
+    await act(async () => request.resolve(true))
+
+    expect(onPushScores).toHaveBeenCalledWith(1, 40, 50)
+    expect(screen.getAllByRole('combobox')[0]).toHaveValue('2')
+    expect(inputs[0]).toHaveValue(40)
+    expect(inputs[1]).toHaveValue(50)
   })
 
   it('clears an unchanged draft after a successful request', async () => {
@@ -343,12 +371,11 @@ describe('Issue #1008: preserve drafts during asynchronous submission', () => {
     fireEvent.change(inputs[0], { target: { value: '40' } })
     fireEvent.change(inputs[1], { target: { value: '50' } })
     fireEvent.click(screen.getByText('Update on-chain scores'))
-    request.resolve(true)
+    await act(async () => request.resolve(true))
 
-    await waitFor(() => {
-      expect(inputs[0]).toHaveValue(null)
-      expect(inputs[1]).toHaveValue(null)
-    })
+    expect(onPushScores).toHaveBeenCalledWith(1, 40, 50)
+    expect(inputs[0]).toHaveValue(null)
+    expect(inputs[1]).toHaveValue(null)
   })
 
   it('preserves score and amount drafts when submission fails', async () => {
@@ -371,13 +398,15 @@ describe('Issue #1008: preserve drafts during asynchronous submission', () => {
     fireEvent.change(screen.getByPlaceholderText('0.00'), { target: { value: '1000' } })
     fireEvent.click(screen.getByText('Update on-chain scores'))
     fireEvent.click(screen.getByText('Fund from the vault'))
-    scoreRequest.resolve(false)
-    fundRequest.resolve(false)
-
-    await waitFor(() => {
-      expect(scoreInputs[0]).toHaveValue(40)
-      expect(scoreInputs[1]).toHaveValue(50)
-      expect(screen.getByPlaceholderText('0.00')).toHaveValue('1000')
+    await act(async () => {
+      scoreRequest.resolve(false)
+      fundRequest.resolve(false)
     })
+
+    expect(onPushScores).toHaveBeenCalledWith(1, 40, 50)
+    expect(onFund).toHaveBeenCalledWith(1, 1000)
+    expect(scoreInputs[0]).toHaveValue(40)
+    expect(scoreInputs[1]).toHaveValue(50)
+    expect(screen.getByPlaceholderText('0.00')).toHaveValue('1000')
   })
 })
