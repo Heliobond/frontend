@@ -180,7 +180,7 @@ const SUBDIVISION_CODES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 ])
 
 const ADDRESS_MAX_LENGTH = 200
-const ADDRESS_ALLOWED_CHARACTERS = /^[\p{L}\p{M}\p{N}\s,./#'&-]+$/u
+const ADDRESS_ALLOWED_CHARACTERS = /^[\p{L}\p{M}\p{N}\s,./#'\u2019&-]+$/u
 
 /** Addresses are validated by shape; database safety belongs to parameterized backend queries. */
 export function hasInvalidAddressCharacters(value: string): boolean {
