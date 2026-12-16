@@ -775,6 +775,22 @@ function WalletMenu({
           cursor: 'pointer',
         }}
       >
+        <span
+          aria-label="Primary wallet"
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: 10,
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em',
+            padding: '2px 6px',
+            borderRadius: 'var(--radius-pill)',
+            background: 'var(--solar)',
+            color: '#0b2b23',
+          }}
+        >
+          Primary
+        </span>
         <span style={{ fontFamily: 'var(--font-data)', fontSize: 13, color: 'var(--ink)' }}>
           {shortAddress(address)}
         </span>
