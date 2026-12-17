@@ -66,7 +66,9 @@ describe('Deposit — Live USDC Balance and Cap Enforcement (#698)', () => {
     const submitBtn = screen.getByRole('button', { name: /^invest$/i })
     expect(submitBtn).toHaveAttribute('aria-disabled', 'true')
     expect(submitBtn).toHaveAttribute('aria-describedby', 'deposit-submit-reason')
-    expect(screen.getByText('Amount exceeds your balance — use Max')).toBeInTheDocument()
+    expect(
+      screen.getByText('Amount exceeds your balance. Lower the amount or add USDC to your wallet.'),
+    ).toBeInTheDocument()
   })
 
   it('prevents continuation when wallet balance is less than minimum deposit', () => {
@@ -78,7 +80,9 @@ describe('Deposit — Live USDC Balance and Cap Enforcement (#698)', () => {
     expect(screen.queryByRole('button', { name: '100' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Max' })).not.toBeInTheDocument()
 
-    // Submit button shows the exceeds balance reason and is disabled
+    expect(
+      screen.getByText(/Add USDC to your wallet to meet the 100\.00 USDC minimum/),
+    ).toBeInTheDocument()
     const submitBtn = screen.getByRole('button', { name: /^invest$/i })
     expect(submitBtn).toHaveAttribute('aria-disabled', 'true')
 

@@ -220,7 +220,9 @@ export function Deposit({ onDone }: DepositProps) {
   const amountDisabledReason = paused
     ? t('vaultPaused')
     : balance !== null && (n > balance || balance < minDeposit)
-      ? t('reasonExceeds')
+      ? balance < minDeposit
+        ? t('reasonBalanceBelowMinimum', { min: formatDecimal(minDeposit, 2) })
+        : t('reasonExceeds')
       : n > maxTx
         ? t('amountExceedsPool')
         : n < minDeposit
