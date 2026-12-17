@@ -6,21 +6,21 @@
 
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { parseBunLock } from './lockfile-lint.mjs'
 
 /** Extract `name@version` of every entry in the `packages` section of a bun.lock. */
 export function parseBunLockPackages(text) {
-  const start = text.indexOf('"packages": {')
-  if (start === -1) throw new Error('bun.lock has no "packages" section')
+  const { packages } = parseBunLock(text)
+  if (!packages || typeof packages !== 'object' || Array.isArray(packages)) {
+    throw new Error('bun.lock has no "packages" section')
+  }
   const seen = new Map()
-  // Entries look like:  "key": ["name@version", "", {...}, "sha512-..."],
-  const re = /^\s{4}"[^"]+":\s*\["((?:@[^/"]+\/)?[^@"]+)@([^"]+)"/gm
-  re.lastIndex = start
-  let m
-  while ((m = re.exec(text))) {
-    const [, name, version] = m
-    // Skip non-registry resolutions (workspace:, github:, file:, link:, npm: aliases).
-    if (/^(workspace|github|git|file|link|npm):/.test(version)) continue
-    seen.set(`${name}@${version}`, { name, version })
+  for (const entry of Object.values(packages)) {
+    const ident = entry[0]
+    const match = /^((?:@[^/]+\/)?[^@/]+)@(\d[\w.+-]*)$/.exec(ident)
+    if (!match) continue
+    const [, name, version] = match
+    seen.set(ident, { name, version })
   }
   return [...seen.values()].sort((a, b) =>
     a.name === b.name ? a.version.localeCompare(b.version) : a.name.localeCompare(b.name),

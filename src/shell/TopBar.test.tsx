@@ -6,14 +6,15 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), prefetch: vi.fn(), refresh }),
 }))
 
+const wallet = {
+  connected: false,
+  address: null as string | null,
+  connecting: false,
+  isDemo: false,
+  disconnect: vi.fn(),
+}
 vi.mock('../wallet/WalletProvider', () => ({
-  useWallet: () => ({
-    connected: false,
-    address: null,
-    connecting: false,
-    isDemo: false,
-    disconnect: vi.fn(),
-  }),
+  useWallet: () => wallet,
   shortAddress: (address: string) => address,
 }))
 
@@ -149,4 +150,20 @@ describe('TopBar mobile navigation (#714, #1074)', () => {
     expect(screen.queryByRole('navigation', { name: 'Open site menu' })).not.toBeInTheDocument()
     expect(toggle).toHaveFocus()
   })
+})
+
+it('identifies the connected account as the active wallet', async () => {
+  wallet.connected = true
+  wallet.address = 'GBQHWXVZ2K4M6N8P3R5T7W9YA2C4E6G8J3L5Q7S9U2X4Z6B8D1F3H59XQ'
+  try {
+    render(<TopBar />)
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    const menu = await screen.findByRole('menu')
+
+    expect(within(menu).getByText(/Active wallet/)).toBeInTheDocument()
+    expect(within(menu).getByText(wallet.address)).toBeInTheDocument()
+  } finally {
+    wallet.connected = false
+    wallet.address = null
+  }
 })

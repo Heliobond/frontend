@@ -828,7 +828,7 @@ function WalletMenu({
             <span
               style={{ fontFamily: 'var(--font-body)', fontSize: 11.5, color: 'var(--ink-40)' }}
             >
-              {isDemo ? t('demoSession') : NETWORK_NAME}
+              {isDemo ? t('demoSession') : `${t('activeWallet')} · ${NETWORK_NAME}`}
             </span>
           </div>
           <div style={{ height: 1, background: 'var(--ink-12)', margin: '4px 0' }} />

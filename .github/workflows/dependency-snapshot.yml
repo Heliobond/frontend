@@ -16,19 +16,20 @@ jobs:
     name: submit bun.lock snapshot
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Fork pull requests get a read-only token and cannot submit snapshots.
+    # Fork pull requests use the read-only audit in dependency review.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Build snapshot from bun.lock
-        run: node scripts/bun-lock-snapshot.mjs bun.lock > snapshot.json
         env:
-          GITHUB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SNAPSHOT_REF: ${{ github.head_ref && format('refs/heads/{0}', github.head_ref) || github.ref }}
+        run: GITHUB_SHA="$(git rev-parse HEAD)" GITHUB_REF="$SNAPSHOT_REF" node scripts/bun-lock-snapshot.mjs bun.lock > snapshot.json
 
       - name: Submit snapshot
         env:
