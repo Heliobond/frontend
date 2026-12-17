@@ -47,7 +47,11 @@ export function buildSnapshot(packages, env = process.env) {
       correlator: `${env.GITHUB_WORKFLOW ?? 'bun-lock-snapshot'}_bun-lock`,
       id: String(env.GITHUB_RUN_ID ?? '0'),
     },
-    detector: { name: 'bun-lock-snapshot', version: '1.0.0', url: 'https://github.com/Heliobond/frontend' },
+    detector: {
+      name: 'bun-lock-snapshot',
+      version: '1.0.0',
+      url: 'https://github.com/Heliobond/frontend',
+    },
     scanned: new Date().toISOString(),
     manifests: {
       'bun.lock': {

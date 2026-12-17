@@ -21,13 +21,21 @@ describe('bun-lock-snapshot', () => {
   })
 
   test('maps packages to npm purls with an encoded scope', () => {
-    expect(toPurl({ name: '@adobe/css-tools', version: '4.5.0' })).toBe('pkg:npm/%40adobe/css-tools@4.5.0')
+    expect(toPurl({ name: '@adobe/css-tools', version: '4.5.0' })).toBe(
+      'pkg:npm/%40adobe/css-tools@4.5.0',
+    )
     expect(toPurl({ name: 'next', version: '16.4.2' })).toBe('pkg:npm/next@16.4.2')
   })
 
   test('builds a snapshot with the resolved versions', () => {
-    const snap = buildSnapshot(parseBunLockPackages(LOCK), { GITHUB_SHA: 'abc', GITHUB_REF: 'refs/heads/main', GITHUB_RUN_ID: '1' })
-    expect(snap.manifests['bun.lock'].resolved['next@16.4.2'].package_url).toBe('pkg:npm/next@16.4.2')
+    const snap = buildSnapshot(parseBunLockPackages(LOCK), {
+      GITHUB_SHA: 'abc',
+      GITHUB_REF: 'refs/heads/main',
+      GITHUB_RUN_ID: '1',
+    })
+    expect(snap.manifests['bun.lock'].resolved['next@16.4.2'].package_url).toBe(
+      'pkg:npm/next@16.4.2',
+    )
   })
 
   test('fails loudly when there is no packages section', () => {
