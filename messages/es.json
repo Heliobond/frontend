@@ -187,6 +187,9 @@
     "keepExploring": "Sigue explorando sin conectar"
   },
   "Explore": {
+    "demoFallback": "El catálogo en vivo no está disponible. Se muestran ejemplos de demostración.",
+    "retryLiveCatalog": "Reintentar catálogo en vivo",
+    "retryingLiveCatalog": "Reintentando…",
     "title": "Dónde trabaja el fondo",
     "sub": "Todos los proyectos que financia el fondo, con puntuaciones verificadas por el oráculo. Explora libremente: conectar una cartera viene después.",
     "searchLabel": "Buscar proyectos",

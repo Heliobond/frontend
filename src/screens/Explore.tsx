@@ -57,36 +57,42 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const filter = parseProjectTypeFilter(searchParams.get('type'))
   const [searchTerm, setSearchTerm] = useState('')
 
-  const loadInitialCatalog = useCallback(async (isRetry = false) => {
-    if (isRetry) {
-      setRetryingLive(true)
-    }
-    try {
-      const res = await getProjectsPaginated(1, 50)
-      setProjects(res.projects)
-      setTotal(res.total)
-      setHasMore(res.hasMore)
-      setPage(res.page ?? 1)
-      setDataSource(res.source)
-      setApiError(false)
-      setLoadMoreError(false)
-    } catch {
-      const fallback = selectProjects()
-      setProjects(fallback.slice(0, 50))
-      setTotal(fallback.length)
-      setHasMore(50 < fallback.length)
-      setPage(1)
-      setDataSource('demo')
-      setApiError(true)
-    } finally {
-      setLoading(false)
-      setRetryingLive(false)
-    }
+  const loadInitialCatalog = useCallback((isCurrent = () => true) => {
+    return getProjectsPaginated(1, 50)
+      .then((res) => {
+        if (!isCurrent()) return
+        setProjects(res.projects)
+        setTotal(res.total)
+        setHasMore(res.hasMore)
+        setPage(res.page ?? 1)
+        setDataSource(res.source)
+        setApiError(false)
+        setLoadMoreError(false)
+      })
+      .catch(() => {
+        if (!isCurrent()) return
+        const fallback = selectProjects()
+        setProjects(fallback.slice(0, 50))
+        setTotal(fallback.length)
+        setHasMore(50 < fallback.length)
+        setPage(1)
+        setDataSource('demo')
+        setApiError(true)
+      })
+      .finally(() => {
+        if (!isCurrent()) return
+        setLoading(false)
+        setRetryingLive(false)
+      })
   }, [])
 
   useEffect(() => {
     if (initialProjects !== undefined) return
-    void loadInitialCatalog(false)
+    let current = true
+    void loadInitialCatalog(() => current)
+    return () => {
+      current = false
+    }
   }, [initialProjects, loadInitialCatalog])
 
   const setFilterAndUrl = (next: ProjectType | 'All') => {
@@ -213,10 +219,13 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
             gap: 12,
           }}
         >
-          <span>Live catalog unavailable — showing bundled demo examples.</span>
+          <span>{t('demoFallback')}</span>
           <button
             type="button"
-            onClick={() => void loadInitialCatalog(true)}
+            onClick={() => {
+              setRetryingLive(true)
+              void loadInitialCatalog()
+            }}
             disabled={retryingLive}
             style={{
               height: 32,
@@ -232,7 +241,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
               opacity: retryingLive ? 0.7 : 1,
             }}
           >
-            {retryingLive ? 'Retrying…' : 'Retry live catalog'}
+            {retryingLive ? t('retryingLiveCatalog') : t('retryLiveCatalog')}
           </button>
         </div>
       )}

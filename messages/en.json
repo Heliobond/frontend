@@ -187,6 +187,9 @@
     "keepExploring": "Keep exploring without connecting"
   },
   "Explore": {
+    "demoFallback": "Live catalog unavailable — showing bundled demo examples.",
+    "retryLiveCatalog": "Retry live catalog",
+    "retryingLiveCatalog": "Retrying…",
     "title": "Where the pool works",
     "sub": "Every project the pool funds, with oracle-verified scores. Explore freely — connecting a wallet comes later.",
     "searchLabel": "Search projects",

@@ -187,6 +187,9 @@
     "keepExploring": "Continuer à explorer sans se connecter"
   },
   "Explore": {
+    "demoFallback": "Le catalogue en direct est indisponible. Des exemples de démonstration sont affichés.",
+    "retryLiveCatalog": "Réessayer le catalogue en direct",
+    "retryingLiveCatalog": "Nouvelle tentative…",
     "title": "Là où le pool agit",
     "sub": "Chaque projet financé par le pool, avec des scores vérifiés par l'oracle. Explorez librement — la connexion du portefeuille vient plus tard.",
     "searchLabel": "Rechercher",

@@ -187,6 +187,9 @@
     "keepExploring": "Continue explorando sem conectar"
   },
   "Explore": {
+    "demoFallback": "O catálogo ao vivo está indisponível. Exibindo exemplos de demonstração.",
+    "retryLiveCatalog": "Tentar carregar o catálogo ao vivo",
+    "retryingLiveCatalog": "Tentando novamente…",
     "title": "Explorar Projetos",
     "searchPlaceholder": "Buscar por nome do projeto ou localização...",
     "sub": "Todos os projetos que o pool financia, com notas verificadas pelo oráculo. Explore livremente — conectar a carteira vem depois.",
