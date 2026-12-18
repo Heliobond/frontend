@@ -76,7 +76,8 @@
       "retry": "Réessayer",
       "showDataTable": "Voir le tableau de données",
       "hideDataTable": "Masquer le tableau de données",
-      "dateColumn": "Date"
+      "dateColumn": "Date",
+      "demoUnavailable": "Les performances historiques ne sont pas disponibles en mode démo. Connectez un portefeuille réel pour consulter l’historique indexé."
     },
     "TransactionsDrawer": {
       "title": "Activité des transactions",
@@ -613,7 +614,9 @@
     "publishGoApply": "Aller à l'onglet Postuler",
     "publishUriRejected": "Le registre a refusé l'URI des métadonnées. Vérifiez sa longueur et son schéma.",
     "publishMaturityRejected": "Le registre a refusé la date d'échéance. Choisissez une date future.",
-    "publishFailed": "Le registre n'a pas accepté le projet. Réessayez."
+    "publishFailed": "Le registre n'a pas accepté le projet. Réessayez.",
+    "dashSampleBadge": "Données d’exemple",
+    "dashSampleNotice": "Aperçu d’un projet d’exemple — les données réelles des projets créateurs ne sont pas encore connectées. Les chiffres ci-dessous sont des données d’exemple intégrées, pas votre projet publié."
   },
   "ProjectDetail": {
     "notFoundTitle": "Projet introuvable",

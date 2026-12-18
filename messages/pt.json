@@ -76,7 +76,8 @@
       "retry": "Tentar novamente",
       "showDataTable": "Ver tabela de dados",
       "hideDataTable": "Ocultar tabela de dados",
-      "dateColumn": "Data"
+      "dateColumn": "Data",
+      "demoUnavailable": "O desempenho histórico não está disponível no modo demo. Conecte uma carteira real para ver o histórico indexado."
     },
     "TransactionsDrawer": {
       "title": "Atividade de transações",
@@ -613,7 +614,9 @@
     "publishGoApply": "Ir para a aba Candidatar-se",
     "publishUriRejected": "O registro rejeitou a URI dos metadados. Verifique o comprimento e o esquema.",
     "publishMaturityRejected": "O registro rejeitou a data de vencimento. Escolha uma data futura.",
-    "publishFailed": "O registro não aceitou o projeto. Tente novamente."
+    "publishFailed": "O registro não aceitou o projeto. Tente novamente.",
+    "dashSampleBadge": "Dados de exemplo",
+    "dashSampleNotice": "Prévia de projeto de exemplo — os dados reais de projetos de criadores ainda não estão conectados. Os números abaixo são dados de exemplo incluídos, não o seu projeto publicado."
   },
   "ProjectDetail": {
     "notFoundTitle": "Projeto não encontrado",

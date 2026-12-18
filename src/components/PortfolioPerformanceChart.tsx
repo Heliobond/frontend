@@ -98,7 +98,13 @@ function Series({
 }
 
 /** Historical portfolio value, return and yield from the indexed performance API. */
-export function PortfolioPerformanceChart({ address }: { address: string }) {
+export function PortfolioPerformanceChart({
+  address,
+  isDemo = false,
+}: {
+  address: string
+  isDemo?: boolean
+}) {
   const t = useTranslations('Components.PortfolioPerformanceChart')
   const locale = useLocale()
   const [points, setPoints] = useState<PortfolioPerformancePoint[]>([])
@@ -130,12 +136,13 @@ export function PortfolioPerformanceChart({ address }: { address: string }) {
   }
 
   useEffect(() => {
+    if (isDemo) return
     return loadPerformance(address)
-  }, [address])
+  }, [address, isDemo])
 
   const latest = points[points.length - 1]
-  const loading = loadedAddress !== address && failedAddress !== address
-  const failed = failedAddress === address
+  const loading = !isDemo && loadedAddress !== address && failedAddress !== address
+  const failed = !isDemo && failedAddress === address
 
   return (
     <section
@@ -159,7 +166,15 @@ export function PortfolioPerformanceChart({ address }: { address: string }) {
       >
         {t('title')}
       </h2>
-      {loading ? (
+      {isDemo ? (
+        <p
+          role="status"
+          data-testid="portfolio-performance-demo"
+          style={{ margin: 0, color: 'var(--ink-60)' }}
+        >
+          {t('demoUnavailable')}
+        </p>
+      ) : loading ? (
         <p aria-busy="true">{t('loading')}</p>
       ) : failed ? (
         <div role="alert">
