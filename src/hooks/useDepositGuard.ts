@@ -30,6 +30,11 @@ export interface PendingDeposit {
   address: string
 }
 
+/**
+ * Tracks a pending deposit in session storage to prevent duplicate submissions.
+ *
+ * @returns Helpers to read, mark, and clear the current in-flight deposit record.
+ */
 export function useDepositGuard() {
   /**
    * Mark a deposit as in-flight. Call this immediately before calling

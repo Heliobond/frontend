@@ -43,8 +43,10 @@ const ACTIVITY_EVENTS: (keyof WindowEventMap)[] = [
 ]
 
 /**
- * Hook for detecting user inactivity, providing a preemptive timeout warning,
- * and protecting against unsaved form data loss.
+ * Detects user inactivity and exposes warning/timeout controls for session expiry.
+ *
+ * @param options - Timeout, warning, throttling, and callback configuration.
+ * @returns Session warning state and actions to extend or expire the session.
  */
 export function useSessionTimeout({
   timeoutMs = DEFAULT_TIMEOUT_MS,

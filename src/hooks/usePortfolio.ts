@@ -40,10 +40,12 @@ interface ChainState {
 }
 
 /**
- * usePortfolio — drives investor portfolio metrics from the connected wallet's
- * live Soroban contract state (get_portfolio + claimable_yield) and indexed backend activity.
+ * Drives investor portfolio metrics from the connected wallet's live Soroban contract state.
  *
- * In demo mode or when no vault contract ID is configured, falls back seamlessly to demo fixtures.
+ * Falls back to demo fixtures when no vault contract is configured or demo mode is active.
+ *
+ * @param customAddress - Optional wallet address to load instead of the connected wallet.
+ * @returns Portfolio state, derived summaries, loading/error flags, and a refresh action.
  */
 export function usePortfolio(customAddress?: string): UsePortfolioResult {
   const { address: walletAddress, isDemo, connected } = useWallet()
