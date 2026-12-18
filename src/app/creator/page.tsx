@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Tag } from '@/components'
 import { CreatorApplication } from '@/screens/creator/CreatorApplication'
-import { ProjectBuilder } from '@/screens/creator/ProjectBuilder'
+import { ProjectBuilder, type PublishState } from '@/screens/creator/ProjectBuilder'
 import { CreatorDashboard } from '@/screens/creator/CreatorDashboard'
 import {
   INITIAL_APPLICATION_DRAFT,
@@ -39,6 +39,7 @@ function CreatorPageInner() {
   // mounted. The application and the project keep separate state so work in
   // one form can never overwrite the other.
   const [projectDraft, setProjectDraft] = useState<ProjectDraft>(INITIAL_PROJECT_DRAFT)
+  const [projectPublishState, setProjectPublishState] = useState<PublishState>({ status: 'idle' })
   const [applicationDraft, setApplicationDraft] =
     useState<ApplicationDraft>(INITIAL_APPLICATION_DRAFT)
 
@@ -124,6 +125,8 @@ function CreatorPageInner() {
         <ProjectBuilder
           draft={projectDraft}
           onDraftChange={setProjectDraft}
+          publishState={projectPublishState}
+          onPublishStateChange={setProjectPublishState}
           onApply={() => setTab('apply')}
         />
       )}

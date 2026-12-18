@@ -23,9 +23,8 @@ vi.mock('../lib/api', () => ({
 
 const { getAlerts, writeAlerts } = await import('../lib/yieldAlerts')
 const { selectProjects } = await import('../state/selectors')
-const { YieldAlertProvider, resolveAlertProjects, useYieldAlerts } = await import(
-  './YieldAlertProvider'
-)
+const { YieldAlertProvider, resolveAlertProjects, useYieldAlerts } =
+  await import('./YieldAlertProvider')
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <NextIntlClientProvider locale="en" messages={en}>
@@ -205,7 +204,12 @@ describe('YieldAlertProvider', () => {
 
   it('resolves live project IDs outside the initial catalog page via getProject (#1139)', async () => {
     const firstPageProject = makeLiveProject({ id: 101, credit: 50, green: 50 })
-    const secondPageProject = makeLiveProject({ id: 202, name: 'Page 2 Bond', credit: 96, green: 98 })
+    const secondPageProject = makeLiveProject({
+      id: 202,
+      name: 'Page 2 Bond',
+      credit: 96,
+      green: 98,
+    })
     getProjectsMock.mockResolvedValue([firstPageProject])
     getProjectMock.mockResolvedValue({ project: secondPageProject })
 

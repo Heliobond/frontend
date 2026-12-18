@@ -1,9 +1,17 @@
-import { describe, expect, it, vi } from '@/test/bun'
+import { afterEach, describe, expect, it, vi } from '@/test/bun'
 import en from '../../../messages/en.json'
+
+const CREATOR = 'GCOQ4JRRUC7SBUXLKYXFCZPJWTKDFTULI6DOGB75DZNAVGIST3BNC6UX'
+const TX_HASH = 'a'.repeat(64)
 
 const nav = {
   tab: 'build',
   replace: vi.fn(),
+}
+
+const wallet: { address: string | null; sign: ReturnType<typeof vi.fn> } = {
+  address: null,
+  sign: vi.fn(),
 }
 
 vi.mock('next/navigation', () => ({
@@ -18,10 +26,12 @@ vi.mock('next/navigation', () => ({
 }))
 
 vi.mock('@/wallet/WalletProvider', () => ({
-  useWallet: () => ({ address: null, sign: vi.fn() }),
+  useWallet: () => wallet,
 }))
 
-const { fireEvent, render, screen } = await import('@/test/render')
+const builders = await import('@/wallet/createProject')
+const { CreateProjectError } = builders
+const { act, fireEvent, render, screen, waitFor } = await import('@/test/render')
 const { default: CreatorPage } = await import('./page')
 
 function goTo(tab: string, rerender: (ui: React.ReactNode) => void) {
@@ -71,5 +81,93 @@ describe('creator workspace drafts', () => {
     })
     goTo('Apply', rerender)
     expect(screen.getByLabelText(en.Creator.fieldOrg)).toHaveValue('Valley Energy Cooperative')
+  })
+})
+
+describe('creator project publish across tab switches (#1140)', () => {
+  afterEach(() => {
+    wallet.address = null
+    vi.restoreAllMocks()
+  })
+
+  it('preserves an in-flight publish across tab switches and submits only once', async () => {
+    wallet.address = CREATOR
+    nav.tab = 'build'
+
+    let resolveSubmit!: (value: { projectId: number; hash: string }) => void
+    const submitPromise = new Promise<{ projectId: number; hash: string }>((resolve) => {
+      resolveSubmit = resolve
+    })
+
+    vi.spyOn(builders, 'simulateCreateProject').mockResolvedValue(42)
+    const submitSpy = vi.spyOn(builders, 'submitCreateProject').mockReturnValue(submitPromise)
+
+    const { rerender } = render(<CreatorPage />)
+
+    fireEvent.change(screen.getByLabelText(en.Creator.fieldMetadataUri), {
+      target: { value: 'ipfs://bafyproject' },
+    })
+
+    const publishButton = () => screen.getByRole('button', { name: en.Creator.publishCta })
+    await waitFor(() => expect(publishButton()).toBeEnabled())
+
+    fireEvent.click(publishButton())
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1))
+    expect(screen.getByRole('button', { name: en.Creator.publishing })).toBeDisabled()
+
+    // Switch away to Dashboard and return to Build while submission is still pending
+    goTo('Dashboard', rerender)
+    goTo('Build', rerender)
+
+    const pendingButton = screen.getByRole('button', { name: en.Creator.publishing })
+    expect(pendingButton).toBeDisabled()
+    fireEvent.click(pendingButton)
+    expect(submitSpy).toHaveBeenCalledTimes(1)
+
+    // Resolving the original submission updates the restored Build panel
+    await act(async () => {
+      resolveSubmit({ projectId: 42, hash: TX_HASH })
+      await submitPromise
+    })
+
+    expect(await screen.findByText('Project #42 is on-chain.')).toBeInTheDocument()
+    expect(submitSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('restores failure feedback when a publish rejects while on another tab', async () => {
+    wallet.address = CREATOR
+    nav.tab = 'build'
+
+    let rejectSubmit!: (reason?: unknown) => void
+    const submitPromise = new Promise<{ projectId: number; hash: string }>((_, reject) => {
+      rejectSubmit = reject
+    })
+
+    vi.spyOn(builders, 'simulateCreateProject').mockResolvedValue(42)
+    const submitSpy = vi.spyOn(builders, 'submitCreateProject').mockReturnValue(submitPromise)
+
+    const { rerender } = render(<CreatorPage />)
+
+    fireEvent.change(screen.getByLabelText(en.Creator.fieldMetadataUri), {
+      target: { value: 'ipfs://bafyproject' },
+    })
+
+    const publishButton = () => screen.getByRole('button', { name: en.Creator.publishCta })
+    await waitFor(() => expect(publishButton()).toBeEnabled())
+
+    fireEvent.click(publishButton())
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1))
+
+    goTo('Dashboard', rerender)
+
+    await act(async () => {
+      rejectSubmit(new CreateProjectError('uri', 'Error(Contract, #29)', 29))
+      await submitPromise.catch(() => {})
+    })
+
+    goTo('Build', rerender)
+
+    expect(await screen.findByText(en.Creator.publishUriRejected)).toBeInTheDocument()
+    expect(submitSpy).toHaveBeenCalledTimes(1)
   })
 })

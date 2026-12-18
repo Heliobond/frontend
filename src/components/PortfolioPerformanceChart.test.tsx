@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@/test/render'
+import { act, render, screen, waitFor } from '@/test/render'
 import { afterEach, describe, expect, it, vi } from '@/test/bun'
 import { PortfolioPerformanceChart } from './PortfolioPerformanceChart'
 
@@ -223,5 +223,121 @@ describe('PortfolioPerformanceChart', () => {
     expect(table).toHaveTextContent('4%')
     expect(table).toHaveTextContent('4.5%')
     expect(table).toHaveTextContent('5%')
+  })
+
+  it('ignores a stale retry for wallet A resolving after wallet B succeeds (#1141)', async () => {
+    const user = (await import('@testing-library/user-event')).default.setup()
+
+    let resolveRetryA!: (value: Response) => void
+    let resolveB!: (value: Response) => void
+    const retryAPromise = new Promise<Response>((resolve) => {
+      resolveRetryA = resolve
+    })
+    const bPromise = new Promise<Response>((resolve) => {
+      resolveB = resolve
+    })
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockReturnValueOnce(retryAPromise)
+      .mockReturnValueOnce(bPromise)
+
+    const { rerender } = render(<PortfolioPerformanceChart address="GWALLET_A" />)
+
+    expect(await screen.findByRole('button', { name: /Retry/i })).toBeInTheDocument()
+
+    // Start retry for wallet A while leaving it pending
+    await user.click(screen.getByRole('button', { name: /Retry/i }))
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+
+    // Switch to wallet B before A's retry settles
+    rerender(<PortfolioPerformanceChart address="GWALLET_B" />)
+    expect(fetchSpy).toHaveBeenCalledTimes(3)
+
+    // Resolve wallet B first
+    await act(async () => {
+      resolveB(
+        new Response(
+          JSON.stringify([
+            { timestamp: '2026-02-01T00:00:00Z', valueUsdc: 250, returnPct: 12, yieldPct: 6 },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      await bPromise
+    })
+
+    expect(await screen.findByText('250 USDC')).toBeInTheDocument()
+
+    // Now resolve wallet A's stale retry — B's chart must stay visible
+    await act(async () => {
+      resolveRetryA(
+        new Response(
+          JSON.stringify([
+            { timestamp: '2026-01-01T00:00:00Z', valueUsdc: 100, returnPct: 1, yieldPct: 2 },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      await retryAPromise
+    })
+
+    expect(screen.getByText('250 USDC')).toBeInTheDocument()
+    expect(screen.queryByText('100 USDC')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Loading/i)).not.toBeInTheDocument()
+  })
+
+  it('ignores an earlier overlapping retry for the same address (#1141)', async () => {
+    const user = (await import('@testing-library/user-event')).default.setup()
+
+    let resolveRetry1!: (value: Response) => void
+    let resolveRetry2!: (value: Response) => void
+    const retry1Promise = new Promise<Response>((resolve) => {
+      resolveRetry1 = resolve
+    })
+    const retry2Promise = new Promise<Response>((resolve) => {
+      resolveRetry2 = resolve
+    })
+
+    vi.spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockReturnValueOnce(retry1Promise)
+      .mockReturnValueOnce(retry2Promise)
+
+    render(<PortfolioPerformanceChart address="GWALLET_A" />)
+
+    const retryButton = await screen.findByRole('button', { name: /Retry/i })
+    await user.click(retryButton)
+    await user.click(retryButton)
+
+    await act(async () => {
+      resolveRetry2(
+        new Response(
+          JSON.stringify([
+            { timestamp: '2026-02-01T00:00:00Z', valueUsdc: 300, returnPct: 15, yieldPct: 7 },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      await retry2Promise
+    })
+
+    expect(await screen.findByText('300 USDC')).toBeInTheDocument()
+
+    await act(async () => {
+      resolveRetry1(
+        new Response(
+          JSON.stringify([
+            { timestamp: '2026-01-01T00:00:00Z', valueUsdc: 100, returnPct: 1, yieldPct: 2 },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      await retry1Promise
+    })
+
+    expect(screen.getByText('300 USDC')).toBeInTheDocument()
+    expect(screen.queryByText('100 USDC')).not.toBeInTheDocument()
   })
 })

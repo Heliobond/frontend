@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useMemo, useState, useEffect, type ReactNode } from 'react'
+import { useId, useMemo, useRef, useState, useEffect, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { ProjectCard, Tag, Card, UploadIcon, Button, AddressChip } from '@/components'
 import {
@@ -45,7 +45,7 @@ const MAX_FUNDING_GOAL_USD = 100_000_000
 /** Keeps the live preview, and its aria-live announcement, close behind typing. */
 const PREVIEW_DEBOUNCE_MS = 250
 
-type PublishState =
+export type PublishState =
   | { status: 'idle' }
   | { status: 'pending' }
   | { status: 'published'; projectId: number; hash: string }
@@ -61,6 +61,12 @@ export interface ProjectBuilderProps {
    */
   draft?: ProjectDraft
   onDraftChange?: (draft: ProjectDraft) => void
+  /**
+   * Publish state owned by the creator workspace so an in-flight publish
+   * operation and its result survive tab switches (#1140).
+   */
+  publishState?: PublishState
+  onPublishStateChange?: (state: PublishState) => void
 }
 
 /**
@@ -74,7 +80,13 @@ export interface ProjectBuilderProps {
  * repeats the contract's URI and maturity rules before any signature is asked
  * for, and a non-whitelisted wallet is sent to the Apply tab instead (#697).
  */
-export function ProjectBuilder({ onApply, draft, onDraftChange }: ProjectBuilderProps = {}) {
+export function ProjectBuilder({
+  onApply,
+  draft,
+  onDraftChange,
+  publishState,
+  onPublishStateChange,
+}: ProjectBuilderProps = {}) {
   const t = useTranslations('Creator')
   const tTransactions = useTranslations('Components.TransactionsDrawer')
   const tContract = useTranslations('ContractErrors')
@@ -93,7 +105,10 @@ export function ProjectBuilder({ onApply, draft, onDraftChange }: ProjectBuilder
   const [maturityTouched, setMaturityTouched] = useState(false)
   const [metadataHash, setMetadataHash] = useState<{ json: string; hash: Uint8Array } | null>(null)
   const [hashUnavailable, setHashUnavailable] = useState(false)
-  const [publish, setPublish] = useState<PublishState>({ status: 'idle' })
+  const [localPublish, setLocalPublish] = useState<PublishState>({ status: 'idle' })
+  const publish = publishState ?? localPublish
+  const setPublish = onPublishStateChange ?? setLocalPublish
+  const publishingRef = useRef(false)
   const explorerUrl = publish.status === 'published' ? getExplorerTxUrl(publish.hash) : undefined
   const goalErrorId = useId()
   const uriErrorId = useId()
@@ -227,8 +242,17 @@ export function ProjectBuilder({ onApply, draft, onDraftChange }: ProjectBuilder
   }
 
   const handlePublish = async () => {
-    if (!canPublish || !address || !currentHash || maturitySeconds === null) return
+    if (
+      !canPublish ||
+      publishingRef.current ||
+      !address ||
+      !currentHash ||
+      maturitySeconds === null
+    ) {
+      return
+    }
 
+    publishingRef.current = true
     setPublish({ status: 'pending' })
     try {
       // Preflight first: a wallet that isn't whitelisted must never see a
@@ -248,6 +272,8 @@ export function ProjectBuilder({ onApply, draft, onDraftChange }: ProjectBuilder
         problem: error instanceof CreateProjectError ? error.problem : 'contract',
         error,
       })
+    } finally {
+      publishingRef.current = false
     }
   }
 
