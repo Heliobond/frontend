@@ -65,7 +65,8 @@ const EVAL_INTERVAL_MS = 60_000
 export async function resolveAlertProjects(
   alerts: readonly YieldAlert[],
   loadCatalog: () => Promise<Project[]> = api.getProjects,
-  loadProject: ((id: number) => Promise<{ project: Project } | null>) | undefined = typeof api.getProject ===
+  loadProject:
+    ((id: number) => Promise<{ project: Project } | null>) | undefined = typeof api.getProject ===
   'function'
     ? api.getProject
     : undefined,

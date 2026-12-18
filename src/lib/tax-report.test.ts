@@ -102,9 +102,27 @@ describe('computeQuarterlyTaxReport', () => {
 
   it('skips events with impossible calendar dates and excludes them from totals and CSV (#1132)', () => {
     const report = computeQuarterlyTaxReport([
-      { id: 'bad-june', projectName: 'Solar Farm A', date: '2025-06-31', type: 'deposit', amountUSD: 500 },
-      { id: 'bad-feb', projectName: 'Solar Farm A', date: '2025-02-29', type: 'deposit', amountUSD: 250 },
-      { id: 'good-leap', projectName: 'Solar Farm A', date: '2024-02-29', type: 'deposit', amountUSD: 100 },
+      {
+        id: 'bad-june',
+        projectName: 'Solar Farm A',
+        date: '2025-06-31',
+        type: 'deposit',
+        amountUSD: 500,
+      },
+      {
+        id: 'bad-feb',
+        projectName: 'Solar Farm A',
+        date: '2025-02-29',
+        type: 'deposit',
+        amountUSD: 250,
+      },
+      {
+        id: 'good-leap',
+        projectName: 'Solar Farm A',
+        date: '2024-02-29',
+        type: 'deposit',
+        amountUSD: 100,
+      },
     ])
 
     expect(report.skippedCount).toBe(2)
