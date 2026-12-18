@@ -10,7 +10,7 @@ import { parseErrorCode } from '../lib/errorMessages'
 import { useWallet } from '../wallet/WalletProvider'
 import { TransactionPendingError } from '../wallet/transactions'
 import { useTransactionFee } from '../wallet/useTransactionFee'
-import { formatDecimal, parseAmount } from '../lib/format'
+import { formatDecimal, parseAmount, isAmbiguousAmountInput } from '../lib/format'
 import { addPendingClaim } from '../wallet/pendingClaims'
 import { getExplorerTxUrl } from '../config/network'
 import { useVault } from '../wallet/useVault'
@@ -99,6 +99,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
   const abortControllerRef = useRef<AbortController | null>(null)
 
   const n = parseAmount(amount)
+  const isAmountAmbiguous = isAmbiguousAmountInput(amount)
 
   const feeEstimate = useTransactionFee('withdraw', n, address, slippageTolerance)
   const feeLabel = feeEstimate.isPending
@@ -174,6 +175,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
               })}
               maxChipLabel={t('maxChip')}
               capActionLabel={t('withdrawMaxAvailable')}
+              invalid={isAmountAmbiguous}
             />
             {positionReady &&
               !limitsLoading &&
@@ -264,10 +266,10 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
                       cursor: 'pointer',
                     }}
                   >
-                    <option value={0.001}>{t('slippageOption', { value: '0.001' })}</option>
-                    <option value={0.005}>{t('slippageOption', { value: '0.005' })}</option>
-                    <option value={0.01}>{t('slippageOption', { value: '0.01' })}</option>
-                    <option value={0.02}>{t('slippageOption', { value: '0.02' })}</option>
+                    <option value={0.001}>{t('slippageOption', { value: 'v0001' })}</option>
+                    <option value={0.005}>{t('slippageOption', { value: 'v0005' })}</option>
+                    <option value={0.01}>{t('slippageOption', { value: 'v001' })}</option>
+                    <option value={0.02}>{t('slippageOption', { value: 'v002' })}</option>
                   </select>
                   <span style={{ color: 'var(--ink-40)', fontSize: 'var(--type-caption)' }}>
                     {t('minReturn', {
@@ -280,6 +282,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
             <WithdrawSubmitButton
               lockExpiresAt={lockExpiresAt}
               canWithdraw={
+                !isAmountAmbiguous &&
                 n >= minWithdrawUsdc &&
                 n <= vaultLiquid &&
                 n <= tierLimit &&
@@ -287,12 +290,18 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
                 !paused
               }
               canQueue={
-                n > vaultLiquid && n <= tierLimit && n <= userPosition && n <= maxTx && !paused
+                !isAmountAmbiguous &&
+                n > vaultLiquid &&
+                n <= tierLimit &&
+                n <= userPosition &&
+                n <= maxTx &&
+                !paused
               }
               disabled={
                 !positionReady ||
                 limitsLoading ||
                 Boolean(limitsError) ||
+                isAmountAmbiguous ||
                 n < minWithdrawUsdc ||
                 n > userPosition ||
                 n > tierLimit ||
@@ -313,7 +322,9 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
                         : undefined
               }
               reasonAfterLock={
-                n > userPosition
+                isAmountAmbiguous
+                  ? t('reasonInvalidAmount')
+                  : n > userPosition
                   ? t('reasonExceedsPosition')
                   : n > tierLimit
                     ? t('reasonExceedsTier')

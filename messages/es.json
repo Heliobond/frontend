@@ -278,7 +278,7 @@
     "priceFetched": "Precio obtenido",
     "networkFee": "Tarifa de red",
     "slippageTolerance": "Tolerancia al deslizamiento",
-    "slippageOption": "{value, select, 0.001 {0,1 %} 0.005 {0,5 % (predeterminado)} 0.01 {1 %} 0.02 {2 %} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0,1 %} v0005 {0,5 % (predeterminado)} v001 {1 %} v002 {2 %} other {{value}}}",
     "minShares": "Mín. de acciones: {amount} HBS",
     "rateStale": "Tasa actualizada hace {seconds} s — puede estar desactualizada. Actualiza antes de confirmar.",
     "rateLive": "Tasa en vivo — actualizada hace {seconds} s a las {time}",
@@ -297,7 +297,8 @@
     "amountExceedsPool": "El monto supera el límite del pool",
     "confirmedToastBody": "Inversión de {amount} USDC en el pool realizada con éxito.",
     "vaultPaused": "Bóveda en pausa",
-    "feeLabelEstimated": "{fee} XLM (máximo estimado)"
+    "feeLabelEstimated": "{fee} XLM (máximo estimado)",
+    "reasonInvalidAmount": "Ingresa un monto válido con un solo separador decimal."
   },
   "Portfolio": {
     "eyebrow": "Tu cartera",
@@ -371,7 +372,7 @@
     "reasonMin": "Introduce al menos {min} USDC",
     "cancel": "Cancelar",
     "pendingH1": "Procesando tu retirada",
-    "pendingSub": "Normalmente ~5 segundos en Stellar. tx 4d2c…9af1 ↗",
+    "pendingSub": "Normalmente ~5 segundos en Stellar.",
     "successH1": "Retirada liquidada",
     "successBody": "<num>${amount} USDC</num> van de camino a tu cartera. Gracias por formar parte del fondo.",
     "transactionHashLabel": "hash de transacción",
@@ -382,7 +383,7 @@
     "settledToast": "{amount} USDC está en camino a tu billetera.",
     "tierLimitExceeded": "El monto supera el límite máximo por niveles graduados (${limit}).",
     "slippageTolerance": "Tolerancia al deslizamiento",
-    "slippageOption": "{value, select, 0.001 {0,1 %} 0.005 {0,5 % (predeterminado)} 0.01 {1 %} 0.02 {2 %} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0,1 %} v0005 {0,5 % (predeterminado)} v001 {1 %} v002 {2 %} other {{value}}}",
     "minReturn": "Rendimiento mín.: {amount} USDC",
     "networkFee": "Tarifa de red: {fee}",
     "feeEstimatePending": "Estimación en curso",
@@ -402,7 +403,8 @@
     "queueLabel": "Encolar retiro por ${amount}",
     "failedToastBodyGeneric": "Error en la transacción — inténtalo de nuevo.",
     "liquidWarning": "El monto solicitado supera el saldo líquido disponible inmediatamente ({amount}). Tu retiro se colocará en la cola FIFO y podrá reclamarse una vez se reponga la liquidez de la bóveda.",
-    "warningLabel": "Advertencia:"
+    "warningLabel": "Advertencia:",
+    "reasonInvalidAmount": "Ingresa un monto válido con un solo separador decimal."
   },
   "Admin": {
     "eyebrow": "Heliobond interno",

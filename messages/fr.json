@@ -278,7 +278,7 @@
     "priceFetched": "Prix récupéré",
     "networkFee": "Frais de réseau",
     "slippageTolerance": "Tolérance au slippage",
-    "slippageOption": "{value, select, 0.001 {0,1 %} 0.005 {0,5 % (par défaut)} 0.01 {1 %} 0.02 {2 %} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0,1 %} v0005 {0,5 % (par défaut)} v001 {1 %} v002 {2 %} other {{value}}}",
     "minShares": "Parts min. : {amount} HBS",
     "rateStale": "Taux mis à jour il y a {seconds} s — peut être obsolète. Actualisez avant de confirmer.",
     "rateLive": "Taux en direct — mis à jour il y a {seconds} s à {time}",
@@ -297,7 +297,8 @@
     "amountExceedsPool": "Le montant dépasse la limite du pool",
     "confirmedToastBody": "Investissement de {amount} USDC dans le pool réussi.",
     "vaultPaused": "Coffre en pause",
-    "feeLabelEstimated": "{fee} XLM (maximum estimé)"
+    "feeLabelEstimated": "{fee} XLM (maximum estimé)",
+    "reasonInvalidAmount": "Saisissez un montant valide avec un seul séparateur décimal."
   },
   "Portfolio": {
     "eyebrow": "Votre portefeuille",
@@ -371,7 +372,7 @@
     "reasonMin": "Saisissez au moins {min} USDC",
     "cancel": "Annuler",
     "pendingH1": "Traitement de votre retrait",
-    "pendingSub": "Environ 5 secondes sur Stellar. tx 4d2c…9af1 ↗",
+    "pendingSub": "Environ 5 secondes sur Stellar.",
     "successH1": "Retrait réglé",
     "successBody": "<num>${amount} USDC</num> sont en route vers votre portefeuille. Merci de faire partie du pool.",
     "transactionHashLabel": "le hash de transaction",
@@ -382,7 +383,7 @@
     "settledToast": "{amount} USDC est en route vers votre portefeuille.",
     "tierLimitExceeded": "Le montant dépasse la limite de palier gradué maximale ({limit} $).",
     "slippageTolerance": "Tolérance au slippage",
-    "slippageOption": "{value, select, 0.001 {0,1 %} 0.005 {0,5 % (par défaut)} 0.01 {1 %} 0.02 {2 %} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0,1 %} v0005 {0,5 % (par défaut)} v001 {1 %} v002 {2 %} other {{value}}}",
     "minReturn": "Rendement min. : {amount} USDC",
     "networkFee": "Frais de réseau : {fee}",
     "feeEstimatePending": "Estimation en cours",
@@ -402,7 +403,8 @@
     "queueLabel": "Mettre en file le retrait de {amount} $",
     "failedToastBodyGeneric": "Échec de la transaction — veuillez réessayer.",
     "liquidWarning": "Le montant demandé dépasse la liquidité disponible immédiatement ({amount}). Votre retrait sera placé dans la file FIFO et pourra être réclamé une fois la liquidité du coffre reconstituée.",
-    "warningLabel": "Avertissement :"
+    "warningLabel": "Avertissement :",
+    "reasonInvalidAmount": "Saisissez un montant valide avec un seul séparateur décimal."
   },
   "Admin": {
     "eyebrow": "Heliobond interne",

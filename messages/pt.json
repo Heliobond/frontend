@@ -278,7 +278,7 @@
     "priceFetched": "Preço obtido",
     "networkFee": "Taxa de rede",
     "slippageTolerance": "Tolerância ao slippage",
-    "slippageOption": "{value, select, 0.001 {0,1%} 0.005 {0,5% (padrão)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0,1%} v0005 {0,5% (padrão)} v001 {1%} v002 {2%} other {{value}}}",
     "minShares": "Mín. de cotas: {amount} HBS",
     "rateStale": "Taxa atualizada há {seconds}s — pode estar desatualizada. Atualize antes de confirmar.",
     "rateLive": "Taxa ao vivo — atualizada há {seconds}s às {time}",
@@ -297,7 +297,8 @@
     "amountExceedsPool": "O valor excede o limite do pool",
     "confirmedToastBody": "Investimento de {amount} USDC no pool realizado com sucesso.",
     "vaultPaused": "Cofre pausado",
-    "feeLabelEstimated": "{fee} XLM (máximo estimado)"
+    "feeLabelEstimated": "{fee} XLM (máximo estimado)",
+    "reasonInvalidAmount": "Insira um valor válido com um único separador decimal."
   },
   "Portfolio": {
     "eyebrow": "Seu portfólio",
@@ -371,7 +372,7 @@
     "reasonMin": "Insira pelo menos {min} USDC",
     "cancel": "Cancelar",
     "pendingH1": "Processando seu saque",
-    "pendingSub": "Normalmente ~5 segundos na Stellar. tx 4d2c…9af1 ↗",
+    "pendingSub": "Normalmente ~5 segundos na Stellar.",
     "successH1": "Saque liquidado",
     "successBody": "<num>${amount} USDC</num> está a caminho da sua carteira. Obrigado por fazer parte do pool.",
     "transactionHashLabel": "hash da transação",
@@ -382,7 +383,7 @@
     "settledToast": "{amount} USDC está a caminho da sua carteira.",
     "tierLimitExceeded": "O valor excede o limite máximo por faixa graduada (${limit}).",
     "slippageTolerance": "Tolerância ao slippage",
-    "slippageOption": "{value, select, 0.001 {0,1%} 0.005 {0,5% (padrão)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0,1%} v0005 {0,5% (padrão)} v001 {1%} v002 {2%} other {{value}}}",
     "minReturn": "Retorno mín.: {amount} USDC",
     "networkFee": "Taxa de rede: {fee}",
     "feeEstimatePending": "Estimativa em andamento",
@@ -402,7 +403,8 @@
     "queueLabel": "Enfileirar saque de ${amount}",
     "failedToastBodyGeneric": "Falha na transação — tente novamente.",
     "liquidWarning": "O valor solicitado excede o saldo líquido disponível imediatamente ({amount}). Seu saque será colocado na fila FIFO e poderá ser resgatado assim que a liquidez do cofre for reposta.",
-    "warningLabel": "Aviso:"
+    "warningLabel": "Aviso:",
+    "reasonInvalidAmount": "Insira um valor válido com um único separador decimal."
   },
   "Admin": {
     "eyebrow": "Interno Heliobond",
