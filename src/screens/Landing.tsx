@@ -29,7 +29,7 @@ export function Landing({ onConnect, onExplore }: LandingProps) {
       {/* Hero */}
       <section
         className="hb-hero-grid hb-rise"
-        style={{ maxWidth: 1320, margin: '0 auto', padding: '64px 32px 40px' }}
+        style={{ maxWidth: 1320, margin: '0 auto', padding: '64px 24px 40px' }}
       >
         <div>
           <div className="hb-eyebrow" style={{ marginBottom: 20 }}>
@@ -71,7 +71,7 @@ export function Landing({ onConnect, onExplore }: LandingProps) {
           </div>
         </div>
 
-        <div className="hb-hero-helio" style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="hb-hero-helio" style={{ display: 'flex', justifyContent: 'center', maxWidth: '100%', overflow: 'hidden' }}>
           <LiveHelio size={380} motes={pool.projectsFunded} intensity={intensity} />
         </div>
       </section>

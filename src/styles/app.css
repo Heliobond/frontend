@@ -136,6 +136,17 @@
     grid-template-columns: 1fr;
   }
 
+  .hb-hero-grid .hb-hero-helio {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .hb-hero-grid .hb-hero-helio > * {
+    max-width: 100%;
+    width: auto;
+    height: auto;
+  }
+
   .hb-stat-block-row--stack {
     display: flex !important;
     flex-direction: column;
