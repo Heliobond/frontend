@@ -130,7 +130,7 @@ function CreatorPageInner() {
           onApply={() => setTab('apply')}
         />
       )}
-      {tab === 'dashboard' && <CreatorDashboard isSample />}
+      {tab === 'dashboard' && <CreatorDashboard />}
     </main>
   )
 }
