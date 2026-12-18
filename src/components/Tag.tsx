@@ -33,7 +33,7 @@ export function Tag({ selected = false, onClick, children, style, ref, ...rest }
         fontFamily: 'var(--font-body)',
         fontWeight: 500,
         fontSize: 'var(--type-small)',
-        color: selected ? 'var(--ink-strong, #1a1a1a)' : 'var(--ink)',
+        color: selected ? 'var(--ink)' : 'var(--ink)',
         background: selected
           ? 'var(--solar-12)'
           : hover && interactive

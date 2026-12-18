@@ -279,7 +279,13 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
           />
           {TYPES.map((ty) => (
             <Tag key={ty} selected={filter === ty} onClick={() => setFilterAndUrl(ty)}>
-              {ty === 'All' ? t('filterAll') : ty}
+              {ty === 'All'
+                ? t('filterAll')
+                : ty === 'Solar'
+                  ? t('filterSolar')
+                  : ty === 'Wind'
+                    ? t('filterWind')
+                    : t('filterHydro')}
             </Tag>
           ))}
         </div>
@@ -345,7 +351,16 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
               margin: 0,
             }}
           >
-            {t('emptySub', { filter: filter === 'All' ? t('filterAll') : filter })}
+            {t('emptySub', {
+                filter:
+                  filter === 'All'
+                    ? t('filterAll')
+                    : filter === 'Solar'
+                      ? t('filterSolar')
+                      : filter === 'Wind'
+                        ? t('filterWind')
+                        : t('filterHydro'),
+              })}
           </p>
           {hasMore && (
             <button
