@@ -217,9 +217,9 @@ export async function getProject(id: number): Promise<ProjectWithDetail | null> 
   }
 
   const mockProject = selectProjectById(id)
-  const mockDetail = selectProjectDetail(id)
 
   if (isDemoMode()) {
+    const mockDetail = selectProjectDetail(id)
     if (!mockProject || !mockDetail) return null
     return {
       project: mockProject,
@@ -235,13 +235,7 @@ export async function getProject(id: number): Promise<ProjectWithDetail | null> 
     const project = mapBackendProject(raw, mockProject)
     return {
       project,
-      detail: mockDetail
-        ? {
-            ...mockDetail,
-            priceHistory: [],
-            missingSections: [...(mockDetail.missingSections ?? []), 'priceHistory'],
-          }
-        : createBackendProjectDetail(project),
+      detail: createBackendProjectDetail(project),
       verifiedMetadata: 'unverified',
       source: 'backend',
     }

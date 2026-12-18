@@ -260,12 +260,13 @@ describe('getProject', () => {
     await expect(withTimeout(api, () => api.getProject(id))).rejects.toThrow()
   })
 
-  it('maps a backend project row onto the app shape', async () => {
+  it('maps a backend project row onto the app shape without leaking bundled detail fixtures', async () => {
     const api = await loadApi()
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse({ ...projectList([{ id, credit_quality: 77, green_impact: 88 }]).projects[0] }),
     )
     const result = await api.getProject(id)
+    expect(result?.source).toBe('backend')
     expect(result?.project).toMatchObject({
       id,
       credit: 77,
@@ -274,8 +275,14 @@ describe('getProject', () => {
       name: selectProjectById(id)?.name,
     })
     expect(result?.verifiedMetadata).toBe('unverified')
-    expect(result?.detail.priceHistory).toEqual([])
-    expect(result?.detail.missingSections).toContain('priceHistory')
+    expect(result?.detail).toMatchObject({
+      story: '',
+      creator: { name: '', verified: false, since: '' },
+      scoreHistory: { credit: [], green: [] },
+      fundingTimeline: [],
+      priceHistory: [],
+      missingSections: ['story', 'creator', 'scoreHistory', 'fundingTimeline', 'priceHistory'],
+    })
   })
 
   it('returns null when the backend has no such project', async () => {
