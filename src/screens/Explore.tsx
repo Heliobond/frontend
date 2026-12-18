@@ -57,7 +57,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const filter = parseProjectTypeFilter(searchParams.get('type'))
   const [searchTerm, setSearchTerm] = useState('')
 
-  const loadInitialCatalog = useCallback((isCurrent = () => true) => {
+  const loadInitialCatalog = useCallback((isCurrent: () => boolean = () => true) => {
     return getProjectsPaginated(1, 50)
       .then((res) => {
         if (!isCurrent()) return
