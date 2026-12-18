@@ -24,6 +24,19 @@ const CREATOR_APPLICATION_LIMITS = {
  * up front, a labelled form (never placeholder-as-label), an honest review
  * window, and a named-stage tracker so applicants always know where they stand.
  */
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value)
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      parsed.hostname.length > 0 &&
+      !/^\.+$/.test(parsed.hostname)
+    )
+  } catch {
+    return false
+  }
+}
+
 export interface CreatorApplicationProps {
   /** Where the tracker starts. */
   stage?: ApplicationStage
@@ -72,7 +85,7 @@ export function CreatorApplication({
 
   function handleSubmit() {
     const trimmedLinks = links.trim()
-    const hasValidLink = trimmedLinks.length === 0 || /^https?:\/\//i.test(trimmedLinks)
+    const hasValidLink = trimmedLinks.length === 0 || isValidHttpUrl(trimmedLinks)
     if (!canSubmit || !hasValidLink) {
       setLinkError(trimmedLinks.length > 0 && !hasValidLink ? 'Enter a valid URL.' : null)
       return
@@ -179,9 +192,11 @@ export function CreatorApplication({
             }}
             maxLength={CREATOR_APPLICATION_LIMITS.links}
             aria-invalid={linkError != null}
+            aria-describedby={linkError ? 'hb-links-error' : undefined}
           />
           {linkError && (
             <p
+              id="hb-links-error"
               role="alert"
               style={{
                 margin: 0,

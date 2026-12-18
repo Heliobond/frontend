@@ -1,4 +1,4 @@
-import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useState, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
 
 /**
  * Heliobond Tag — a selectable filter/category pill. Selected state uses a solar-tint fill paired with an ink label (color never alone).
@@ -8,13 +8,16 @@ export interface TagProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   selected?: boolean
   /** Tag text label or content. */
   children: ReactNode
+  /** Optional ref forwarded to the underlying button element. */
+  ref?: Ref<HTMLButtonElement>
 }
 
-export function Tag({ selected = false, onClick, children, style, ...rest }: TagProps) {
+export function Tag({ selected = false, onClick, children, style, ref, ...rest }: TagProps) {
   const [hover, setHover] = useState(false)
   const interactive = typeof onClick === 'function'
   return (
     <button
+      ref={ref}
       type="button"
       className="hb-tag"
       aria-pressed={interactive ? selected : undefined}

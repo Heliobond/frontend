@@ -136,6 +136,7 @@ export interface PaginatedProjectsResponse {
   page: number
   pageSize: number
   hasMore: boolean
+  source?: ProjectSource
 }
 
 /**
@@ -154,6 +155,7 @@ export async function getProjectsPaginated(
       page,
       pageSize,
       hasMore: pageResult.hasMore,
+      source: 'registry',
     }
   }
 
@@ -167,6 +169,7 @@ export async function getProjectsPaginated(
       page,
       pageSize,
       hasMore: start + pageSize < all.length,
+      source: 'demo',
     }
   }
 
@@ -181,6 +184,7 @@ export async function getProjectsPaginated(
       page,
       pageSize,
       hasMore: data.cursor !== undefined,
+      source: 'backend',
     }
   } catch (error) {
     if (error instanceof ApiError) throw error

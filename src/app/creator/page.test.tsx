@@ -171,3 +171,55 @@ describe('creator project publish across tab switches (#1140)', () => {
     expect(submitSpy).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('creator tabs keyboard navigation (#1144)', () => {
+  it('navigates Apply -> Build project -> Dashboard with arrow keys and exposes tabpanel association', () => {
+    nav.tab = 'apply'
+    const { rerender } = render(<CreatorPage />)
+
+    const applyTab = screen.getByRole('tab', { name: en.Creator.tabApply })
+    const buildTab = screen.getByRole('tab', { name: en.Creator.tabBuild })
+    const dashboardTab = screen.getByRole('tab', { name: en.Creator.tabDashboard })
+
+    expect(applyTab).toHaveAttribute('aria-selected', 'true')
+    expect(applyTab).toHaveAttribute('tabindex', '0')
+    expect(buildTab).toHaveAttribute('tabindex', '-1')
+    expect(dashboardTab).toHaveAttribute('tabindex', '-1')
+
+    const applyPanel = screen.getByRole('tabpanel')
+    expect(applyPanel).toHaveAttribute('id', applyTab.getAttribute('aria-controls'))
+    expect(applyPanel).toHaveAttribute('aria-labelledby', applyTab.getAttribute('id'))
+
+    applyTab.focus()
+    fireEvent.keyDown(applyTab, { key: 'ArrowRight' })
+    rerender(<CreatorPage />)
+
+    expect(document.activeElement).toBe(buildTab)
+    expect(buildTab).toHaveAttribute('aria-selected', 'true')
+    expect(buildTab).toHaveAttribute('tabindex', '0')
+    const buildPanel = screen.getByRole('tabpanel')
+    expect(buildPanel).toHaveAttribute('id', buildTab.getAttribute('aria-controls'))
+    expect(buildPanel).toHaveAttribute('aria-labelledby', buildTab.getAttribute('id'))
+
+    fireEvent.keyDown(buildTab, { key: 'ArrowRight' })
+    rerender(<CreatorPage />)
+
+    expect(document.activeElement).toBe(dashboardTab)
+    expect(dashboardTab).toHaveAttribute('aria-selected', 'true')
+    expect(dashboardTab).toHaveAttribute('tabindex', '0')
+    const dashboardPanel = screen.getByRole('tabpanel')
+    expect(dashboardPanel).toHaveAttribute('id', dashboardTab.getAttribute('aria-controls'))
+    expect(dashboardPanel).toHaveAttribute('aria-labelledby', dashboardTab.getAttribute('id'))
+
+    // Wrapping around and navigating backward
+    fireEvent.keyDown(dashboardTab, { key: 'ArrowRight' })
+    rerender(<CreatorPage />)
+    expect(document.activeElement).toBe(applyTab)
+    expect(applyTab).toHaveAttribute('aria-selected', 'true')
+
+    fireEvent.keyDown(applyTab, { key: 'ArrowLeft' })
+    rerender(<CreatorPage />)
+    expect(document.activeElement).toBe(dashboardTab)
+    expect(dashboardTab).toHaveAttribute('aria-selected', 'true')
+  })
+})

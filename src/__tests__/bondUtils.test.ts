@@ -26,6 +26,29 @@ describe('bondUtils', () => {
     expect(searchBondsByName(bonds, '')).toEqual(bonds)
   })
 
+  it('matches both accented and unaccented searches for names and locations while preserving spelling (#1146)', () => {
+    const accented = [
+      { id: '10', name: 'Ría de Vigo tidal array', location: 'Galicia, España' },
+      { id: '11', name: 'São Paulo Microgrid', location: 'São Paulo, Brazil' },
+      { id: '12', name: 'Atacama Solar', location: 'Málaga, Spain' },
+    ]
+
+    const byUnaccentedName = searchBondsByName(accented, 'ria de vigo')
+    expect(byUnaccentedName).toEqual([accented[0]])
+    expect(byUnaccentedName[0].name).toBe('Ría de Vigo tidal array')
+
+    const byAccentedName = searchBondsByName(accented, 'ría de vigo')
+    expect(byAccentedName).toEqual([accented[0]])
+
+    const byUnaccentedLocation = searchBondsByName(accented, 'espana')
+    expect(byUnaccentedLocation).toEqual([accented[0]])
+    expect(byUnaccentedLocation[0].location).toBe('Galicia, España')
+
+    expect(searchBondsByName(accented, 'sao paulo')).toEqual([accented[1]])
+    expect(searchBondsByName(accented, 'malaga')).toEqual([accented[2]])
+    expect(searchBondsByName(accented, 'MÁLAGA')).toEqual([accented[2]])
+  })
+
   it('stable sort handles ties by name then id', () => {
     const sorted = sortBondsByYield(bonds, 'asc')
     expect(sorted[0].name).toBe('SOLAR Fund')
