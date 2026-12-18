@@ -84,6 +84,23 @@
   max-width: 100%;
 }
 
+.hb-portfolio-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.hb-portfolio-action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
 /* --- Tablet ---------------------------------------------------------------- */
 @media (max-width: 960px) {
   .hb-how-grid {
@@ -99,6 +116,10 @@
   .hb-portfolio-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.hb-portfolio-main {
+  padding: 48px 32px 80px;
 }
 
 /* --- Phone ----------------------------------------------------------------- */
@@ -133,6 +154,21 @@
     white-space: normal !important;
     overflow-wrap: anywhere;
   }
+
+  .hb-portfolio-main {
+    padding: 32px 16px 64px;
+  }
+
+  .hb-portfolio-actions,
+  .hb-portfolio-action-buttons {
+    width: 100%;
+  }
+
+  .hb-portfolio-action-buttons > button {
+    flex: 1 1 auto;
+    max-width: 100%;
+    white-space: normal;
+  }
 }
 
 @media (max-width: 767px) {
@@ -147,27 +183,6 @@
 }
 
 /* --- Top-bar: replace desktop navigation with an accessible phone menu ----- */
-@media (max-width: 680px) {
-  .hb-topbar-nav {
-    display: none !important;
-  }
-  .hb-topbar {
-    gap: 12px;
-    padding: 0 16px;
-    height: 60px;
-  }
-  .hb-topbar__actions {
-    display: none !important;
-  }
-  .hb-mobile-menu-button {
-    display: inline-flex;
-    margin-inline-start: auto;
-  }
-  .hb-mobile-menu-panel {
-    display: flex;
-  }
-}
-
 .hb-mobile-menu-button {
   display: none;
   align-items: center;
@@ -195,6 +210,15 @@
   box-shadow: var(--shadow-md);
 }
 
+.hb-mobile-menu-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+}
+
 .hb-mobile-menu-link {
   display: block;
   width: 100%;
@@ -212,6 +236,27 @@
 .hb-mobile-menu-link:hover,
 .hb-mobile-menu-link:focus-visible {
   background: var(--ink-06);
+}
+
+@media (max-width: 680px) {
+  .hb-topbar-nav {
+    display: none !important;
+  }
+  .hb-topbar {
+    gap: 12px;
+    padding: 0 16px;
+    height: 60px;
+  }
+  .hb-topbar__actions {
+    display: none !important;
+  }
+  .hb-mobile-menu-button {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
+  .hb-mobile-menu-panel {
+    display: flex;
+  }
 }
 
 /* Form layout helper — stacks field wrappers with the design-system gap ------ */

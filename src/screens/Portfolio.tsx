@@ -65,7 +65,7 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
   const t = useTranslations('Portfolio')
   const tErrors = useTranslations('Errors')
   const locale = useLocale()
-  const { connected, connect, address, sign } = useWallet()
+  const { connected, connect, address, sign, isDemo } = useWallet()
   const { toast } = useToast()
 
   // Drive portfolio metrics dynamically from the connected wallet
@@ -147,7 +147,8 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
     return (
       <main
         id="main-content"
-        style={{ maxWidth: 1080, margin: '0 auto', padding: '48px 32px 80px' }}
+        className="hb-portfolio-main"
+        style={{ maxWidth: 1080, margin: '0 auto' }}
       >
         <Card
           style={{
@@ -183,7 +184,11 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
   const decimalPart = (you.value % 1).toFixed(2).slice(2)
 
   return (
-    <main id="main-content" style={{ maxWidth: 1080, margin: '0 auto', padding: '48px 32px 80px' }}>
+    <main
+      id="main-content"
+      className="hb-portfolio-main"
+      style={{ maxWidth: 1080, margin: '0 auto' }}
+    >
       {/* On-chain loading state banner */}
       {loading && !portfolio && (
         <Card data-testid="portfolio-loading" style={{ padding: 22, marginBottom: 28 }}>
@@ -252,7 +257,7 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
           marginBottom: 8,
         }}
       >
-        <div>
+        <div style={{ minWidth: 0, maxWidth: '100%' }}>
           <div className="hb-eyebrow" style={{ marginBottom: 14 }}>
             {t('eyebrow')}
           </div>
@@ -274,9 +279,9 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
             />
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div className="hb-portfolio-actions">
           <MemoizedHelio size={108} motes={you.backed} />
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div className="hb-portfolio-action-buttons">
             <Button variant="secondary" onClick={onWithdraw}>
               {t('withdraw')}
             </Button>
@@ -337,7 +342,7 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
         claimableYield={claimableYield}
         positionUnavailable={positionUnavailable}
       />
-      {address && <PortfolioPerformanceChart address={address} />}
+      {address && <PortfolioPerformanceChart address={address} isDemo={isDemo} />}
 
       {/* Pending queued withdrawals */}
       <Card style={{ padding: 22, marginBottom: 28 }}>

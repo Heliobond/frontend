@@ -117,6 +117,56 @@ export function TopBar() {
     return () => observer.disconnect()
   }, [pathname])
 
+  const activityControl = (connected || transactions.length > 0) && (
+    <button
+      type="button"
+      onClick={() => setDrawerOpen(true)}
+      aria-label={t('activityHistory')}
+      title={t('activityHistory')}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '6px 12px',
+        borderRadius: 'var(--radius-pill)',
+        border: pendingCount > 0 ? '1px solid rgba(59, 130, 246, 0.4)' : '1px solid var(--ink-12)',
+        background: pendingCount > 0 ? 'rgba(59, 130, 246, 0.1)' : 'var(--surface)',
+        color: pendingCount > 0 ? '#3b82f6' : 'var(--ink)',
+        fontFamily: 'var(--font-data)',
+        fontSize: 'var(--type-caption)',
+        fontWeight: 600,
+        cursor: 'pointer',
+        transition: 'all var(--dur-press) var(--ease-out)',
+      }}
+    >
+      {pendingCount > 0 && (
+        <span
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: '50%',
+            background: '#3b82f6',
+            animation: 'hb-pulse 1.4s ease-in-out infinite',
+          }}
+        />
+      )}
+      {pendingCount > 0 ? `${pendingCount} Pending` : 'Activity'}
+    </button>
+  )
+  const accountControl =
+    connected && address ? (
+      <WalletMenu address={address} isDemo={isDemo} syncing={syncing || restoring || connecting} />
+    ) : (
+      <Button
+        variant="primary"
+        size="md"
+        loading={(connecting || syncing || restoring) && networkOnline}
+        onClick={() => router.push('/connect')}
+      >
+        {t('connect')}
+      </Button>
+    )
+
   return (
     <>
       <header className="hb-topbar">
@@ -194,62 +244,8 @@ export function TopBar() {
 
           <PreferencesDropdown />
 
-          {(connected || transactions.length > 0) && (
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label={t('activityHistory')}
-              title={t('activityHistory')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 12px',
-                borderRadius: 'var(--radius-pill)',
-                border:
-                  pendingCount > 0
-                    ? '1px solid rgba(59, 130, 246, 0.4)'
-                    : '1px solid var(--ink-12)',
-                background: pendingCount > 0 ? 'rgba(59, 130, 246, 0.1)' : 'var(--surface)',
-                color: pendingCount > 0 ? '#3b82f6' : 'var(--ink)',
-                fontFamily: 'var(--font-data)',
-                fontSize: 'var(--type-caption)',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all var(--dur-press) var(--ease-out)',
-              }}
-            >
-              {pendingCount > 0 && (
-                <span
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    background: '#3b82f6',
-                    animation: 'hb-pulse 1.4s ease-in-out infinite',
-                  }}
-                />
-              )}
-              {pendingCount > 0 ? `${pendingCount} Pending` : 'Activity'}
-            </button>
-          )}
-
-          {connected && address ? (
-            <WalletMenu
-              address={address}
-              isDemo={isDemo}
-              syncing={syncing || restoring || connecting}
-            />
-          ) : (
-            <Button
-              variant="primary"
-              size="md"
-              loading={(connecting || syncing || restoring) && networkOnline}
-              onClick={() => router.push('/connect')}
-            >
-              {t('connect')}
-            </Button>
-          )}
+          {activityControl}
+          {accountControl}
         </div>
 
         <button
@@ -280,7 +276,11 @@ export function TopBar() {
                 {t(key)}
               </Link>
             ))}
-            <PreferencesDropdown />
+            <div className="hb-mobile-menu-actions">
+              <PreferencesDropdown />
+              {activityControl}
+              {accountControl}
+            </div>
           </nav>
         )}
         <TransactionsDrawer open={drawerOpen} onClose={closeDrawer} />

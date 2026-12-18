@@ -66,6 +66,7 @@
     "PortfolioPerformanceChart": {
       "title": "Portfolio performance",
       "loading": "Loading historical performance…",
+      "demoUnavailable": "Historical performance is unavailable in demo mode. Connect a live wallet to view indexed portfolio history.",
       "empty": "Historical performance will appear when indexed portfolio snapshots are available.",
       "failed": "Could not load historical performance. Check your connection and try again.",
       "retry": "Retry",
@@ -571,6 +572,8 @@
     "awaitingFunding": "awaiting funding",
     "fundingLabel": "$0 of ${goal}",
     "dashFunding": "Funding received from the pool",
+    "dashSampleBadge": "Sample data",
+    "dashSampleNotice": "Sample project preview — live creator project data is not connected yet. Figures shown below are bundled example data, not your published project.",
     "dashGoalDeployed": "{pct}% of your ${goal} goal deployed.",
     "dashOracleScores": "Oracle scores",
     "dashVerified": "verified {ago}",
