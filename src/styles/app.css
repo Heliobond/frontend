@@ -210,6 +210,15 @@
   box-shadow: var(--shadow-md);
 }
 
+.hb-mobile-menu-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+}
+
 .hb-mobile-menu-link {
   display: block;
   width: 100%;
