@@ -97,6 +97,8 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
 
   const mountedRef = useRef(true)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const didMountRef = useRef(false)
 
   const n = parseAmount(amount)
 
@@ -117,6 +119,14 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
     }
   }, [])
 
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
+    stepHeadingRef.current?.focus()
+  }, [step])
+
   const changeStep = (newStep: WithdrawStep) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
@@ -136,7 +146,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
       case 'amount':
         return (
           <div style={panel}>
-            <h1 style={hw}>{t('h1')}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={hw}>{t('h1')}</h1>
             <p>{t('networkFee', { fee: feeLabel })}</p>
             {txError && (
               <div
@@ -462,7 +472,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
               {t('pendingH1')}. {t('pendingSub')}
             </div>
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
-              <h1 style={hw} aria-hidden="true">
+              <h1 ref={stepHeadingRef} tabIndex={-1} style={hw}>
                 {t('pendingH1')}
               </h1>
               <p
@@ -498,7 +508,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
             >
               {isQueued ? 'Withdrawal queued' : t('successH1')}
             </div>
-            <h1 style={{ ...hw, textAlign: 'center' }}>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={{ ...hw, textAlign: 'center' }}>
               {isQueued ? 'Withdrawal queued' : t('successH1')}
             </h1>
             {isQueued ? (

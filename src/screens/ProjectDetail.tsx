@@ -164,26 +164,27 @@ export const ProjectDetail = memo(function ProjectDetail({
       <section
         style={{
           position: 'relative',
-          height: 280,
+          minHeight: 280,
           borderRadius: 'var(--radius-card)',
           background: detail.heroGradient,
           border: '1px solid var(--ink-12)',
           boxShadow: 'var(--shadow-sm)',
           overflow: 'hidden',
           marginBottom: 28,
+          padding: '16px 16px 56px 24px',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
         {/* Creator verification + watchlist toggle, top area */}
         <div
           style={{
-            position: 'absolute',
-            top: 16,
-            insetInlineStart: 16,
-            insetInlineEnd: 16,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
             gap: 12,
+            flexWrap: 'wrap',
+            marginBottom: 16,
           }}
         >
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -206,7 +207,7 @@ export const ProjectDetail = memo(function ProjectDetail({
               <Badge tone="neutral">{t('unverifiedMetadata')}</Badge>
             )}
           </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginInlineStart: 'auto' }}>
             <YieldAlertButton
               bondId={project.id}
               bondName={project.name}
@@ -220,10 +221,6 @@ export const ProjectDetail = memo(function ProjectDetail({
         {/* Project name, display font */}
         <h1
           style={{
-            position: 'absolute',
-            insetInlineStart: 24,
-            top: 64,
-            insetInlineEnd: 24,
             margin: 0,
             fontFamily: 'var(--font-display)',
             fontWeight: 800,
@@ -232,6 +229,7 @@ export const ProjectDetail = memo(function ProjectDetail({
             lineHeight: 1.1,
             color: 'var(--ink)',
             maxWidth: 560,
+            paddingInlineEnd: 8,
           }}
         >
           {project.name}
@@ -836,7 +834,8 @@ const ScoreColumn = memo(function ScoreColumn({
             fontFamily: 'var(--font-data)',
             fontSize: 'var(--type-fine)',
             color: 'var(--ink-40)',
-            whiteSpace: 'nowrap',
+            textAlign: 'center',
+            overflowWrap: 'anywhere',
           }}
         >
           {onChainNote}

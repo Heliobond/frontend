@@ -82,6 +82,8 @@ export function Deposit({ onDone }: DepositProps) {
   const [recurrenceDay, setRecurrenceDay] = useState(1)
   const [slippageTolerance, setSlippageTolerance] = useState(DEFAULT_SLIPPAGE_TOLERANCE)
   const priceFetchedAt = fetchedAt ?? new Date()
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const didMountRef = useRef(false)
 
   const n = parseAmount(amount)
   const isMemoValid = validateMemoLength(memo).valid
@@ -112,6 +114,14 @@ export function Deposit({ onDone }: DepositProps) {
       }
     }
   }, [])
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
+    stepHeadingRef.current?.focus()
+  }, [step])
 
   const changeStep = (newStep: DepositStep) => {
     // auto-scroll to first error when navigating to amount with error
@@ -258,7 +268,7 @@ export function Deposit({ onDone }: DepositProps) {
         return (
           <Panel>
             <form onSubmit={handleAmountSubmit} noValidate>
-              <h1 style={h1Style}>{t('amountH1')}</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1} style={h1Style}>{t('amountH1')}</h1>
               {txError && (
                 <div
                   id="deposit-form-error"
@@ -449,7 +459,7 @@ export function Deposit({ onDone }: DepositProps) {
       case 'review':
         return (
           <Panel>
-            <h1 style={h1Style}>{t('reviewH1', { amount: n })}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={h1Style}>{t('reviewH1', { amount: n })}</h1>
             {/* Warn if a prior deposit submission may still be processing (#433) */}
             {pendingDeposit && (
               <div
@@ -615,7 +625,11 @@ export function Deposit({ onDone }: DepositProps) {
                 {t('pendingH1')}. {t('pendingSub')}
               </div>
               <PendingDot />
-              <h1 style={{ ...h1Style, textAlign: 'center', marginTop: 18 }} aria-hidden="true">
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                style={{ ...h1Style, textAlign: 'center', marginTop: 18 }}
+              >
                 {t('pendingH1')}
               </h1>
               <p
@@ -663,7 +677,7 @@ export function Deposit({ onDone }: DepositProps) {
             <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 6px' }}>
               <Helio size={160} motes={projectsFunded} />
             </div>
-            <h1 style={{ ...h1Style, textAlign: 'center' }}>{t('successH1')}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={{ ...h1Style, textAlign: 'center' }}>{t('successH1')}</h1>
             <p
               style={{
                 fontFamily: 'var(--font-body)',
