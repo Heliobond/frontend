@@ -118,6 +118,10 @@
   }
 }
 
+.hb-portfolio-main {
+  padding: 48px 32px 80px;
+}
+
 /* --- Phone ----------------------------------------------------------------- */
 @media (max-width: 680px) {
   .hb-counter-grid,
@@ -152,7 +156,7 @@
   }
 
   .hb-portfolio-main {
-    padding: 32px 16px 64px !important;
+    padding: 32px 16px 64px;
   }
 
   .hb-portfolio-actions,

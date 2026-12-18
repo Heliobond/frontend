@@ -148,7 +148,7 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
       <main
         id="main-content"
         className="hb-portfolio-main"
-        style={{ maxWidth: 1080, margin: '0 auto', padding: '48px 32px 80px' }}
+        style={{ maxWidth: 1080, margin: '0 auto' }}
       >
         <Card
           style={{
@@ -187,7 +187,7 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
     <main
       id="main-content"
       className="hb-portfolio-main"
-      style={{ maxWidth: 1080, margin: '0 auto', padding: '48px 32px 80px' }}
+      style={{ maxWidth: 1080, margin: '0 auto' }}
     >
       {/* On-chain loading state banner */}
       {loading && !portfolio && (
