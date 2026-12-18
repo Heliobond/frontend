@@ -47,6 +47,43 @@ export interface TaxReportSummary {
 }
 
 const ACTIVITY_AMOUNT = /^[+-]?\$?((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?)(?:\s+(?:USD|USDC))?$/i
+const COST_BASIS_STRING = /^\+?\$?((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?)(?:\s+(?:USD|USDC))?$/i
+const ISO_DATE_PREFIX = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T\s])/
+const SLASH_YMD_PREFIX = /^(\d{4})\/(\d{1,2})\/(\d{1,2})(?:$|[T\s])/
+const SLASH_MDY_PREFIX = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:$|[T\s])/
+const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+}
+
+function isValidCalendarDate(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1) return false
+  const maxDay = month === 2 && isLeapYear(year) ? 29 : DAYS_IN_MONTH[month - 1]
+  return day <= maxDay
+}
+
+function parseCostBasis(value: unknown): number | undefined {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value >= 0 ? value : undefined
+  }
+  if (typeof value === 'string') {
+    const match = COST_BASIS_STRING.exec(value.trim())
+    if (!match) return undefined
+    const parsed = Number(match[1].replace(/,/g, ''))
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+  }
+  return undefined
+}
+
+function isValidBasis(costBasisUSD: unknown): costBasisUSD is number {
+  return typeof costBasisUSD === 'number' && Number.isFinite(costBasisUSD) && costBasisUSD >= 0
+}
+
+function isWithdrawalBasisUnavailable(event: InvestmentEvent): boolean {
+  if (event.type !== 'withdrawal') return false
+  return event.costBasisStatus === 'unavailable' || !isValidBasis(event.costBasisUSD)
+}
 
 /** Maps portfolio activity feed items into investment events for tax reporting. */
 export function activityToInvestmentEvents(activity: Activity[]): InvestmentEvent[] {
@@ -69,39 +106,30 @@ export function activityToInvestmentEvents(activity: Activity[]): InvestmentEven
       typeof amount === 'number' ? Math.abs(amount) : Number(digits?.replace(/,/g, ''))
 
     const itemWithBasis = item as Activity & {
-      costBasisUSD?: number
-      costBasis?: string | number
-      basis?: string | number
+      costBasisUSD?: unknown
+      costBasis?: unknown
+      basis?: unknown
     }
 
     let costBasisUSD: number | undefined
     let costBasisStatus: 'known' | 'unavailable' | 'estimated' | undefined
 
-    if (itemWithBasis.costBasisUSD !== undefined && itemWithBasis.costBasisUSD !== null) {
-      costBasisUSD = Number(itemWithBasis.costBasisUSD)
-      costBasisStatus = 'known'
-    } else if (itemWithBasis.costBasis !== undefined && itemWithBasis.costBasis !== null) {
-      const parsedBasis =
-        typeof itemWithBasis.costBasis === 'string'
-          ? itemWithBasis.costBasis.replace(/[^0-9.-]+/g, '')
-          : itemWithBasis.costBasis
-      costBasisUSD = Number.parseFloat(String(parsedBasis))
-      if (Number.isNaN(costBasisUSD)) {
+    const rawBasis =
+      itemWithBasis.costBasisUSD !== undefined && itemWithBasis.costBasisUSD !== null
+        ? itemWithBasis.costBasisUSD
+        : itemWithBasis.costBasis !== undefined && itemWithBasis.costBasis !== null
+          ? itemWithBasis.costBasis
+          : itemWithBasis.basis !== undefined && itemWithBasis.basis !== null
+            ? itemWithBasis.basis
+            : undefined
+
+    if (rawBasis !== undefined) {
+      const parsed = parseCostBasis(rawBasis)
+      if (parsed === undefined) {
         costBasisUSD = undefined
         costBasisStatus = 'unavailable'
       } else {
-        costBasisStatus = 'known'
-      }
-    } else if (itemWithBasis.basis !== undefined && itemWithBasis.basis !== null) {
-      const parsedBasis =
-        typeof itemWithBasis.basis === 'string'
-          ? itemWithBasis.basis.replace(/[^0-9.-]+/g, '')
-          : itemWithBasis.basis
-      costBasisUSD = Number.parseFloat(String(parsedBasis))
-      if (Number.isNaN(costBasisUSD)) {
-        costBasisUSD = undefined
-        costBasisStatus = 'unavailable'
-      } else {
+        costBasisUSD = parsed
         costBasisStatus = 'known'
       }
     } else if (type === 'deposit' || type === 'distribution') {
@@ -128,7 +156,22 @@ export function activityToInvestmentEvents(activity: Activity[]): InvestmentEven
 
 export function getQuarter(dateStr: string): { year: number; quarterNumber: 1 | 2 | 3 | 4 } | null {
   if (!dateStr || typeof dateStr !== 'string') return null
-  const date = new Date(dateStr)
+  const trimmed = dateStr.trim()
+  if (!trimmed) return null
+
+  const isoMatch = ISO_DATE_PREFIX.exec(trimmed) ?? SLASH_YMD_PREFIX.exec(trimmed)
+  if (isoMatch) {
+    const [, yearStr, monthStr, dayStr] = isoMatch
+    if (!isValidCalendarDate(Number(yearStr), Number(monthStr), Number(dayStr))) return null
+  } else {
+    const mdyMatch = SLASH_MDY_PREFIX.exec(trimmed)
+    if (mdyMatch) {
+      const [, monthStr, dayStr, yearStr] = mdyMatch
+      if (!isValidCalendarDate(Number(yearStr), Number(monthStr), Number(dayStr))) return null
+    }
+  }
+
+  const date = new Date(trimmed)
   if (Number.isNaN(date.getTime())) return null
   const month = date.getUTCMonth() // 0-11
   const quarterNumber = (Math.floor(month / 3) + 1) as 1 | 2 | 3 | 4
@@ -139,13 +182,11 @@ export function getQuarter(dateStr: string): { year: number; quarterNumber: 1 | 
 
 function realizedGain(event: InvestmentEvent): number | null {
   if (event.type === 'deposit') return 0
-  if (
-    event.type === 'withdrawal' &&
-    (event.costBasisUSD === undefined || event.costBasisStatus === 'unavailable')
-  ) {
+  if (isWithdrawalBasisUnavailable(event)) {
     return null
   }
-  return event.amountUSD - (event.costBasisUSD ?? 0)
+  const basis = isValidBasis(event.costBasisUSD) ? event.costBasisUSD : 0
+  return event.amountUSD - basis
 }
 
 export { realizedGain }
@@ -311,9 +352,7 @@ export function quarterlyReportToCsv(lines: QuarterlyTaxLine[]): string {
 
     // Event-level details for transparency and full audit trail
     for (const event of line.events) {
-      const isBasisUnavailable =
-        event.type === 'withdrawal' &&
-        (event.costBasisUSD === undefined || event.costBasisStatus === 'unavailable')
+      const isBasisUnavailable = isWithdrawalBasisUnavailable(event)
       detailRows.push(
         csvRow([
           line.quarter,
@@ -325,7 +364,9 @@ export function quarterlyReportToCsv(lines: QuarterlyTaxLine[]): string {
           event.projectName,
           event.type,
           event.amountUSD.toFixed(2),
-          isBasisUnavailable ? 'Unavailable' : (event.costBasisUSD ?? 0).toFixed(2),
+          isBasisUnavailable
+            ? 'Unavailable'
+            : (isValidBasis(event.costBasisUSD) ? event.costBasisUSD : 0).toFixed(2),
           event.date,
           event.id,
         ]),

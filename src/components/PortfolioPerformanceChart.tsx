@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { apiFetch } from '../lib/api'
 import { formatDate, formatNumber } from '../lib/format'
@@ -111,34 +111,33 @@ export function PortfolioPerformanceChart({
   const [loadedAddress, setLoadedAddress] = useState<string | null>(null)
   const [failedAddress, setFailedAddress] = useState<string | null>(null)
   const [showDataTable, setShowDataTable] = useState(false)
+  const requestIdRef = useRef(0)
 
-  const loadPerformance = (targetAddress: string) => {
-    let cancelled = false
+  const loadPerformance = useCallback((targetAddress: string) => {
+    const requestId = ++requestIdRef.current
     void apiFetch<unknown>(`/portfolio/${encodeURIComponent(targetAddress)}/performance`)
       .then((result) => {
-        if (!cancelled) {
-          const rows = Array.isArray(result) ? result.filter(isPoint) : []
-          setPoints(rows.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp)))
-          setLoadedAddress(targetAddress)
-          setFailedAddress(null)
-        }
+        if (requestIdRef.current !== requestId) return
+        const rows = Array.isArray(result) ? result.filter(isPoint) : []
+        setPoints(rows.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp)))
+        setLoadedAddress(targetAddress)
+        setFailedAddress(null)
       })
       .catch(() => {
-        if (!cancelled) {
-          setPoints([])
-          setLoadedAddress(null)
-          setFailedAddress(targetAddress)
-        }
+        if (requestIdRef.current !== requestId) return
+        setPoints([])
+        setLoadedAddress(null)
+        setFailedAddress(targetAddress)
       })
-    return () => {
-      cancelled = true
-    }
-  }
+  }, [])
 
   useEffect(() => {
     if (isDemo) return
-    return loadPerformance(address)
-  }, [address, isDemo])
+    loadPerformance(address)
+    return () => {
+      requestIdRef.current += 1
+    }
+  }, [address, isDemo, loadPerformance])
 
   const latest = points[points.length - 1]
   const loading = !isDemo && loadedAddress !== address && failedAddress !== address
