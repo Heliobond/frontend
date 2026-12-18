@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from '@/test/bun'
 import { restoreNodeGlobals } from '../../scripts/bun-test-setup'
+import { STELLAR_PRECISION } from '../lib/stellar/constants'
 import fs from 'node:fs'
 import path from 'node:path'
 import type * as StellarSdkTypes from '@stellar/stellar-sdk'
@@ -249,7 +250,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
     // Mock RPC simulation retval
     mockState.simulateTransaction.mockReset().mockResolvedValue({
       result: {
-        retval: sdk.nativeToScVal(10000000n, { type: 'i128' }),
+        retval: sdk.nativeToScVal(BigInt(STELLAR_PRECISION), { type: 'i128' }),
         auth: [],
       },
       minResourceFee: '100',
@@ -266,7 +267,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
     // Mock getTransaction polling
     mockState.getTransaction.mockReset().mockResolvedValue({
       status: sdk.rpc.Api.GetTransactionStatus.SUCCESS,
-      returnValue: sdk.nativeToScVal(10000000n, { type: 'i128' }),
+      returnValue: sdk.nativeToScVal(BigInt(STELLAR_PRECISION), { type: 'i128' }),
     })
 
     // Mock loadAccount
@@ -574,7 +575,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
         method: 'fund_project',
         args: [
           sdk.nativeToScVal(1n, { type: 'u64' }), // Invalid: contract expects u32
-          sdk.nativeToScVal(10000000n, { type: 'i128' }),
+          sdk.nativeToScVal(BigInt(STELLAR_PRECISION), { type: 'i128' }),
         ],
       }
 
