@@ -384,4 +384,59 @@ describe('Explore — pagination', () => {
     expect(screen.queryByText('Failed to load more projects')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /retry/i })).not.toBeInTheDocument()
   })
+
+  it('labels bundled examples as demo data when live loading fails and recovers on retry (#1142)', async () => {
+    const user = userEvent.setup()
+    mockGetProjectsPaginated.mockRejectedValueOnce(new Error('offline'))
+
+    render(<Explore onOpen={vi.fn()} />)
+
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0))
+    expect(screen.getByText('Demo data')).toBeInTheDocument()
+    expect(
+      screen.getByText(/live catalog unavailable — showing bundled demo examples/i),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/cached data/i)).not.toBeInTheDocument()
+
+    const retryBtn = screen.getByRole('button', { name: /retry live catalog/i })
+    expect(retryBtn).toBeInTheDocument()
+
+    const liveProjects = makeProjects(3)
+    mockGetProjectsPaginated.mockResolvedValueOnce({
+      projects: liveProjects,
+      total: liveProjects.length,
+      page: 1,
+      pageSize: 50,
+      hasMore: false,
+      source: 'backend',
+    })
+
+    await user.click(retryBtn)
+
+    await waitFor(() => expect(cards()).toHaveLength(3))
+    expect(cards()[0]).toHaveTextContent('Project 1')
+    expect(screen.queryByText('Demo data')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(/live catalog unavailable — showing bundled demo examples/i),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows demo badge without an error banner in intentional demo mode (#1142)', async () => {
+    const demoProjects = makeProjects(4)
+    mockGetProjectsPaginated.mockResolvedValueOnce({
+      projects: demoProjects,
+      total: demoProjects.length,
+      page: 1,
+      pageSize: 50,
+      hasMore: false,
+      source: 'demo',
+    })
+
+    render(<Explore onOpen={vi.fn()} />)
+
+    await waitFor(() => expect(cards()).toHaveLength(4))
+    expect(screen.getByText('Demo data')).toBeInTheDocument()
+    expect(screen.queryByText(/live catalog unavailable/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /retry live catalog/i })).not.toBeInTheDocument()
+  })
 })

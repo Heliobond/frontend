@@ -19,7 +19,13 @@ export function DemoDataBadge({
   source?: ProjectSource
   show?: boolean
 } & Record<string, unknown>) {
-  if (show === false || (show === undefined && !shouldShowDemoBadge(source))) return null
+  const isDemo =
+    show !== undefined
+      ? show
+      : source !== undefined
+        ? source === 'demo'
+        : shouldShowDemoBadge(source)
+  if (!isDemo) return null
   return (
     <Badge tone="testnet" {...props}>
       {children ?? 'Demo data'}

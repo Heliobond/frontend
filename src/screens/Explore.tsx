@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ProjectCard, Tag, WatchlistButton, DemoDataBadge } from '../components'
 import { type Project, type ProjectType } from '../data'
 import { selectProjects } from '../state/selectors'
-import { getProjectsPaginated } from '../lib/api'
+import { getProjectsPaginated, type ProjectSource } from '../lib/api'
 import { searchBondsByName } from '../lib/bondUtils'
 import { formatRelativeAge } from '../lib/format'
 
@@ -18,6 +18,7 @@ export interface ExploreProps {
   onOpen: (project: Project) => void
   initialProjects?: Project[]
   initialTotal?: number
+  initialSource?: ProjectSource
 }
 
 const TYPES: (ProjectType | 'All')[] = ['All', 'Solar', 'Wind', 'Hydro']
@@ -33,7 +34,7 @@ function parseProjectTypeFilter(value: string | null): ProjectType | 'All' {
  */
 const PAGE_SIZE = 12
 
-export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps) {
+export function Explore({ onOpen, initialProjects, initialTotal, initialSource }: ExploreProps) {
   const t = useTranslations('Explore')
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -49,29 +50,44 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState(false)
   const [apiError, setApiError] = useState(false)
+  const [retryingLive, setRetryingLive] = useState(false)
+  const [dataSource, setDataSource] = useState<ProjectSource | undefined>(initialSource)
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
   const [searchTerm, setSearchTerm] = useState('')
 
+  const loadInitialCatalog = useCallback(async (isRetry = false) => {
+    if (isRetry) {
+      setRetryingLive(true)
+    }
+    try {
+      const res = await getProjectsPaginated(1, 50)
+      setProjects(res.projects)
+      setTotal(res.total)
+      setHasMore(res.hasMore)
+      setPage(res.page ?? 1)
+      setDataSource(res.source)
+      setApiError(false)
+      setLoadMoreError(false)
+    } catch {
+      const fallback = selectProjects()
+      setProjects(fallback.slice(0, 50))
+      setTotal(fallback.length)
+      setHasMore(50 < fallback.length)
+      setPage(1)
+      setDataSource('demo')
+      setApiError(true)
+    } finally {
+      setLoading(false)
+      setRetryingLive(false)
+    }
+  }, [])
+
   useEffect(() => {
     if (initialProjects !== undefined) return
-    getProjectsPaginated(1, 50)
-      .then((res) => {
-        setProjects(res.projects)
-        setTotal(res.total)
-        setHasMore(res.hasMore)
-        setPage(res.page ?? 1)
-      })
-      .catch(() => {
-        const fallback = selectProjects()
-        setProjects(fallback.slice(0, 50))
-        setTotal(fallback.length)
-        setHasMore(50 < fallback.length)
-        setApiError(true)
-      })
-      .finally(() => setLoading(false))
-  }, [initialProjects])
+    void loadInitialCatalog(false)
+  }, [initialProjects, loadInitialCatalog])
 
   const setFilterAndUrl = (next: ProjectType | 'All') => {
     setVisibleCount(PAGE_SIZE)
@@ -139,7 +155,7 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
 
   return (
     <main id="main-content" style={{ maxWidth: 1320, margin: '0 auto', padding: '48px 32px 80px' }}>
-      <DemoDataBadge style={{ marginBottom: 16 }} />
+      <DemoDataBadge source={dataSource} style={{ marginBottom: 16 }} />
       <style>{`
         .hb-projects-grid > * {
           min-width: 0;
@@ -190,9 +206,34 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
             fontFamily: 'var(--font-body)',
             fontSize: 'var(--type-caption)',
             color: 'var(--ink-60)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12,
           }}
         >
-          Showing cached data — live API unavailable.
+          <span>Live catalog unavailable — showing bundled demo examples.</span>
+          <button
+            type="button"
+            onClick={() => void loadInitialCatalog(true)}
+            disabled={retryingLive}
+            style={{
+              height: 32,
+              padding: '0 14px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--ink)',
+              background: 'var(--surface)',
+              color: 'var(--ink)',
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-caption)',
+              fontWeight: 600,
+              cursor: retryingLive ? 'wait' : 'pointer',
+              opacity: retryingLive ? 0.7 : 1,
+            }}
+          >
+            {retryingLive ? 'Retrying…' : 'Retry live catalog'}
+          </button>
         </div>
       )}
 

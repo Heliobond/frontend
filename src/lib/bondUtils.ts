@@ -297,17 +297,24 @@ export function filterBondsByYield(bonds: Bond[], range: [number, number]): Bond
   return bonds.filter((b) => b.yield >= min && b.yield <= max)
 }
 
-// #363 -- case-insensitive search across name and optional location
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
+// #363, #1146 -- case- and accent-insensitive search across name and optional location
 export function searchBondsByName<T extends { name: string; location?: string }>(
   items: T[],
   query: string,
 ): T[] {
-  const q = query.trim().toLowerCase()
+  const q = normalizeSearchText(query.trim())
   if (!q) return items
   return items.filter(
     (item) =>
-      item.name.toLowerCase().includes(q) ||
-      (typeof item.location === 'string' && item.location.toLowerCase().includes(q)),
+      normalizeSearchText(item.name).includes(q) ||
+      (typeof item.location === 'string' && normalizeSearchText(item.location).includes(q)),
   )
 }
 
