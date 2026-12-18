@@ -317,6 +317,9 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
 
       {!loading && shown.length === 0 ? (
         <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
           style={{
             display: 'flex',
             flexDirection: 'column',
