@@ -186,6 +186,11 @@ export function evaluateAlerts(alerts: YieldAlert[], projects: Project[]): Trigg
   const now = Date.now()
   const COOLDOWN_MS = 60_000
 
+  const projectsById = new Map<number, Project>()
+  for (const project of projects) {
+    if (!projectsById.has(project.id)) projectsById.set(project.id, project)
+  }
+
   const triggered: TriggeredAlert[] = []
 
   for (const alert of alerts) {
@@ -193,7 +198,7 @@ export function evaluateAlerts(alerts: YieldAlert[], projects: Project[]): Trigg
     // before storage is re-read, and must never become a `below` notification.
     if (!isValidAlert(alert)) continue
 
-    const project = projects.find((p) => p.id === alert.bondId)
+    const project = projectsById.get(alert.bondId)
     if (!project) continue
 
     const currentYield = getEffectiveYield(project)
