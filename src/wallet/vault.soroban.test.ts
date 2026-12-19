@@ -21,6 +21,7 @@ const rpcMock = {
   sendTransaction: vi.fn(),
   getTransaction: vi.fn(),
   loadAccount: vi.fn(),
+  fetchBaseFee: vi.fn(),
   serverOptions: [] as unknown[],
 }
 
@@ -38,7 +39,7 @@ await vi.mockModule(import.meta.resolve('@stellar/stellar-sdk'), async (importOr
   }
   class HorizonServer {
     loadAccount = rpcMock.loadAccount
-    fetchBaseFee = vi.fn().mockResolvedValue(100)
+    fetchBaseFee = rpcMock.fetchBaseFee
   }
   return {
     ...actual,
@@ -156,6 +157,7 @@ beforeEach(() => {
   }))
   rpcMock.getTransaction.mockReset().mockResolvedValue({ status: 'SUCCESS' })
   rpcMock.loadAccount.mockReset().mockImplementation(async (id: string) => new Account(id, '41'))
+  rpcMock.fetchBaseFee.mockReset().mockResolvedValue(100)
   rpcMock.serverOptions.length = 0
   sign.mockClear()
 })
@@ -226,6 +228,18 @@ describe('signed transactions', () => {
     ).rejects.toThrow('Signing timed out')
     expect(store.getTransactions()).toEqual([])
     expect(rpcMock.sendTransaction).not.toHaveBeenCalled()
+  })
+
+  it('does not build or sign a transaction when Horizon fee stats are unavailable', async () => {
+    const vault = await loadVault()
+    rpcMock.fetchBaseFee.mockRejectedValue(new Error('Horizon fee stats unavailable'))
+
+    await expect(settle(vault.submitDeposit(100, USER, sign))).rejects.toThrow(
+      'Horizon fee stats unavailable',
+    )
+    expect(rpcMock.simulateTransaction).not.toHaveBeenCalled()
+    expect(sign).not.toHaveBeenCalled()
+    await expect(vault.estimateTransactionFee('deposit', 100, USER)).resolves.toBeNull()
   })
 
   it('returns an XLM estimate and reports simulation failure as unavailable', async () => {
