@@ -5,7 +5,7 @@
 // secret ships in the bundle (#588). With no backend configured the app falls
 // back to bundled demo data and shows a "Demo data" badge.
 
-import { type Project } from '../data'
+import { type Project, type RiskRating } from '../data'
 import { type ProjectDetail } from '../data/projectDetails'
 import { selectProjectById, selectProjectDetail, selectProjects } from '../state/selectors'
 import {
@@ -76,6 +76,9 @@ export const apiFetch = request
 export function mapBackendProject(raw: BackendProject, fallback?: Project): Project {
   const credit = Number(raw.credit_quality)
   const green = Number(raw.green_impact)
+  const rawRating = typeof raw.risk_rating === 'string' ? raw.risk_rating.toLowerCase() : undefined
+  const riskRating: RiskRating | undefined =
+    rawRating === 'low' || rawRating === 'medium' || rawRating === 'high' ? rawRating : undefined
   if (!fallback) {
     return {
       id: raw.id,
@@ -89,6 +92,7 @@ export function mapBackendProject(raw: BackendProject, fallback?: Project): Proj
       fundingGoal: 0,
       status: 'open',
       priceHistory: [],
+      ...(riskRating ? { riskRating } : {}),
     }
   }
   return {
@@ -96,6 +100,7 @@ export function mapBackendProject(raw: BackendProject, fallback?: Project): Proj
     id: raw.id,
     credit: Number.isFinite(credit) ? credit : fallback.credit,
     green: Number.isFinite(green) ? green : fallback.green,
+    ...(riskRating ? { riskRating } : {}),
   }
 }
 

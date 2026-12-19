@@ -29,6 +29,7 @@ import { OnChainPosition } from './OnChainPosition'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { getVirtualRange } from '../lib/virtualRange'
 import { PortfolioPerformanceChart } from '../components/PortfolioPerformanceChart'
+import { StatBlockSkeleton } from '../components/Skeleton'
 
 const MemoizedHelio = memo(Helio)
 
@@ -292,47 +293,57 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
         </div>
       </div>
 
-      {/* three always-visible figures */}
+      {/* three always-visible figures; skeletons until the first on-chain read (#1204) */}
       <div className="hb-figures-grid" style={{ margin: '28px 0' }}>
-        <Card style={{ padding: 22 }}>
-          <div data-testid="portfolio-shares">
-            <StatBlock
-              label={t('hbsHeld')}
-              value={formatNumber(Math.floor(you.hbs), { appLocale: locale })}
-              decimals={`.${(you.hbs % 1).toFixed(4).slice(2)}`}
-              size="md"
-            />
-          </div>
-        </Card>
-        <Card style={{ padding: 22 }}>
-          <div data-testid="portfolio-poolshare">
-            <StatBlock
-              label={t('poolShare')}
-              value={formatDecimal(you.poolSharePct, 2)}
-              unit="%"
-              size="md"
-            />
-          </div>
-        </Card>
-        {vaultLiquidity && (
-          <Card style={{ padding: 22 }}>
-            <MemoizedLiquidityMeter
-              liquid={vaultLiquidity.liquid}
-              total={vaultLiquidity.total}
-              currency="$"
-              showExplanation={false}
-            />
-            <p
-              style={{
-                fontFamily: 'var(--font-body)',
-                fontSize: 'var(--type-eyebrow)',
-                color: 'var(--ink-60)',
-                margin: '8px 0 0',
-              }}
-            >
-              {t('liquidCaption')}
-            </p>
-          </Card>
+        {loading && !portfolio ? (
+          [0, 1, 2].map((i) => (
+            <Card key={i} style={{ padding: 22 }}>
+              <StatBlockSkeleton delay={`${i * 0.1}s`} />
+            </Card>
+          ))
+        ) : (
+          <>
+            <Card style={{ padding: 22 }}>
+              <div data-testid="portfolio-shares">
+                <StatBlock
+                  label={t('hbsHeld')}
+                  value={formatNumber(Math.floor(you.hbs), { appLocale: locale })}
+                  decimals={`.${(you.hbs % 1).toFixed(4).slice(2)}`}
+                  size="md"
+                />
+              </div>
+            </Card>
+            <Card style={{ padding: 22 }}>
+              <div data-testid="portfolio-poolshare">
+                <StatBlock
+                  label={t('poolShare')}
+                  value={formatDecimal(you.poolSharePct, 2)}
+                  unit="%"
+                  size="md"
+                />
+              </div>
+            </Card>
+            {vaultLiquidity && (
+              <Card style={{ padding: 22 }}>
+                <MemoizedLiquidityMeter
+                  liquid={vaultLiquidity.liquid}
+                  total={vaultLiquidity.total}
+                  currency="$"
+                  showExplanation={false}
+                />
+                <p
+                  style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'var(--type-eyebrow)',
+                    color: 'var(--ink-60)',
+                    margin: '8px 0 0',
+                  }}
+                >
+                  {t('liquidCaption')}
+                </p>
+              </Card>
+            )}
+          </>
         )}
       </div>
 

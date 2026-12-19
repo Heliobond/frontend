@@ -148,6 +148,8 @@ export interface BackendProject {
   forest_density_pct: number
   ndvi_score: number
   timestamp: number
+  /** Optional registry risk rating: 'low' | 'medium' | 'high'. */
+  risk_rating?: string | null
 }
 
 export interface BackendProjectList {

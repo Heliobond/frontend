@@ -49,7 +49,8 @@
     "skipToContent": "Passer au contenu",
     "openSiteMenu": "Ouvrir le menu du site",
     "networkPillTitle": "Cette version s'exécute sur Stellar {name} — les soldes n'ont aucune valeur réelle.",
-    "networkOnline": "Réseau : {name} en ligne"
+    "networkOnline": "Réseau : {name} en ligne",
+    "copiedTooltip": "Copié !"
   },
   "Components": {
     "RecurringInvestmentOptions": {
@@ -98,7 +99,8 @@
       "kindDeposit": "Dépôt",
       "kindWithdraw": "Retrait",
       "kindClaim": "Réclamation",
-      "kindClaimYield": "Réclamation du rendement"
+      "kindClaimYield": "Réclamation du rendement",
+      "loadMore": "Charger {count} de plus"
     },
     "Toast": {
       "dismiss": "Ignorer",
@@ -107,6 +109,11 @@
       "toneSuccess": "Succès",
       "toneError": "Erreur",
       "toneSolar": "Avertissement"
+    },
+    "RatingBadge": {
+      "low": "Risque faible",
+      "medium": "Risque moyen",
+      "high": "Risque élevé"
     }
   },
   "Footer": {

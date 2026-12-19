@@ -1,9 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ProjectCard, Tag, WatchlistButton, DemoDataBadge } from '../components'
+import { ProjectCardSkeleton } from '../components/Skeleton'
 import { type Project, type ProjectType } from '../data'
 import { selectProjects } from '../state/selectors'
 import { getProjectsPaginated, type ProjectSource } from '../lib/api'
@@ -355,15 +356,15 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
             }}
           >
             {t('emptySub', {
-                filter:
-                  filter === 'All'
-                    ? t('filterAll')
-                    : filter === 'Solar'
-                      ? t('filterSolar')
-                      : filter === 'Wind'
-                        ? t('filterWind')
-                        : t('filterHydro'),
-              })}
+              filter:
+                filter === 'All'
+                  ? t('filterAll')
+                  : filter === 'Solar'
+                    ? t('filterSolar')
+                    : filter === 'Wind'
+                      ? t('filterWind')
+                      : t('filterHydro'),
+            })}
           </p>
           {hasMore && (
             <button
@@ -414,6 +415,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
                       onOpen={() => onOpen(p)}
                       fundingGoal={p.fundingGoal}
                       fundedAmount={p.fundedAmount}
+                      riskRating={p.riskRating}
                       action={<WatchlistButton bondId={p.id} bondName={p.name} />}
                     />
                   )
@@ -531,93 +533,3 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
  * Animation delays are staggered by 100 ms per row so the shimmer
  * cascades top-to-bottom rather than flashing all at once.
  */
-function ProjectCardSkeleton() {
-  const pulse = (delay = '0s'): CSSProperties => ({
-    background: 'var(--ink-06)',
-    animation: `hb-pulse 1.4s ease-in-out ${delay} infinite`,
-    borderRadius: 6,
-  })
-
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        background: 'var(--surface)',
-        border: '1px solid var(--ink-12)',
-        borderRadius: 'var(--radius-card)',
-        overflow: 'hidden',
-        boxShadow: 'var(--shadow-sm)',
-      }}
-    >
-      {/* ── Hero (168 px — matches ProjectCard image area) ─────────────── */}
-      <div
-        style={{
-          height: 168,
-          position: 'relative',
-          ...pulse(),
-          borderRadius: 0,
-        }}
-      >
-        {/* Location badge ghost — bottom-left pill, same as real card */}
-        <div
-          style={{
-            position: 'absolute',
-            insetInlineStart: 12,
-            bottom: 12,
-            height: 26,
-            width: 90,
-            borderRadius: 'var(--radius-pill)',
-            background: 'var(--surface)',
-            opacity: 0.6,
-          }}
-        />
-      </div>
-
-      <div style={{ padding: 20 }}>
-        {/* ── Title (h3 — font-display 20 px, matches real card) ──────── */}
-        <div
-          style={{
-            height: 22,
-            width: '68%',
-            marginBottom: 14,
-            ...pulse('0.05s'),
-          }}
-        />
-
-        {/* ── Score gauges (two 84 px circles — matches ScoreGauge size) ─ */}
-        <div style={{ display: 'flex', gap: 18, marginBottom: 16 }}>
-          {[0, 1].map((i) => (
-            <div
-              key={i}
-              style={{
-                width: 84,
-                height: 84,
-                borderRadius: '50%',
-                ...pulse(`${0.1 + i * 0.1}s`),
-              }}
-            />
-          ))}
-        </div>
-
-        {/* ── Footer row (funded + verified — matches real card footer) ── */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            paddingTop: 14,
-            borderTop: '1px solid var(--ink-12)',
-          }}
-        >
-          {/* Funded block: label line + value line */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ height: 11, width: 80, ...pulse('0.2s') }} />
-            <div style={{ height: 18, width: 64, ...pulse('0.25s') }} />
-          </div>
-          {/* Verified chip */}
-          <div style={{ height: 11, width: 56, ...pulse('0.3s') }} />
-        </div>
-      </div>
-    </div>
-  )
-}

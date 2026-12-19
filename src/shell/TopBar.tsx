@@ -14,6 +14,7 @@ import { useTheme } from '../theme/ThemeProvider'
 import { NETWORK_PASSPHRASE, networkLabel, getExplorerAccountUrl } from '../config/network'
 import { useHorizonHealth } from '../hooks/useHorizonHealth'
 import { networkMismatchMessage } from '../wallet/networkGuard'
+import { CheckIcon, CopyIcon } from '../components/icons'
 
 /** "Testnet", "Standalone", … — shown as a persistent pill on non-mainnet builds (#611). */
 const NETWORK_NAME = networkLabel(NETWORK_PASSPHRASE)
@@ -822,8 +823,55 @@ function WalletMenu({
           <div
             style={{ padding: '8px 10px 6px', display: 'flex', flexDirection: 'column', gap: 2 }}
           >
-            <span style={{ fontFamily: 'var(--font-data)', fontSize: 12.5, color: 'var(--ink)' }}>
-              {shortAddress(address, 6, 6)}
+            <span
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, position: 'relative' }}
+            >
+              <span style={{ fontFamily: 'var(--font-data)', fontSize: 12.5, color: 'var(--ink)' }}>
+                {shortAddress(address, 6, 6)}
+              </span>
+              {/* One-tap copy next to the address (#1205); the menu item below stays for keyboard users. */}
+              <button
+                type="button"
+                tabIndex={-1}
+                data-testid="wallet-copy-icon"
+                aria-label={t('copyAddress')}
+                title={copied ? t('copied') : t('copyAddress')}
+                onClick={copy}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 24,
+                  height: 24,
+                  padding: 0,
+                  border: 'none',
+                  borderRadius: 6,
+                  background: 'transparent',
+                  color: copied ? 'var(--growth)' : 'var(--ink-60)',
+                  cursor: 'pointer',
+                }}
+              >
+                {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+              </button>
+              {copied && (
+                <span
+                  role="status"
+                  style={{
+                    position: 'absolute',
+                    insetInlineEnd: 0,
+                    top: -26,
+                    padding: '2px 8px',
+                    borderRadius: 6,
+                    background: 'var(--ink)',
+                    color: 'var(--surface)',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 11.5,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {t('copiedTooltip')}
+                </span>
+              )}
             </span>
             <span
               style={{ fontFamily: 'var(--font-body)', fontSize: 11.5, color: 'var(--ink-40)' }}

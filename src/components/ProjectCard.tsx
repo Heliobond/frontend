@@ -3,6 +3,8 @@ import PropTypes from 'prop-types'
 import { ScoreGauge } from './ScoreGauge'
 import { PinIcon } from './icons'
 import { formatMoney } from '../lib/format'
+import { RatingBadge, isRiskRating } from './RatingBadge'
+import type { RiskRating } from '../data'
 
 /**
  * Heliobond ProjectCard — a project in the living atlas. Photo, name, location,
@@ -41,6 +43,8 @@ export interface ProjectCardProps {
   fundedAmount?: number
   /** Optional control pinned to the top-right of the hero (e.g. watchlist star). */
   action?: ReactNode
+  /** Risk rating; a colour-coded badge is shown only when defined (#1206). */
+  riskRating?: RiskRating
 }
 
 export function ProjectCard({
@@ -59,6 +63,7 @@ export function ProjectCard({
   fundingGoal,
   fundedAmount,
   action,
+  riskRating,
 }: ProjectCardProps) {
   const [hover, setHover] = useState(false)
   const resolvedVerifiedLabel = verifiedLabel ?? verifiedAgo
@@ -136,6 +141,12 @@ export function ProjectCard({
         >
           {name}
         </h3>
+
+        {isRiskRating(riskRating) && (
+          <div style={{ margin: '-6px 0 14px' }}>
+            <RatingBadge rating={riskRating} />
+          </div>
+        )}
 
         <div style={{ display: 'flex', gap: 18, marginBottom: 16 }}>
           <ScoreGauge
@@ -250,6 +261,7 @@ ProjectCard.propTypes = {
   fundingGoal: PropTypes.number,
   fundedAmount: PropTypes.number,
   action: PropTypes.node,
+  riskRating: PropTypes.oneOf(['low', 'medium', 'high']),
 }
 
 /** Alias for ProjectCard (#309) */
