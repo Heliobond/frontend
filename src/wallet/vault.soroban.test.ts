@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from '@/test/bun'
 import { restoreNodeGlobals } from '../../scripts/bun-test-setup'
+import { STELLAR_PRECISION } from '../lib/stellar/constants'
 import {
   Account,
   Keypair,
@@ -245,7 +246,7 @@ describe('signed transactions', () => {
       contract: CONTRACT_ID,
       method: 'deposit',
       argTypes: ['scvI128', 'scvI128'],
-      args: [1_255_000_000n, BigInt(Math.floor((125.5 / vault.SHARE_PRICE) * 0.995 * 1e7))],
+      args: [1_255_000_000n, BigInt(Math.floor((125.5 / vault.SHARE_PRICE) * 0.995 * STELLAR_PRECISION))],
     })
     // The simulated transaction is what gets signed and submitted.
     expect(sign).toHaveBeenCalledWith(simulatedTx().toXDR())
@@ -293,7 +294,7 @@ describe('signed transactions', () => {
       contract: CONTRACT_ID,
       method: 'withdraw',
       argTypes: ['scvI128', 'scvI128'],
-      args: [150_000_000n, BigInt(Math.floor(15.75 * 0.995 * 1e7))],
+      args: [150_000_000n, BigInt(Math.floor(15.75 * 0.995 * STELLAR_PRECISION))],
     })
   })
 
@@ -313,8 +314,8 @@ describe('signed transactions', () => {
       method: 'withdraw',
       argTypes: ['scvI128', 'scvI128'],
       args: [
-        BigInt(Math.round((200 / vault.SHARE_PRICE) * 1e7)),
-        BigInt(Math.floor(200 * 0.995 * 1e7)),
+        BigInt(Math.round((200 / vault.SHARE_PRICE) * STELLAR_PRECISION)),
+        BigInt(Math.floor(200 * 0.995 * STELLAR_PRECISION)),
       ],
     })
   }, 10000)
@@ -342,7 +343,7 @@ describe('signed transactions', () => {
     const vault = await loadVault()
     await settle(vault.submitDeposit(0.1 + 0.2, USER, sign))
     expect(invocation(simulatedTx()).args[0]).toBe(3_000_000n)
-    expect(vault.toStroops(1)).toBe(10_000_000n)
+    expect(vault.toStroops(1)).toBe(BigInt(STELLAR_PRECISION))
   })
 
   it('detects a queued withdrawal from the return value and withdraw_queued event', async () => {
@@ -355,7 +356,7 @@ describe('signed transactions', () => {
         0,
         new xdr.ContractEventV0({
           topics: [nativeToScVal('withdraw_queued', { type: 'symbol' })],
-          data: nativeToScVal({ shares_burned: 10_000_000n, usdc_owed: 5_000_000_000n }),
+          data: nativeToScVal({ shares_burned: BigInt(STELLAR_PRECISION), usdc_owed: 5_000_000_000n }),
         }),
       ),
     })
@@ -556,7 +557,7 @@ describe('view calls', () => {
     expect(invocation(simulatedTx())).toMatchObject({
       method: 'convert_to_assets',
       argTypes: ['scvI128'],
-      args: [10_000_000n],
+      args: [BigInt(STELLAR_PRECISION)],
     })
     expect(simulatedTx().source).toBe(USER)
   })

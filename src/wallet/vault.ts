@@ -1,4 +1,5 @@
 import { AppError } from '../lib/appError'
+import { STELLAR_PRECISION } from '../lib/stellar/constants'
 import { recordTransaction, updateTransaction, TransactionPendingError } from './transactions'
 // InvestmentVault client — synchronous simulation + async on-chain reads.
 //
@@ -46,7 +47,7 @@ import {
 import { MIN_DEPOSIT_USDC, MIN_WITHDRAW_SHARES } from '../config/vault'
 
 /** USDC and HBS shares are i128 values with 7 decimals on-chain. */
-const SCALE = 1e7
+const SCALE = STELLAR_PRECISION
 
 /** Convert a display amount to the contract's i128 units. */
 export function toStroops(amount: number): bigint {

@@ -5,6 +5,7 @@
  */
 
 import { AppError } from '../lib/appError'
+import { STELLAR_PRECISION } from '../lib/stellar/constants'
 import {
   SOROBAN_RPC_URL as RPC_URL,
   HORIZON_URL,
@@ -328,7 +329,7 @@ export function buildFundProjectArgs(
   amount: number | bigint,
 ): [xdr.ScVal, xdr.ScVal] {
   validateProjectId(projectId)
-  const scaledAmount = typeof amount === 'bigint' ? amount : BigInt(Math.round(amount * 1e7))
+  const scaledAmount = typeof amount === 'bigint' ? amount : BigInt(Math.round(amount * STELLAR_PRECISION))
   return [nativeToScVal(projectId, { type: 'u32' }), nativeToScVal(scaledAmount, { type: 'i128' })]
 }
 
