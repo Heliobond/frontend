@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { useVisibleNow } from '../hooks/useVisibleNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { AddressChip } from './AddressChip'
+import { StatusBadge } from './StatusBadge'
 import { useTransactions, type TransactionItem } from '../wallet/TransactionsProvider'
 import { getExplorerTxUrl } from '../config/network'
 import { useFocusTrap } from '../hooks/useFocusTrap'
@@ -295,43 +296,6 @@ function TransactionRow({ item }: { item: TransactionItem }) {
         </span>
       )}
     </div>
-  )
-}
-
-function StatusBadge({ status }: { status: TransactionItem['status'] }) {
-  const t = useTranslations('Components.TransactionsDrawer')
-  let label = t('statusConfirmed')
-  let bg = 'rgba(34, 197, 94, 0.15)'
-  let color = 'var(--growth)'
-
-  if (status === 'pending') {
-    label = t('statusPending')
-    bg = 'rgba(59, 130, 246, 0.15)'
-    color = '#3b82f6'
-  } else if (status === 'timeout_pending') {
-    label = t('statusStillPending')
-    bg = 'rgba(234, 179, 8, 0.15)'
-    color = '#eab308'
-  } else if (status === 'failed') {
-    label = t('statusFailed')
-    bg = 'rgba(239, 68, 68, 0.15)'
-    color = 'var(--ember)'
-  }
-
-  return (
-    <span
-      style={{
-        padding: '2px 8px',
-        borderRadius: 'var(--radius-pill)',
-        background: bg,
-        color,
-        fontFamily: 'var(--font-data)',
-        fontSize: 'var(--type-caption)',
-        fontWeight: 600,
-      }}
-    >
-      {label}
-    </span>
   )
 }
 

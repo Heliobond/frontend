@@ -114,6 +114,9 @@
       "low": "Risco baixo",
       "medium": "Risco médio",
       "high": "Risco alto"
+    "SectionError": {
+      "message": "Não foi possível mostrar {section} agora.",
+      "retry": "Tentar novamente"
     }
   },
   "Footer": {
@@ -364,7 +367,9 @@
     "claimAvailableCta": "Resgatar liquidez disponível",
     "onchainReadError": "Não foi possível ler sua posição do vault",
     "claimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo.",
-    "onchainClaimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo."
+    "onchainClaimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo.",
+    "sectionPosition": "Sua posição on-chain",
+    "sectionPerformanceChart": "O gráfico de desempenho"
   },
   "Withdraw": {
     "h1": "Sacar do pool",
@@ -675,7 +680,8 @@
     "storyUnavailable": "Não há uma descrição disponível para o projeto.",
     "scoreHistoryUnavailable": "Ainda não há histórico de pontuações na cadeia para este projeto.",
     "fundingUnavailable": "Informações de financiamento indisponíveis.",
-    "priceHistoryUnavailable": "Não há observações de preço ou rendimento disponíveis para este projeto."
+    "priceHistoryUnavailable": "Não há observações de preço ou rendimento disponíveis para este projeto.",
+    "sectionPriceHistory": "O gráfico do histórico de preços"
   },
   "PriceHistory": {
     "title": "Preço do título",
@@ -932,6 +938,7 @@
     "errorEyebrow": "Algo deu errado",
     "offlineTitle": "Conexão com a Stellar perdida",
     "errorTitle": "Ocorreu um erro inesperado",
+    "sectionLoadFailed": "Não foi possível carregar esta seção. As outras seções do portfólio continuam disponíveis.",
     "offlineBody": "O aplicativo não conseguiu acessar o nó da Stellar. Verifique sua conexão ou tente novamente. Você ainda pode acessar as exibições em cache.",
     "errorBody": "O aplicativo encontrou um problema inesperado. Você pode tentar se recuperar ou voltar para a página inicial.",
     "errorRef": "Ref. do erro: {digest}",

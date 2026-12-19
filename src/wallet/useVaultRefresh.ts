@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { subscribeVaultEvents } from '../lib/websocket'
 import { subscribeTransactionConfirmed } from './vaultEvents'
+import { defaultPollingConfig } from '../lib/polling'
 
 /** Refresh visible vault consumers after transactions, contract events, or tab return. */
 export function useVaultRefresh(enabled: boolean) {
@@ -29,12 +30,12 @@ export function useVaultRefresh(enabled: boolean) {
     })
     let timer: ReturnType<typeof setInterval> | undefined
     const start = () => {
-      timer = setInterval(refresh, 30000)
+      timer = setInterval(refresh, defaultPollingConfig.refreshIntervalMs)
     }
     const visibilityChanged = () => {
       clearInterval(timer)
       if (!document.hidden) {
-        refresh()
+        if (defaultPollingConfig.revalidateOnFocus) refresh()
         start()
       }
     }

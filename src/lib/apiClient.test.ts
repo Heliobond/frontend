@@ -189,13 +189,15 @@ describe('typed endpoint helpers', () => {
     expect(fetch).toHaveBeenCalledWith('/api/backend/v1/projects/1/history', expect.anything())
   })
 
-  it('escapes the address in the portfolio path', async () => {
+  it('requires a token and escapes the address in the portfolio request', async () => {
     const client = await loadClient()
     vi.mocked(fetch).mockResolvedValue(jsonResponse({ address: 'x' }))
-    await client.fetchBackendPortfolio('GABC/../admin')
+    await client.fetchBackendPortfolio('GABC/../admin', 'jwt-token')
     expect(fetch).toHaveBeenCalledWith(
-      '/api/backend/v1/portfolio/GABC%2F..%2Fadmin',
-      expect.anything(),
+      '/api/portfolio?address=GABC%2F..%2Fadmin',
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: 'Bearer jwt-token' }),
+      }),
     )
   })
 })

@@ -114,6 +114,9 @@
       "low": "Low risk",
       "medium": "Medium risk",
       "high": "High risk"
+    "SectionError": {
+      "message": "{section} could not be shown right now.",
+      "retry": "Try again"
     }
   },
   "Footer": {
@@ -364,7 +367,9 @@
     "claimAvailableCta": "Claim available liquidity",
     "onchainReadError": "Could not read your vault position",
     "claimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active.",
-    "onchainClaimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active."
+    "onchainClaimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active.",
+    "sectionPosition": "Your on-chain position",
+    "sectionPerformanceChart": "The performance chart"
   },
   "Referral": {
     "title": "Referral program",
@@ -682,7 +687,8 @@
     "storyUnavailable": "No project story is available.",
     "scoreHistoryUnavailable": "No on-chain score history is available for this project yet.",
     "fundingUnavailable": "Funding information unavailable.",
-    "priceHistoryUnavailable": "No price or yield observations are available for this project."
+    "priceHistoryUnavailable": "No price or yield observations are available for this project.",
+    "sectionPriceHistory": "The price history chart"
   },
   "PriceHistory": {
     "title": "Bond pricing",
@@ -932,6 +938,7 @@
     "errorEyebrow": "Something went wrong",
     "offlineTitle": "Lost connection to Stellar",
     "errorTitle": "An unexpected error occurred",
+    "sectionLoadFailed": "This section couldn't load. The other portfolio sections are still available.",
     "offlineBody": "The app couldn't reach the Stellar node. Check your connection or try again. You can still access cached views.",
     "errorBody": "The application hit an unexpected problem. You can try recovering, or go back to the home page.",
     "errorRef": "Error ref: {digest}",

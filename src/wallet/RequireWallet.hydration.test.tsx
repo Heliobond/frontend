@@ -28,12 +28,13 @@ beforeEach(() => {
   mockReplace.mockClear()
   mockPathname = '/deposit'
   localStorage.clear()
+  sessionStorage.clear()
 })
 
 describe('RequireWallet with the real provider', () => {
   it('does not redirect a user whose stored session is still restoring', async () => {
-    localStorage.setItem('hb-address', DEMO)
-    localStorage.setItem('hb-wallet', 'demo')
+    sessionStorage.setItem('hb-address', DEMO)
+    sessionStorage.setItem('hb-wallet', 'demo')
 
     render(
       <WalletProvider>

@@ -114,6 +114,9 @@
       "low": "Riesgo bajo",
       "medium": "Riesgo medio",
       "high": "Riesgo alto"
+    "SectionError": {
+      "message": "No se pudo mostrar {section} en este momento.",
+      "retry": "Reintentar"
     }
   },
   "Footer": {
@@ -364,7 +367,9 @@
     "claimAvailableCta": "Reclamar liquidez disponible",
     "onchainReadError": "No se pudo leer tu posición del vault",
     "claimPendingBody": "Reclamación enviada, pendiente de confirmación en cadena. El seguimiento en segundo plano está activo.",
-    "onchainClaimPendingBody": "Reclamación enviada, pendiente de confirmación en cadena. El seguimiento en segundo plano está activo."
+    "onchainClaimPendingBody": "Reclamación enviada, pendiente de confirmación en cadena. El seguimiento en segundo plano está activo.",
+    "sectionPosition": "Tu posición en cadena",
+    "sectionPerformanceChart": "El gráfico de rendimiento"
   },
   "Withdraw": {
     "h1": "Retirar del fondo",
@@ -675,7 +680,8 @@
     "storyUnavailable": "No hay una descripción disponible del proyecto.",
     "scoreHistoryUnavailable": "Todavía no hay historial de puntuaciones en cadena para este proyecto.",
     "fundingUnavailable": "Información de financiación no disponible.",
-    "priceHistoryUnavailable": "No hay observaciones de precio o rendimiento disponibles para este proyecto."
+    "priceHistoryUnavailable": "No hay observaciones de precio o rendimiento disponibles para este proyecto.",
+    "sectionPriceHistory": "El gráfico del historial de precios"
   },
   "PriceHistory": {
     "title": "Precio del bono",
@@ -932,6 +938,7 @@
     "errorEyebrow": "Algo salió mal",
     "offlineTitle": "Conexión a Stellar perdida",
     "errorTitle": "Ocurrió un error inesperado",
+    "sectionLoadFailed": "No se pudo cargar esta sección. Las demás secciones de la cartera siguen disponibles.",
     "offlineBody": "La aplicación no pudo comunicarse con el nodo de Stellar. Comprueba tu conexión o inténtalo de nuevo. Todavía puedes acceder a las vistas en caché.",
     "errorBody": "La aplicación encontró un problema inesperado. Puedes intentar recuperarte o volver a la página de inicio.",
     "errorRef": "Ref. del error: {digest}",
