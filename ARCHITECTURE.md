@@ -198,7 +198,7 @@ When interacting with Soroban contracts (e.g. `submitDeposit` / `submitWithdraw`
 ```
 
 1. **Parameter Validation:** User inputs are parsed and validated against balance/liquidity limits using [`src/lib/format.ts`](src/lib/format.ts).
-2. **Simulation:** The transaction is constructed using Horizon's current base fee, falling back to `100` stroops if the fee request fails, and simulated via `@stellar/stellar-sdk` RPC Server to calculate accurate resource fees and footprint.
+2. **Simulation:** A fresh recommended base fee is fetched from Horizon immediately before constructing the transaction. If fee stats are unavailable, the flow stops before requesting a wallet signature; the transaction is simulated via `@stellar/stellar-sdk` RPC Server to calculate resource fees and footprint.
 3. **Assembly & Signing:** `rpc.assembleTransaction` merges simulation results into the transaction; the user signs the XDR via their connected wallet (Freighter, xBull, etc.).
 4. **Submission & Polling:** The signed transaction is submitted to the configured Stellar network and polled via `server.getTransaction(hash)` until reaching `SUCCESS` or `FAILED` state (timeout: 30s).
 5. **UI Update:** The client transitions to the success step, displays the transaction hash linking to Stellar Expert using the configured explorer base URL, and invalidates cached vault stats.
@@ -215,7 +215,7 @@ the whole first paint.
 
 | Module                          | Holds                                 | Consumer                  |
 | ------------------------------- | ------------------------------------- | ------------------------- |
-| `wallet/session.ts`             | connected address, wallet id, network | `WalletProvider`          |
+| `wallet/session.ts`             | session-only address and wallet id; local network | `WalletProvider` |
 | `wallet/transactions.ts`        | pending transaction list              | `TransactionsProvider`    |
 | `lib/yieldAlerts.ts`            | saved yield alerts                    | `YieldAlertProvider`      |
 | `lib/bondUtils.ts`              | bond yield-range filter               | `useBondFilters`          |
@@ -228,8 +228,9 @@ the whole first paint.
 
 `wallet/session.ts` and `src/session/` share a name but are **separate layers**:
 
-- **`wallet/session.ts`** — persisted wallet address, wallet id and network,
-  read via `useSyncExternalStore` by `WalletProvider`.
+- **`wallet/session.ts`** — the connected address and wallet id live in
+  `sessionStorage` (cleared when the tab closes); the selected network remains
+  in `localStorage`. `WalletProvider` reads both via `useSyncExternalStore`.
 - **`src/session/`** — SEP-10/53 JWT sign-in (`SessionProvider`,
   `useRemoteSync`), covered in [`docs/AUTH.md`](docs/AUTH.md).
 
@@ -270,7 +271,7 @@ the server HTML.
 
 ### Tell "empty" apart from "not read yet"
 
-The server cannot read `localStorage`, so its snapshot necessarily says "no
+The server cannot read browser storage, so its snapshot necessarily says "no
 session". A component that acts on that immediately would, for example, redirect
 a signed-in user to `/connect` on every page load. `wallet/session.ts` exports a
 sentinel for this:

@@ -12,6 +12,7 @@ import {
 import { selectYou, selectActivity, selectPoolSummary, type YouSummary } from '../state/selectors'
 import { type Activity } from '../data'
 import { fetchBackendPortfolio } from '../lib/apiClient'
+import { useOptionalSession } from '../session/SessionProvider'
 
 export interface VaultLiquidity {
   liquid: number
@@ -49,6 +50,7 @@ interface ChainState {
  */
 export function usePortfolio(customAddress?: string): UsePortfolioResult {
   const { address: walletAddress, isDemo, connected } = useWallet()
+  const accessToken = useOptionalSession()?.accessToken ?? null
   const address = customAddress ?? walletAddress
 
   const enabled =
@@ -81,7 +83,9 @@ export function usePortfolio(customAddress?: string): UsePortfolioResult {
   const loadActivity = useCallback(async (addr: string, isCancelled: () => boolean) => {
     if (!process.env.NEXT_PUBLIC_API_URL) return
     try {
-      const portfolio = await fetchBackendPortfolio(addr)
+      const portfolio = accessToken
+        ? await fetchBackendPortfolio(addr, accessToken)
+        : await fetchBackendPortfolio(addr)
       if (isCancelled() || !Array.isArray(portfolio.events)) return
       const feed = portfolio.events.flatMap((event): Activity[] => {
         if (!event || (event.type !== 'deposit' && event.type !== 'withdraw')) return []
@@ -109,7 +113,7 @@ export function usePortfolio(customAddress?: string): UsePortfolioResult {
     } catch {
       // Silent fallback to standard demo activity when backend indexer endpoint is unavailable
     }
-  }, [])
+  }, [accessToken])
 
   const loadData = useCallback(
     async (isCancelled: () => boolean) => {
