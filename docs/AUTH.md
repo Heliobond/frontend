@@ -43,5 +43,11 @@ All requests use `credentials: 'include'` so the HttpOnly refresh cookie is sent
 `/me/*` requires `Authorization: Bearer <token>` and is scoped to the token's
 G-address. A `401` triggers one silent refresh and retry.
 
+Portfolio activity requests use `/api/portfolio?address=G...` and must include
+the same bearer access token. The server verifies the HS256 JWT with
+`HELIOBOND_AUTH_JWT_SECRET` and returns `403` when the requested address does
+not match the verified `address` or `sub` claim. The signing secret is
+server-only and must not use a `NEXT_PUBLIC_*` name.
+
 Known limitation: an item deleted on one device while signed out reappears after
 the union merge on next sign-in.
