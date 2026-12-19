@@ -225,12 +225,28 @@ bun run test:e2e    # runs the full Playwright suite including a11y specs
 
 The test fails on any serious or critical violation. Detailed results and violation objects are attached to the Playwright test report. Known pre-existing issues are tracked in the commented `KNOWN_VIOLATIONS` allowlist with links to their tracking GitHub issues.
 
-#### On-chain journey (local Stellar network)
+#### Local devnet setup
 
 `e2e/chain/investor-journey.spec.ts` builds, signs and submits real Soroban
 transactions, so it runs against **deployed contracts on a local network** and
 needs a different config: `playwright.chain.config.ts` (`testDir: ./e2e/chain`,
 base URL `http://localhost:3100`, override with `E2E_CHAIN_PORT`).
+
+For local app development, run Stellar Quickstart and set the Soroban RPC and
+network passphrase in the repository-root `.env.local`:
+
+```dotenv
+NEXT_PUBLIC_STELLAR_NETWORK=testnet
+NEXT_PUBLIC_SOROBAN_RPC_URL=http://localhost:8000/rpc
+NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE="Standalone Network ; February 2017"
+NEXT_PUBLIC_HORIZON_URL=http://localhost:8000
+```
+
+The passphrase override is named `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` in
+this repository (not `NEXT_PUBLIC_NETWORK_PASSPHRASE`). For Stellar testnet
+instead, set `NEXT_PUBLIC_STELLAR_NETWORK=testnet` and use the testnet RPC URL
+`https://soroban-testnet.stellar.org`; the testnet passphrase is selected by
+default.
 
 Prerequisites, none of which this repo installs for you:
 
@@ -256,13 +272,17 @@ scripts/e2e/setup-local-network.sh   # fund accounts, deploy contracts, write en
 bun run test:e2e:chain               # build + serve on :3100, then run the journey
 ```
 
-The setup script writes `e2e/chain/.env.chain.local` (gitignored, throwaway keys
-only) and `playwright.chain.config.ts` loads it automatically; override the path
-with `E2E_CHAIN_ENV`. `RPC_URL`, `HORIZON_URL`, `FRIENDBOT_URL`,
-`CONTRACTS_DIR`, `CONTRACTS_REF`, `CONTRACTS_WASM_DIR` and `OUT_ENV` are the
-script's env knobs. It provisions `e2e-admin`, `e2e-issuer` and `e2e-investor`
-via friendbot, issues and deploys USDC, then deploys `ProjectRegistry` and
-`InvestmentVault`.
+The setup script builds or reuses the Heliobond contracts, then deploys the USDC
+SAC, `ProjectRegistry`, and `InvestmentVault`.
+It writes `e2e/chain/.env.chain.local` (gitignored, contains throwaway test key
+material) and `playwright.chain.config.ts` loads it automatically; override the
+path with `E2E_CHAIN_ENV`. To run the app with those deployments, copy the
+generated `NEXT_PUBLIC_*` settings and contract IDs into the root `.env.local`;
+do not copy the throwaway secret-key variables. `RPC_URL`, `HORIZON_URL`,
+`FRIENDBOT_URL`, `CONTRACTS_DIR`, `CONTRACTS_REF`, `CONTRACTS_WASM_DIR` and
+`OUT_ENV` are the script's env knobs. It provisions `e2e-admin`, `e2e-issuer`
+and `e2e-investor` via friendbot, issues USDC, then deploys `ProjectRegistry`
+and `InvestmentVault`.
 
 The journey itself is one long test (connect -> explore -> project -> deposit ->
 portfolio -> withdraw -> claim yield) with a 5-minute timeout and 30s expect

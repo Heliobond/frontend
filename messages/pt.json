@@ -925,6 +925,7 @@
     "errorEyebrow": "Algo deu errado",
     "offlineTitle": "Conexão com a Stellar perdida",
     "errorTitle": "Ocorreu um erro inesperado",
+    "sectionLoadFailed": "Não foi possível carregar esta seção. As outras seções do portfólio continuam disponíveis.",
     "offlineBody": "O aplicativo não conseguiu acessar o nó da Stellar. Verifique sua conexão ou tente novamente. Você ainda pode acessar as exibições em cache.",
     "errorBody": "O aplicativo encontrou um problema inesperado. Você pode tentar se recuperar ou voltar para a página inicial.",
     "errorRef": "Ref. do erro: {digest}",
