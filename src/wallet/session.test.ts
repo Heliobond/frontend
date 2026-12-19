@@ -29,6 +29,7 @@ const ADDRESS = 'GBQHWXVZ2K4M6N8P3R5T7W9YA2C4E6G8J3L5Q7S9U2X4Z6B8D1F3H59XQ'
 describe('wallet session store', () => {
   beforeEach(() => {
     localStorage.clear()
+    sessionStorage.clear()
   })
 
   it('reports an empty session when nothing is stored', () => {
@@ -37,9 +38,22 @@ describe('wallet session store', () => {
 
   it('round-trips an address and wallet id', () => {
     saveSession(ADDRESS, 'freighter')
-    expect(localStorage.getItem(ADDRESS_KEY)).toBe(ADDRESS)
-    expect(localStorage.getItem(WALLET_KEY)).toBe('freighter')
+    expect(sessionStorage.getItem(ADDRESS_KEY)).toBe(ADDRESS)
+    expect(sessionStorage.getItem(WALLET_KEY)).toBe('freighter')
+    expect(localStorage.getItem(ADDRESS_KEY)).toBeNull()
+    expect(localStorage.getItem(WALLET_KEY)).toBeNull()
     expect(readSession()).toEqual({ address: ADDRESS, walletId: 'freighter', network: null })
+  })
+
+  it('removes previously persisted public keys from localStorage', () => {
+    localStorage.setItem(ADDRESS_KEY, ADDRESS)
+    localStorage.setItem(WALLET_KEY, 'freighter')
+    localStorage.setItem('hb_wallet_pk', ADDRESS)
+
+    expect(readSession()).toEqual({ address: '', walletId: null, network: null })
+    expect(localStorage.getItem(ADDRESS_KEY)).toBeNull()
+    expect(localStorage.getItem(WALLET_KEY)).toBeNull()
+    expect(localStorage.getItem('hb_wallet_pk')).toBeNull()
   })
 
   it('round-trips the demo wallet id', () => {
@@ -50,8 +64,8 @@ describe('wallet session store', () => {
   it('clears both address and wallet on disconnect', () => {
     saveSession(ADDRESS, 'freighter')
     clearSession()
-    expect(localStorage.getItem(ADDRESS_KEY)).toBeNull()
-    expect(localStorage.getItem(WALLET_KEY)).toBeNull()
+    expect(sessionStorage.getItem(ADDRESS_KEY)).toBeNull()
+    expect(sessionStorage.getItem(WALLET_KEY)).toBeNull()
     expect(readSession().address).toBe('')
   })
 
@@ -144,7 +158,7 @@ describe('wallet session store', () => {
   it('stops when a tab is torn down', () => {
     const unsubscribe = subscribeSession(() => {})
     unsubscribe()
-    expect(localStorage.getItem(ADDRESS_KEY)).toBeNull()
+    expect(sessionStorage.getItem(ADDRESS_KEY)).toBeNull()
   })
 
   it('survives storage that throws on write', () => {
@@ -178,8 +192,8 @@ describe('in-memory fallback when storage throws', () => {
     })
     try {
       saveSession(ADDRESS, DEMO_WALLET_ID)
-      expect(localStorage.getItem(ADDRESS_KEY)).toBeNull()
-      expect(localStorage.getItem(WALLET_KEY)).toBeNull()
+      expect(sessionStorage.getItem(ADDRESS_KEY)).toBeNull()
+      expect(sessionStorage.getItem(WALLET_KEY)).toBeNull()
       expect(getSession()).toMatchObject({ address: ADDRESS, walletId: DEMO_WALLET_ID })
     } finally {
       setItem.mockRestore()
@@ -199,7 +213,7 @@ describe('in-memory fallback when storage throws', () => {
       saveSession('GDEMO', DEMO_WALLET_ID)
       expect(getSession()).toMatchObject({ address: 'GDEMO', walletId: DEMO_WALLET_ID })
       clearSession()
-      expect(localStorage.getItem(ADDRESS_KEY)).toBe(ADDRESS)
+      expect(sessionStorage.getItem(ADDRESS_KEY)).toBe(ADDRESS)
       expect(getSession()).toMatchObject({ address: '', walletId: null })
     } finally {
       setItem.mockRestore()

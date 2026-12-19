@@ -215,7 +215,7 @@ the whole first paint.
 
 | Module                          | Holds                                 | Consumer                  |
 | ------------------------------- | ------------------------------------- | ------------------------- |
-| `wallet/session.ts`             | connected address, wallet id, network | `WalletProvider`          |
+| `wallet/session.ts`             | session-only address and wallet id; local network | `WalletProvider` |
 | `wallet/transactions.ts`        | pending transaction list              | `TransactionsProvider`    |
 | `lib/yieldAlerts.ts`            | saved yield alerts                    | `YieldAlertProvider`      |
 | `lib/bondUtils.ts`              | bond yield-range filter               | `useBondFilters`          |
@@ -228,8 +228,9 @@ the whole first paint.
 
 `wallet/session.ts` and `src/session/` share a name but are **separate layers**:
 
-- **`wallet/session.ts`** — persisted wallet address, wallet id and network,
-  read via `useSyncExternalStore` by `WalletProvider`.
+- **`wallet/session.ts`** — the connected address and wallet id live in
+  `sessionStorage` (cleared when the tab closes); the selected network remains
+  in `localStorage`. `WalletProvider` reads both via `useSyncExternalStore`.
 - **`src/session/`** — SEP-10/53 JWT sign-in (`SessionProvider`,
   `useRemoteSync`), covered in [`docs/AUTH.md`](docs/AUTH.md).
 
@@ -270,7 +271,7 @@ the server HTML.
 
 ### Tell "empty" apart from "not read yet"
 
-The server cannot read `localStorage`, so its snapshot necessarily says "no
+The server cannot read browser storage, so its snapshot necessarily says "no
 session". A component that acts on that immediately would, for example, redirect
 a signed-in user to `/connect` on every page load. `wallet/session.ts` exports a
 sentinel for this:
