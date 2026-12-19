@@ -179,7 +179,7 @@ export function YieldAlertModal({
           </div>
 
           {/* Pick which saved threshold to inspect, edit or delete */}
-          {alerts.length > 1 && onSelectAlert && (
+          {alerts.length > 0 && onSelectAlert && (
             <div style={{ marginBottom: 20 }}>
               <span
                 style={{
@@ -297,6 +297,8 @@ export function YieldAlertModal({
               {t('conditionLabel')}
             </label>
             <div
+              role="radiogroup"
+              aria-label={t('conditionLabel')}
               style={{
                 display: 'flex',
                 gap: 0,
@@ -306,27 +308,36 @@ export function YieldAlertModal({
                 overflow: 'hidden',
               }}
             >
-              {(['above', 'below'] as AlertOperator[]).map((op) => (
-                <button
-                  key={op}
-                  type="button"
-                  onClick={() => setOperator(op)}
-                  style={{
-                    flex: 1,
-                    padding: '10px 16px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontFamily: 'var(--font-body)',
-                    fontSize: 'var(--type-small)',
-                    fontWeight: 600,
-                    transition: 'all 0.15s ease',
-                    background: operator === op ? 'var(--solar)' : 'var(--surface)',
-                    color: operator === op ? 'var(--ink)' : 'var(--ink-60)',
-                  }}
-                >
-                  {op === 'above' ? t('operatorAbove') : t('operatorBelow')}
-                </button>
-              ))}
+              {(['above', 'below'] as AlertOperator[]).map((op) => {
+                const selected = operator === op
+                return (
+                  <button
+                    key={op}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setOperator(op)}
+                    style={{
+                      flex: 1,
+                      padding: '10px 16px',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontFamily: 'var(--font-body)',
+                      fontSize: 'var(--type-small)',
+                      fontWeight: 600,
+                      transition: 'all 0.15s ease',
+                      background: selected ? 'var(--solar)' : 'var(--surface)',
+                      color: selected ? 'var(--ink)' : 'var(--ink-60)',
+                      boxShadow: selected ? 'inset 0 0 0 2px var(--ink)' : 'none',
+                    }}
+                  >
+                    <span aria-hidden="true" style={{ marginInlineEnd: 6 }}>
+                      {selected ? '●' : '○'}
+                    </span>
+                    {op === 'above' ? t('operatorAbove') : t('operatorBelow')}
+                  </button>
+                )
+              })}
             </div>
 
             {/* Threshold input */}
