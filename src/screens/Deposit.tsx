@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Button, AmountInput, MemoInput, useToast } from '../components'
+import { Button, PRIMARY_CTA_SIZE, AmountInput, MemoInput, useToast } from '../components'
 import { Helio } from '../brand/Helio'
 import { submitDeposit } from '../wallet/vault'
 import { useVault } from '../wallet/useVault'
@@ -443,7 +443,7 @@ export function Deposit({ onDone }: DepositProps) {
               <Button
                 type="submit"
                 variant="primary"
-                size="lg"
+                size={PRIMARY_CTA_SIZE}
                 style={{
                   width: '100%',
                   marginTop: 20,
@@ -598,7 +598,12 @@ export function Deposit({ onDone }: DepositProps) {
               <Button variant="ghost" onClick={() => changeStep('amount')}>
                 {t('back')}
               </Button>
-              <Button variant="primary" size="lg" style={{ flex: 1 }} onClick={handleSubmitDeposit}>
+              <Button
+                variant="primary"
+                size={PRIMARY_CTA_SIZE}
+                style={{ flex: 1 }}
+                onClick={handleSubmitDeposit}
+              >
                 {t('confirm')}
               </Button>
             </div>

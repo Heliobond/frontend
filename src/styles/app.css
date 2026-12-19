@@ -396,3 +396,59 @@ h6 {
 [dir='rtl'] .hb-rtl-arrow {
   transform: scaleX(-1);
 }
+
+/* --- Sanitized Markdown project description (#1200) --------------------- */
+.hb-project-description > :first-child {
+  margin-top: 0;
+}
+.hb-project-description > :last-child {
+  margin-bottom: 0;
+}
+.hb-project-description p {
+  margin: 0 0 0.75em;
+}
+.hb-project-description h1,
+.hb-project-description h2,
+.hb-project-description h3,
+.hb-project-description h4,
+.hb-project-description h5,
+.hb-project-description h6 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  margin: 1em 0 0.4em;
+}
+.hb-project-description ul,
+.hb-project-description ol {
+  margin: 0 0 0.75em;
+  padding-inline-start: 1.4em;
+}
+.hb-project-description blockquote {
+  margin: 0 0 0.75em;
+  padding-inline-start: 1em;
+  border-inline-start: 2px solid var(--border-hairline);
+  color: var(--ink-60);
+}
+.hb-project-description code {
+  font-family: var(--font-data);
+  font-size: 0.9em;
+  background: var(--bg-sunken);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-input);
+}
+.hb-project-description pre {
+  margin: 0 0 0.75em;
+  padding: 12px 14px;
+  background: var(--bg-sunken);
+  border-radius: var(--radius-input);
+  overflow-x: auto;
+}
+.hb-project-description pre code {
+  background: transparent;
+  padding: 0;
+}
+.hb-project-description a {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-decoration-color: var(--border-link-underline);
+  text-underline-offset: 0.25em;
+}

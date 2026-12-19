@@ -1,6 +1,6 @@
 // Heliobond design-system primitives — the reusable building blocks the
 // product screens compose. Mirrors the handoff's components/** namespace.
-export { Button } from './Button'
+export { Button, PRIMARY_CTA_SIZE } from './Button'
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button'
 export { IconButton } from './IconButton'
 export type { IconButtonProps } from './IconButton'

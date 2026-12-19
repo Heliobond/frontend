@@ -2,7 +2,14 @@
 
 import { useState, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
-import { Button, AmountInput, LiquidityMeter, AddressChip, useToast } from '../components'
+import {
+  Button,
+  PRIMARY_CTA_SIZE,
+  AmountInput,
+  LiquidityMeter,
+  AddressChip,
+  useToast,
+} from '../components'
 import { calculateWithdrawTierLimit, fetchUtilizationBps, submitWithdraw } from '../wallet/vault'
 import { reportTransactionFailure } from '../lib/errorReporting'
 import { parseContractError, translateContractError } from '../lib/contractErrors'
@@ -523,6 +530,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
             </p>
             <Button
               variant="primary"
+              size={PRIMARY_CTA_SIZE}
               onClick={() => void submitWithdrawal()}
               style={{ width: '100%' }}
             >
@@ -730,7 +738,7 @@ function WithdrawSubmitButton({
   return (
     <Button
       variant="primary"
-      size="lg"
+      size={PRIMARY_CTA_SIZE}
       style={style}
       disabled={disabled || isLocked}
       reason={reasonBeforeLock ?? (isLocked ? lockText : reasonAfterLock)}

@@ -4,6 +4,7 @@ import {
   AddressChip,
   Badge,
   Button,
+  PRIMARY_CTA_SIZE,
   DemoDataBadge,
   PinIcon,
   ScoreGauge,
@@ -18,6 +19,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary'
 import { SectionErrorFallback } from '../components/SectionErrorFallback'
 const Sparkline = memo(SparklineUnmemoized)
 import { formatScore } from '../lib/score'
+import { renderSanitizedProjectDescription } from '../lib/sanitizeHtml'
 import { getEffectiveYield } from '../lib/yieldAlerts'
 import { formatDecimal, formatMoney, formatSignedChange, PRICE_DECIMALS } from '../lib/format'
 import { parseErrorCode } from '../lib/errorMessages'
@@ -135,6 +137,11 @@ export const ProjectDetail = memo(function ProjectDetail({
     credit: [],
     green: [],
   }
+  const storyMissing = isMissing('story')
+  const sanitizedStoryHtml = useMemo(
+    () => (storyMissing ? '' : renderSanitizedProjectDescription(detail.story)),
+    [detail.story, storyMissing],
+  )
   return (
     <main id="main-content" style={{ maxWidth: 860, margin: '0 auto', padding: '40px 24px 96px' }}>
       <DemoDataBadge source={source} style={{ marginBottom: 16 }} />
@@ -295,18 +302,33 @@ export const ProjectDetail = memo(function ProjectDetail({
             </>
           )}
         </div>
-        <p
-          style={{
-            fontFamily: 'var(--font-body)',
-            fontSize: 'var(--type-body-lg)',
-            lineHeight: 1.6,
-            color: 'var(--ink-60)',
-            margin: 0,
-            maxWidth: 640,
-          }}
-        >
-          {isMissing('story') ? t('storyUnavailable') : detail.story}
-        </p>
+        {storyMissing ? (
+          <p
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-body-lg)',
+              lineHeight: 1.6,
+              color: 'var(--ink-60)',
+              margin: 0,
+              maxWidth: 640,
+            }}
+          >
+            {t('storyUnavailable')}
+          </p>
+        ) : (
+          <div
+            className="hb-project-description"
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-body-lg)',
+              lineHeight: 1.6,
+              color: 'var(--ink-60)',
+              margin: 0,
+              maxWidth: 640,
+            }}
+            dangerouslySetInnerHTML={{ __html: sanitizedStoryHtml }}
+          />
+        )}
       </div>
 
       {/* Two large sun-arc scores with history */}
@@ -708,7 +730,7 @@ export const ProjectDetail = memo(function ProjectDetail({
         )}
         <Button
           variant="primary"
-          size="lg"
+          size={PRIMARY_CTA_SIZE}
           loading={isInvesting}
           disabled={isInvesting}
           aria-busy={isInvesting}

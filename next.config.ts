@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
-import { resolveCspMode, STATIC_SECURITY_HEADERS } from './src/lib/securityHeaders'
+import {
+  buildApiCsp,
+  cspHeaderName,
+  resolveCspMode,
+  STATIC_SECURITY_HEADERS,
+} from './src/lib/securityHeaders'
 
 if (
   process.env.NODE_ENV === 'production' &&
@@ -18,8 +23,17 @@ const nextConfig: NextConfig = {
   // symbolicated (#609). Off by default because it publishes the source.
   productionBrowserSourceMaps: process.env.SOURCE_MAPS === 'true',
   async headers() {
-    // Content-Security-Policy is set per request in src/proxy.ts (it needs a nonce).
-    return [{ source: '/:path*', headers: STATIC_SECURITY_HEADERS }]
+    // Document routes receive a per-request nonce'd CSP in src/proxy.ts (#601, #1199).
+    // API routes are excluded from src/proxy.ts and receive a strict static CSP here
+    // so every route has a single, non-conflicting Content-Security-Policy header.
+    const apiCspHeader = {
+      key: cspHeaderName(resolveCspMode()),
+      value: buildApiCsp(),
+    }
+    return [
+      { source: '/:path*', headers: STATIC_SECURITY_HEADERS },
+      { source: '/api/:path*', headers: [apiCspHeader] },
+    ]
   },
   webpack(config) {
     const splitChunks = config.optimization.splitChunks || {}
