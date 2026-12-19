@@ -7,6 +7,7 @@ import { CloseIcon } from './icons'
 import { type AlertOperator, type YieldAlert } from '../lib/yieldAlerts'
 import { formatDecimal } from '../lib/format'
 import { useFocusTrap } from '../hooks/useFocusTrap'
+import { EmptyState } from './EmptyState'
 
 const DIALOG_LAYER = 9991
 
@@ -177,6 +178,15 @@ export function YieldAlertModal({
               <CloseIcon />
             </button>
           </div>
+
+          {alerts.length === 0 && onSelectAlert && (
+            <EmptyState
+              compact
+              illustration="alerts"
+              title={t('emptyTitle')}
+              description={t('emptySub')}
+            />
+          )}
 
           {/* Pick which saved threshold to inspect, edit or delete */}
           {alerts.length > 0 && onSelectAlert && (

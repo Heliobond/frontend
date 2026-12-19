@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Badge, ProjectCard, WatchlistButton } from '../components'
+import { EmptyState } from '../components/EmptyState'
 import { ProjectCardSkeleton } from '../components/Skeleton'
 import { type Project } from '../data'
 import { getProject } from '../lib/api'
@@ -228,47 +229,13 @@ export function Watchlist({ onOpen }: WatchlistProps) {
           </div>
         </>
       ) : items.length === 0 ? (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            textAlign: 'center',
-            padding: '80px 24px',
-            background: 'var(--surface)',
-            border: '1px solid var(--ink-12)',
-            borderRadius: 'var(--radius-modal)',
-            boxShadow: 'var(--shadow-sm)',
-            margin: '20px 0',
-          }}
-        >
-          <h2
-            ref={emptyStateRef}
-            tabIndex={-1}
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 700,
-              fontSize: 'var(--type-h4)',
-              color: 'var(--ink)',
-              margin: '0 0 8px',
-              outline: 'none',
-            }}
-          >
-            {t('emptyTitle')}
-          </h2>
-          <p
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: 'var(--type-data)',
-              color: 'var(--ink-60)',
-              maxWidth: 400,
-              margin: 0,
-            }}
-          >
-            {t('emptySub')}
-          </p>
-        </div>
+        <EmptyState
+          illustration="watchlist"
+          headingRef={emptyStateRef}
+          title={t('emptyTitle')}
+          description={t('emptySub')}
+          action={{ label: t('emptyCta'), href: '/explore' }}
+        />
       ) : (
         <div className="hb-projects-grid">
           {saved.map((p) => {

@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { useVisibleNow } from '../hooks/useVisibleNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { AddressChip } from './AddressChip'
+import { EmptyState } from './EmptyState'
 import { StatusBadge } from './StatusBadge'
 import { useTransactions, type TransactionItem } from '../wallet/TransactionsProvider'
 import { getExplorerTxUrl } from '../config/network'
@@ -137,17 +138,13 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
           }}
         >
           {transactions.length === 0 ? (
-            <div
-              style={{
-                textAlign: 'center',
-                padding: '40px 0',
-                color: 'var(--ink-60)',
-                fontFamily: 'var(--font-body)',
-                fontSize: 'var(--type-small)',
-              }}
-            >
-              {t('empty')}
-            </div>
+            <EmptyState
+              compact
+              illustration="transactions"
+              title={t('empty')}
+              description={t('emptySub')}
+              action={{ label: t('emptyCta'), href: '/deposit', onClick: onClose }}
+            />
           ) : (
             <>
               {visible.map((tx) => (

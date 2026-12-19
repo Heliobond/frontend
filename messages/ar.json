@@ -107,6 +107,8 @@
       "kindWithdraw": "سحب",
       "kindClaim": "مطالبة",
       "kindClaimYield": "مطالبة بالعائد",
+      "emptySub": "ستظهر هنا عمليات الإيداع والسحب والمطالبات التي تجريها.",
+      "emptyCta": "قم بإيداع"
       "loadMore": "تحميل {count} أخرى"
     },
     "Toast": {
@@ -224,7 +226,12 @@
     "loadMore": "عرض {count} المزيد",
     "searchMore": "ابحث في المشاريع المتبقية",
     "showingCount": "عرض {shown} من {total} مشاريع",
-    "filterLoadedNotice": "تغطي المشاريع {loaded} التي تم تحميلها حتى الآن"
+    "filterLoadedNotice": "تغطي المشاريع {loaded} التي تم تحميلها حتى الآن",
+    "sortLabel": "ترتيب حسب",
+    "sortNewest": "الأحدث",
+    "sortYield": "الأعلى عائدًا",
+    "sortClosing": "تُغلق قريبًا",
+    "sortFunded": "الأكثر تمويلًا"
   },
   "Watchlist": {
     "title": "قائمة المتابعة الخاصة بك",
@@ -246,7 +253,8 @@
     "loading": "جارٍ تحميل المشاريع المحفوظة...",
     "fetchFailed": "تعذّر تحميل المشروع #{id}",
     "retryFetch": "إعادة محاولة تحميل المشروع #{id}",
-    "retry": "إعادة المحاولة"
+    "retry": "إعادة المحاولة",
+    "emptyCta": "استكشف السندات"
   },
   "Deposit": {
     "stepAmount": "المبلغ",
@@ -423,7 +431,14 @@
     "failedToastBodyGeneric": "فشلت المعاملة — يرجى المحاولة مرة أخرى.",
     "liquidWarning": "المبلغ المطلوب يتجاوز الرصيد السائل المتاح فورًا ({amount}). سيتم وضع سحبك في قائمة FIFO وسيكون قابلًا للمطالبة بمجرد إعادة تزويد الخزنة بالسيولة.",
     "warningLabel": "تحذير:",
-    "reasonInvalidAmount": "أدخل مبلغًا صالحًا باستخدام فاصل عشري واحد فقط."
+    "reasonInvalidAmount": "أدخل مبلغًا صالحًا باستخدام فاصل عشري واحد فقط.",
+    "confirmH1": "أكّد عملية السحب",
+    "confirmAmount": "المبلغ",
+    "confirmFee": "رسوم الشبكة التقديرية",
+    "confirmDestination": "عنوان الوجهة",
+    "confirmIrreversible": "لا يمكن التراجع عن السحب بعد توقيعه. تحقّق من المبلغ والعنوان قبل المتابعة.",
+    "confirmCta": "تأكيد وتوقيع",
+    "confirmBack": "العودة إلى المبلغ"
   },
   "Admin": {
     "eyebrow": "Heliobond داخلي",
@@ -808,7 +823,9 @@
     "updatedToastMessage": "تم تحديث تنبيه {name} إلى {threshold}%.",
     "deletedToastTitle": "تم حذف تنبيه العائد",
     "triggeredToastTitle": "🔔 تم تفعيل تنبيه العائد",
-    "triggeredToastMessage": "عائد {name} هو {yield}% — {direction} حدك البالغ {threshold}%."
+    "triggeredToastMessage": "عائد {name} هو {yield}% — {direction} حدك البالغ {threshold}%.",
+    "emptyTitle": "لا توجد تنبيهات عائد بعد",
+    "emptySub": "حدّد عتبة أدناه وسنُعلمك عندما يتجاوزها عائد هذا السند."
   },
   "ContractErrors": {
     "vault_AmountNotPositive": "أدخل مبلغًا أكبر من صفر.",
