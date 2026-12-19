@@ -98,7 +98,9 @@
       "kindDeposit": "Depósito",
       "kindWithdraw": "Retiro",
       "kindClaim": "Reclamar",
-      "kindClaimYield": "Reclamar rendimiento"
+      "kindClaimYield": "Reclamar rendimiento",
+      "emptySub": "Aquí aparecerán tus depósitos, retiros y reclamaciones.",
+      "emptyCta": "Hacer un depósito"
     },
     "Toast": {
       "dismiss": "Descartar",
@@ -207,7 +209,12 @@
     "loadMore": "Mostrar {count} más",
     "searchMore": "Buscar en los proyectos restantes",
     "showingCount": "Mostrando {shown} de {total} proyectos",
-    "filterLoadedNotice": "Cubriendo los {loaded} proyectos cargados hasta ahora"
+    "filterLoadedNotice": "Cubriendo los {loaded} proyectos cargados hasta ahora",
+    "sortLabel": "Ordenar por",
+    "sortNewest": "Más recientes",
+    "sortYield": "Mayor rendimiento",
+    "sortClosing": "Cierran pronto",
+    "sortFunded": "Más financiados"
   },
   "Watchlist": {
     "title": "Tu lista de seguimiento",
@@ -229,7 +236,8 @@
     "loading": "Cargando proyectos guardados...",
     "fetchFailed": "No se pudo cargar el proyecto #{id}",
     "retryFetch": "Reintentar la carga del proyecto #{id}",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "emptyCta": "Explorar bonos"
   },
   "Deposit": {
     "stepAmount": "Importe",
@@ -404,7 +412,14 @@
     "failedToastBodyGeneric": "Error en la transacción — inténtalo de nuevo.",
     "liquidWarning": "El monto solicitado supera el saldo líquido disponible inmediatamente ({amount}). Tu retiro se colocará en la cola FIFO y podrá reclamarse una vez se reponga la liquidez de la bóveda.",
     "warningLabel": "Advertencia:",
-    "reasonInvalidAmount": "Ingresa un monto válido con un solo separador decimal."
+    "reasonInvalidAmount": "Ingresa un monto válido con un solo separador decimal.",
+    "confirmH1": "Confirma tu retiro",
+    "confirmAmount": "Importe",
+    "confirmFee": "Comisión de red estimada",
+    "confirmDestination": "Dirección de destino",
+    "confirmIrreversible": "Los retiros no se pueden revertir una vez firmados. Revisa el importe y la dirección antes de continuar.",
+    "confirmCta": "Confirmar y firmar",
+    "confirmBack": "Volver al importe"
   },
   "Admin": {
     "eyebrow": "Heliobond interno",
@@ -788,7 +803,9 @@
     "updatedToastMessage": "Alerta de {name} actualizada a {threshold}%.",
     "deletedToastTitle": "Alerta de rentabilidad eliminada",
     "triggeredToastTitle": "🔔 Alerta de rentabilidad activada",
-    "triggeredToastMessage": "La rentabilidad de {name} es {yield}%: {direction} tu umbral del {threshold}%."
+    "triggeredToastMessage": "La rentabilidad de {name} es {yield}%: {direction} tu umbral del {threshold}%.",
+    "emptyTitle": "Aún no hay alertas de rendimiento",
+    "emptySub": "Define un umbral abajo y te avisaremos cuando el rendimiento de este bono lo cruce."
   },
   "Referral": {
     "title": "Programa de referidos",

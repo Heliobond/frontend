@@ -98,7 +98,9 @@
       "kindDeposit": "Depósito",
       "kindWithdraw": "Saque",
       "kindClaim": "Resgate",
-      "kindClaimYield": "Resgate de rendimento"
+      "kindClaimYield": "Resgate de rendimento",
+      "emptySub": "Seus depósitos, saques e resgates aparecerão aqui.",
+      "emptyCta": "Fazer um depósito"
     },
     "Toast": {
       "dismiss": "Dispensar",
@@ -207,7 +209,12 @@
     "loadMore": "Mostrar mais {count}",
     "searchMore": "Buscar nos projetos restantes",
     "showingCount": "Mostrando {shown} de {total} projetos",
-    "filterLoadedNotice": "Cobrindo os {loaded} projetos carregados até agora"
+    "filterLoadedNotice": "Cobrindo os {loaded} projetos carregados até agora",
+    "sortLabel": "Ordenar por",
+    "sortNewest": "Mais recentes",
+    "sortYield": "Maior rendimento",
+    "sortClosing": "Encerrando em breve",
+    "sortFunded": "Mais financiados"
   },
   "Watchlist": {
     "title": "Projetos Salvos",
@@ -229,7 +236,8 @@
     "loading": "Carregando projetos salvos...",
     "fetchFailed": "Não foi possível carregar o projeto #{id}",
     "retryFetch": "Tentar carregar o projeto #{id} novamente",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "emptyCta": "Explorar títulos"
   },
   "Deposit": {
     "amountLabel": "Valor do Investimento",
@@ -404,7 +412,14 @@
     "failedToastBodyGeneric": "Falha na transação — tente novamente.",
     "liquidWarning": "O valor solicitado excede o saldo líquido disponível imediatamente ({amount}). Seu saque será colocado na fila FIFO e poderá ser resgatado assim que a liquidez do cofre for reposta.",
     "warningLabel": "Aviso:",
-    "reasonInvalidAmount": "Insira um valor válido com um único separador decimal."
+    "reasonInvalidAmount": "Insira um valor válido com um único separador decimal.",
+    "confirmH1": "Confirme seu saque",
+    "confirmAmount": "Valor",
+    "confirmFee": "Taxa de rede estimada",
+    "confirmDestination": "Endereço de destino",
+    "confirmIrreversible": "Saques não podem ser revertidos depois de assinados. Confira o valor e o endereço antes de continuar.",
+    "confirmCta": "Confirmar e assinar",
+    "confirmBack": "Voltar ao valor"
   },
   "Admin": {
     "eyebrow": "Interno Heliobond",
@@ -788,7 +803,9 @@
     "updatedToastMessage": "Alerta de {name} atualizado para {threshold}%.",
     "deletedToastTitle": "Alerta de rendimento removido",
     "triggeredToastTitle": "🔔 Alerta de rendimento acionado",
-    "triggeredToastMessage": "O rendimento de {name} é {yield}% — {direction} seu limite de {threshold}%."
+    "triggeredToastMessage": "O rendimento de {name} é {yield}% — {direction} seu limite de {threshold}%.",
+    "emptyTitle": "Nenhum alerta de rendimento ainda",
+    "emptySub": "Defina um limite abaixo e avisaremos quando o rendimento deste título ultrapassá-lo."
   },
   "Referral": {
     "title": "Programa de indicação",

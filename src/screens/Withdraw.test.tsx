@@ -222,6 +222,7 @@ describe('Withdraw', () => {
 
     fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '150' } })
     fireEvent.click(screen.getByRole('button', { name: 'Withdraw $150' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm and sign' }))
 
     await expect(
       screen.findByRole('heading', { name: 'Withdrawal settled' }),
@@ -266,11 +267,32 @@ describe('Withdraw', () => {
 
     fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '300' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enqueue withdrawal for $300.00' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm and sign' }))
 
     await expect(screen.findByRole('heading', { name: 'Withdrawal queued' })).resolves.toBeVisible()
 
     expect(screen.getByText('Queued — owed amount $300.00 USDC')).toBeVisible()
     expect(screen.getByText('abcdef…567890')).toBeVisible()
+  })
+
+  test('asks for confirmation with amount, fee and destination before signing (#1209)', () => {
+    vi.mocked(submitWithdraw).mockClear()
+    render(<Withdraw onDone={vi.fn()} onBack={vi.fn()} />)
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '150' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw $150' }))
+
+    expect(submitWithdraw).not.toHaveBeenCalled()
+    const summary = screen.getByTestId('withdraw-confirm')
+    expect(summary).toHaveTextContent('Confirm your withdrawal')
+    expect(summary).toHaveTextContent('150.00 USDC')
+    expect(summary).toHaveTextContent('Estimated network fee')
+    expect(summary).toHaveTextContent('Destination address')
+    expect(screen.getByRole('alert')).toHaveTextContent('cannot be reversed')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to amount' }))
+    expect(screen.queryByTestId('withdraw-confirm')).toBeNull()
+    expect(submitWithdraw).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Amount')).toHaveValue('150')
   })
 
   test.each([true, false])(
@@ -281,6 +303,7 @@ describe('Withdraw', () => {
       const { unmount } = render(<Withdraw onDone={vi.fn()} onBack={vi.fn()} />)
       fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '300' } })
       fireEvent.click(screen.getByRole('button', { name: 'Enqueue withdrawal for $300.00' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and sign' }))
       expect(submitWithdraw).toHaveBeenCalled()
       unmount()
 

@@ -9,10 +9,12 @@ import { selectProjects } from '../state/selectors'
 import { getProjectsPaginated, type ProjectSource } from '../lib/api'
 import { searchBondsByName } from '../lib/bondUtils'
 import { formatRelativeAge } from '../lib/format'
+import { parseProjectSort, sortProjects, type ProjectSort } from '../lib/projectSort'
 
 /**
  * Explore — a living atlas, not a shop. Grid of all registered projects with
- * filters by type; sort defaults to recency, never "hottest" (no FOMO).
+ * filters by type; sort defaults to recency, never "hottest" (no FOMO). Other
+ * orders are opt-in and kept in the URL (`?sort=yield`).
  */
 export interface ExploreProps {
   onOpen: (project: Project) => void
@@ -55,6 +57,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
+  const sort = parseProjectSort(searchParams.get('sort'))
   const [searchTerm, setSearchTerm] = useState('')
 
   const loadInitialCatalog = useCallback((isCurrent: () => boolean = () => true) => {
@@ -108,10 +111,22 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
     router.replace(queryStr ? `/explore?${queryStr}` : '/explore', { scroll: false })
   }
 
+  const setSortAndUrl = (next: ProjectSort) => {
+    setVisibleCount(PAGE_SIZE)
+    const params = new URLSearchParams(searchParams?.toString() ?? '')
+    if (next === 'newest') {
+      params.delete('sort')
+    } else {
+      params.set('sort', next)
+    }
+    const queryStr = params.toString()
+    router.replace(queryStr ? `/explore?${queryStr}` : '/explore', { scroll: false })
+  }
+
   const query = searchTerm.trim().toLowerCase()
   const isDefaultView = filter === 'All' && !query
   const filteredByType = filter === 'All' ? projects : projects.filter((p) => p.type === filter)
-  const shown = searchBondsByName(filteredByType, searchTerm)
+  const shown = sortProjects(searchBondsByName(filteredByType, searchTerm), sort)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const paged = shown.slice(0, visibleCount)
   const totalCount = isDefaultView ? Math.max(total, projects.length) : shown.length
@@ -126,7 +141,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [filter, searchTerm])
+  }, [filter, searchTerm, sort])
 
   const handleLoadMore = async () => {
     const shouldFetch =
@@ -289,6 +304,37 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
             </Tag>
           ))}
         </div>
+        <label
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            fontFamily: 'var(--font-body)',
+            fontSize: 'var(--type-small)',
+            color: 'var(--ink-60)',
+          }}
+        >
+          {t('sortLabel')}
+          <select
+            value={sort}
+            onChange={(e) => setSortAndUrl(parseProjectSort(e.target.value))}
+            style={{
+              height: 36,
+              padding: '0 10px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--ink-12)',
+              background: 'var(--surface)',
+              color: 'var(--ink)',
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-small)',
+            }}
+          >
+            <option value="newest">{t('sortNewest')}</option>
+            <option value="yield">{t('sortYield')}</option>
+            <option value="closing">{t('sortClosing')}</option>
+            <option value="funded">{t('sortFunded')}</option>
+          </select>
+        </label>
         {!loading && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
             <span
@@ -355,15 +401,15 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
             }}
           >
             {t('emptySub', {
-                filter:
-                  filter === 'All'
-                    ? t('filterAll')
-                    : filter === 'Solar'
-                      ? t('filterSolar')
-                      : filter === 'Wind'
-                        ? t('filterWind')
-                        : t('filterHydro'),
-              })}
+              filter:
+                filter === 'All'
+                  ? t('filterAll')
+                  : filter === 'Solar'
+                    ? t('filterSolar')
+                    : filter === 'Wind'
+                      ? t('filterWind')
+                      : t('filterHydro'),
+            })}
           </p>
           {hasMore && (
             <button

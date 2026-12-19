@@ -98,7 +98,9 @@
       "kindDeposit": "Deposit",
       "kindWithdraw": "Withdraw",
       "kindClaim": "Claim",
-      "kindClaimYield": "Claim yield"
+      "kindClaimYield": "Claim yield",
+      "emptySub": "Deposits, withdrawals and claims you make will show up here.",
+      "emptyCta": "Make a deposit"
     },
     "Toast": {
       "dismiss": "Dismiss",
@@ -207,7 +209,12 @@
     "loadMore": "Show {count} more",
     "searchMore": "Search remaining projects",
     "showingCount": "Showing {shown} of {total} projects",
-    "filterLoadedNotice": "Covering the {loaded} projects loaded so far"
+    "filterLoadedNotice": "Covering the {loaded} projects loaded so far",
+    "sortLabel": "Sort by",
+    "sortNewest": "Newest",
+    "sortYield": "Highest yield",
+    "sortClosing": "Closing soon",
+    "sortFunded": "Most funded"
   },
   "Watchlist": {
     "title": "Your watchlist",
@@ -229,7 +236,8 @@
     "loading": "Loading saved projects...",
     "fetchFailed": "Could not load project #{id}",
     "retryFetch": "Retry loading project #{id}",
-    "retry": "Retry"
+    "retry": "Retry",
+    "emptyCta": "Explore bonds"
   },
   "Deposit": {
     "stepAmount": "Amount",
@@ -411,7 +419,14 @@
     "failedToastBodyGeneric": "Transaction failed — please try again.",
     "liquidWarning": "Requested amount exceeds immediately available liquid balance ({amount}). Your withdrawal will be placed in the FIFO queue and will be claimable once vault liquidity is replenished.",
     "warningLabel": "Warning:",
-    "reasonInvalidAmount": "Enter a valid amount using a single decimal separator."
+    "reasonInvalidAmount": "Enter a valid amount using a single decimal separator.",
+    "confirmH1": "Confirm your withdrawal",
+    "confirmAmount": "Amount",
+    "confirmFee": "Estimated network fee",
+    "confirmDestination": "Destination address",
+    "confirmIrreversible": "Withdrawals cannot be reversed once signed. Check the amount and address before you continue.",
+    "confirmCta": "Confirm and sign",
+    "confirmBack": "Back to amount"
   },
   "Admin": {
     "eyebrow": "Heliobond internal",
@@ -795,7 +810,9 @@
     "updatedToastMessage": "Alert for {name} updated to {threshold}%.",
     "deletedToastTitle": "Yield alert removed",
     "triggeredToastTitle": "🔔 Yield alert triggered",
-    "triggeredToastMessage": "{name} yield is {yield}% — {direction} your {threshold}% threshold."
+    "triggeredToastMessage": "{name} yield is {yield}% — {direction} your {threshold}% threshold.",
+    "emptyTitle": "No yield alerts yet",
+    "emptySub": "Set a threshold below and we'll let you know when this bond's yield crosses it."
   },
   "ContractErrors": {
     "vault_AmountNotPositive": "Enter an amount greater than zero.",

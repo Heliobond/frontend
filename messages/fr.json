@@ -98,7 +98,9 @@
       "kindDeposit": "Dépôt",
       "kindWithdraw": "Retrait",
       "kindClaim": "Réclamation",
-      "kindClaimYield": "Réclamation du rendement"
+      "kindClaimYield": "Réclamation du rendement",
+      "emptySub": "Vos dépôts, retraits et réclamations apparaîtront ici.",
+      "emptyCta": "Faire un dépôt"
     },
     "Toast": {
       "dismiss": "Ignorer",
@@ -207,7 +209,12 @@
     "loadMore": "Afficher {count} de plus",
     "searchMore": "Rechercher dans les projets restants",
     "showingCount": "{shown} projets sur {total} affichés",
-    "filterLoadedNotice": "Couvre les {loaded} projets chargés jusqu'à présent"
+    "filterLoadedNotice": "Couvre les {loaded} projets chargés jusqu'à présent",
+    "sortLabel": "Trier par",
+    "sortNewest": "Plus récents",
+    "sortYield": "Rendement le plus élevé",
+    "sortClosing": "Bientôt clôturés",
+    "sortFunded": "Les plus financés"
   },
   "Watchlist": {
     "title": "Votre liste de suivi",
@@ -229,7 +236,8 @@
     "loading": "Chargement des projets suivis...",
     "fetchFailed": "Impossible de charger le projet #{id}",
     "retryFetch": "Réessayer de charger le projet #{id}",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "emptyCta": "Explorer les obligations"
   },
   "Deposit": {
     "stepAmount": "Montant",
@@ -404,7 +412,14 @@
     "failedToastBodyGeneric": "Échec de la transaction — veuillez réessayer.",
     "liquidWarning": "Le montant demandé dépasse la liquidité disponible immédiatement ({amount}). Votre retrait sera placé dans la file FIFO et pourra être réclamé une fois la liquidité du coffre reconstituée.",
     "warningLabel": "Avertissement :",
-    "reasonInvalidAmount": "Saisissez un montant valide avec un seul séparateur décimal."
+    "reasonInvalidAmount": "Saisissez un montant valide avec un seul séparateur décimal.",
+    "confirmH1": "Confirmez votre retrait",
+    "confirmAmount": "Montant",
+    "confirmFee": "Frais de réseau estimés",
+    "confirmDestination": "Adresse de destination",
+    "confirmIrreversible": "Un retrait signé ne peut pas être annulé. Vérifiez le montant et l'adresse avant de continuer.",
+    "confirmCta": "Confirmer et signer",
+    "confirmBack": "Revenir au montant"
   },
   "Admin": {
     "eyebrow": "Heliobond interne",
@@ -788,7 +803,9 @@
     "updatedToastMessage": "L’alerte pour {name} est passée à {threshold} %.",
     "deletedToastTitle": "Alerte de rendement supprimée",
     "triggeredToastTitle": "🔔 Alerte de rendement déclenchée",
-    "triggeredToastMessage": "Le rendement de {name} est de {yield} % — {direction} votre seuil de {threshold} %."
+    "triggeredToastMessage": "Le rendement de {name} est de {yield} % — {direction} votre seuil de {threshold} %.",
+    "emptyTitle": "Aucune alerte de rendement pour l'instant",
+    "emptySub": "Définissez un seuil ci-dessous et nous vous préviendrons quand le rendement de cette obligation le franchira."
   },
   "Referral": {
     "title": "Programme de parrainage",
