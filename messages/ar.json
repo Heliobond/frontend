@@ -285,7 +285,7 @@
     "priceFetched": "تم جلب السعر",
     "networkFee": "رسوم الشبكة",
     "slippageTolerance": "تحمل الانزلاق",
-    "slippageOption": "{value, select, 0.001 {0.1%} 0.005 {0.5% (افتراضي)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0.1%} v0005 {0.5% (افتراضي)} v001 {1%} v002 {2%} other {{value}}}",
     "minShares": "الحد الأدنى من الأسهم: {amount} HBS",
     "rateStale": "تم تحديث السعر قبل {seconds} ثانية — قد يكون قديمًا. حدّث قبل التأكيد.",
     "rateLive": "سعر مباشر — تم التحديث قبل {seconds} ثانية في {time}",
@@ -304,7 +304,8 @@
     "amountExceedsPool": "المبلغ يتجاوز حد المجمع",
     "confirmedToastBody": "تم استثمار {amount} USDC في المجمع بنجاح.",
     "vaultPaused": "الخزنة متوقفة مؤقتًا",
-    "feeLabelEstimated": "{fee} XLM (الحد الأقصى التقديري)"
+    "feeLabelEstimated": "{fee} XLM (الحد الأقصى التقديري)",
+    "reasonInvalidAmount": "أدخل مبلغًا صالحًا باستخدام فاصل عشري واحد فقط."
   },
   "Portfolio": {
     "eyebrow": "محفظتك",
@@ -378,7 +379,7 @@
     "reasonMin": "أدخل مبلغاً لا يقل عن {min} USDC",
     "cancel": "إلغاء",
     "pendingH1": "معالجة سحبك",
-    "pendingSub": "عادةً حوالي 5 ثوانٍ على Stellar. tx 4d2c…9af1 ↗",
+    "pendingSub": "عادةً حوالي 5 ثوانٍ على Stellar.",
     "successH1": "تم السحب",
     "successBody": "<num>${amount} USDC</num> في طريقها إلى محفظتك. شكراً لكونك جزءاً من المجمع.",
     "transactionHashLabel": "هاش المعاملة",
@@ -389,7 +390,7 @@
     "settledToast": "{amount} USDC في طريقه إلى محفظتك.",
     "tierLimitExceeded": "المبلغ يتجاوز الحد الأقصى للمرحلة المتدرجة (${limit}).",
     "slippageTolerance": "تحمل الانزلاق",
-    "slippageOption": "{value, select, 0.001 {0.1%} 0.005 {0.5% (افتراضي)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0.1%} v0005 {0.5% (افتراضي)} v001 {1%} v002 {2%} other {{value}}}",
     "minReturn": "الحد الأدنى للعائد: {amount} USDC",
     "networkFee": "رسوم الشبكة: {fee}",
     "feeEstimatePending": "جارٍ التقدير",
@@ -409,7 +410,8 @@
     "queueLabel": "إضافة سحب بقيمة ${amount} إلى قائمة الانتظار",
     "failedToastBodyGeneric": "فشلت المعاملة — يرجى المحاولة مرة أخرى.",
     "liquidWarning": "المبلغ المطلوب يتجاوز الرصيد السائل المتاح فورًا ({amount}). سيتم وضع سحبك في قائمة FIFO وسيكون قابلًا للمطالبة بمجرد إعادة تزويد الخزنة بالسيولة.",
-    "warningLabel": "تحذير:"
+    "warningLabel": "تحذير:",
+    "reasonInvalidAmount": "أدخل مبلغًا صالحًا باستخدام فاصل عشري واحد فقط."
   },
   "Admin": {
     "eyebrow": "Heliobond داخلي",

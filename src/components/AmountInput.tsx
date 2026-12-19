@@ -142,7 +142,7 @@ export function AmountInput({
           id={id}
           type="text"
           inputMode="decimal"
-          pattern="[0-9.]*"
+          pattern="[0-9.,٠-٩۰-۹٫]*"
           placeholder="0.00"
           value={value}
           aria-label={label || 'Investment amount'}

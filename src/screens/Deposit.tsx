@@ -23,6 +23,7 @@ import {
   formatDecimal,
   formatSharePrice,
   parseAmount,
+  isAmbiguousAmountInput,
   formatDateTime,
   formatTime,
 } from '../lib/format'
@@ -84,9 +85,11 @@ export function Deposit({ onDone }: DepositProps) {
   const priceFetchedAt = fetchedAt ?? new Date()
 
   const n = parseAmount(amount)
+  const isAmountAmbiguous = isAmbiguousAmountInput(amount)
   const isMemoValid = validateMemoLength(memo).valid
   const amountHasValidationError =
-    txError !== null && txError !== 'memo_too_long' && txError !== 'vault_paused'
+    isAmountAmbiguous ||
+    (txError !== null && txError !== 'memo_too_long' && txError !== 'vault_paused')
 
   const feeEstimate = useTransactionFee('deposit', n, address, slippageTolerance)
   const feeLabel = feeEstimate.isPending
@@ -211,6 +214,7 @@ export function Deposit({ onDone }: DepositProps) {
   }
 
   const isAmountDisabled =
+    isAmountAmbiguous ||
     n < minDeposit ||
     (balance !== null && (n > balance || balance < minDeposit)) ||
     n > maxTx ||
@@ -219,6 +223,8 @@ export function Deposit({ onDone }: DepositProps) {
 
   const amountDisabledReason = paused
     ? t('vaultPaused')
+    : isAmountAmbiguous
+      ? t('reasonInvalidAmount')
     : balance !== null && (n > balance || balance < minDeposit)
       ? balance < minDeposit
         ? t('reasonBalanceBelowMinimum', { min: formatDecimal(minDeposit, 2) })
@@ -237,6 +243,8 @@ export function Deposit({ onDone }: DepositProps) {
       setTxError(
         paused
           ? 'vault_paused'
+          : isAmountAmbiguous
+            ? 'amount_invalid'
           : balance !== null && (n > balance || balance < minDeposit)
             ? 'amount_exceeds_balance'
             : n > maxTx
@@ -546,10 +554,10 @@ export function Deposit({ onDone }: DepositProps) {
                     cursor: 'pointer',
                   }}
                 >
-                  <option value={0.001}>{t('slippageOption', { value: '0.001' })}</option>
-                  <option value={0.005}>{t('slippageOption', { value: '0.005' })}</option>
-                  <option value={0.01}>{t('slippageOption', { value: '0.01' })}</option>
-                  <option value={0.02}>{t('slippageOption', { value: '0.02' })}</option>
+                  <option value={0.001}>{t('slippageOption', { value: 'v0001' })}</option>
+                  <option value={0.005}>{t('slippageOption', { value: 'v0005' })}</option>
+                  <option value={0.01}>{t('slippageOption', { value: 'v001' })}</option>
+                  <option value={0.02}>{t('slippageOption', { value: 'v002' })}</option>
                 </select>
                 <span style={{ color: 'var(--ink-40)', fontSize: 'var(--type-caption)' }}>
                   {t('minShares', {

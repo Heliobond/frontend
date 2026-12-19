@@ -278,7 +278,7 @@
     "priceFetched": "Price fetched",
     "networkFee": "Network fee",
     "slippageTolerance": "Slippage tolerance",
-    "slippageOption": "{value, select, 0.001 {0.1%} 0.005 {0.5% (default)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0.1%} v0005 {0.5% (default)} v001 {1%} v002 {2%} other {{value}}}",
     "minShares": "Min shares: {amount} HBS",
     "rateStale": "Rate updated {seconds}s ago — may be outdated. Refresh before confirming.",
     "rateLive": "Live rate — updated {seconds}s ago at {time}",
@@ -297,7 +297,8 @@
     "amountExceedsPool": "Amount exceeds pool limit",
     "confirmedToastBody": "Successfully invested {amount} USDC in the pool.",
     "vaultPaused": "Vault paused",
-    "feeLabelEstimated": "{fee} XLM (estimated maximum)"
+    "feeLabelEstimated": "{fee} XLM (estimated maximum)",
+    "reasonInvalidAmount": "Enter a valid amount using a single decimal separator."
   },
   "Portfolio": {
     "eyebrow": "Your portfolio",
@@ -378,7 +379,7 @@
     "reasonMin": "Enter an amount of at least {min} USDC",
     "cancel": "Cancel",
     "pendingH1": "Processing your withdrawal",
-    "pendingSub": "Usually ~5 seconds on Stellar. tx 4d2c…9af1 ↗",
+    "pendingSub": "Usually ~5 seconds on Stellar.",
     "successH1": "Withdrawal settled",
     "successBody": "<num>${amount} USDC</num> is on its way to your wallet. Thanks for being part of the pool.",
     "transactionHashLabel": "transaction hash",
@@ -389,7 +390,7 @@
     "settledToast": "{amount} USDC is on its way to your wallet.",
     "tierLimitExceeded": "Amount exceeds maximum graduated tier limit (${limit}).",
     "slippageTolerance": "Slippage tolerance",
-    "slippageOption": "{value, select, 0.001 {0.1%} 0.005 {0.5% (default)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0.1%} v0005 {0.5% (default)} v001 {1%} v002 {2%} other {{value}}}",
     "minReturn": "Min return: {amount} USDC",
     "networkFee": "Network fee: {fee}",
     "feeEstimatePending": "Estimation in progress",
@@ -409,7 +410,8 @@
     "queueLabel": "Enqueue withdrawal for ${amount}",
     "failedToastBodyGeneric": "Transaction failed — please try again.",
     "liquidWarning": "Requested amount exceeds immediately available liquid balance ({amount}). Your withdrawal will be placed in the FIFO queue and will be claimable once vault liquidity is replenished.",
-    "warningLabel": "Warning:"
+    "warningLabel": "Warning:",
+    "reasonInvalidAmount": "Enter a valid amount using a single decimal separator."
   },
   "Admin": {
     "eyebrow": "Heliobond internal",
