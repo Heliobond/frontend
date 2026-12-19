@@ -30,6 +30,7 @@ import { usePortfolio } from '../hooks/usePortfolio'
 import { getVirtualRange } from '../lib/virtualRange'
 import { PortfolioPerformanceChart } from '../components/PortfolioPerformanceChart'
 import { ErrorBoundary } from '../components/ErrorBoundary'
+import { SectionErrorFallback } from '../components/SectionErrorFallback'
 
 const MemoizedHelio = memo(Helio)
 
@@ -358,6 +359,10 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
         </>
       </ErrorBoundary>
 
+      <ErrorBoundary
+        section="portfolio-position"
+        fallback={(reset) => <SectionErrorFallback title={t('sectionPosition')} onRetry={reset} />}
+      >
       <ErrorBoundary fallback={sectionFallback(t('onchainTitle'))}>
         <OnChainPosition
           key={address}
@@ -367,6 +372,12 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
         />
       </ErrorBoundary>
       {address && (
+        <ErrorBoundary
+          section="portfolio-performance-chart"
+          fallback={(reset) => (
+            <SectionErrorFallback title={t('sectionPerformanceChart')} onRetry={reset} />
+          )}
+        >
         <ErrorBoundary fallback={sectionFallback(tPerformance('title'))}>
           <PortfolioPerformanceChart address={address} isDemo={isDemo} />
         </ErrorBoundary>

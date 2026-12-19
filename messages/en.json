@@ -107,6 +107,10 @@
       "toneSuccess": "Success",
       "toneError": "Error",
       "toneSolar": "Warning"
+    },
+    "SectionError": {
+      "message": "{section} could not be shown right now.",
+      "retry": "Try again"
     }
   },
   "Footer": {
@@ -357,7 +361,9 @@
     "claimAvailableCta": "Claim available liquidity",
     "onchainReadError": "Could not read your vault position",
     "claimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active.",
-    "onchainClaimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active."
+    "onchainClaimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active.",
+    "sectionPosition": "Your on-chain position",
+    "sectionPerformanceChart": "The performance chart"
   },
   "Referral": {
     "title": "Referral program",
@@ -675,7 +681,8 @@
     "storyUnavailable": "No project story is available.",
     "scoreHistoryUnavailable": "No on-chain score history is available for this project yet.",
     "fundingUnavailable": "Funding information unavailable.",
-    "priceHistoryUnavailable": "No price or yield observations are available for this project."
+    "priceHistoryUnavailable": "No price or yield observations are available for this project.",
+    "sectionPriceHistory": "The price history chart"
   },
   "PriceHistory": {
     "title": "Bond pricing",

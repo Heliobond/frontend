@@ -4,7 +4,14 @@ import { reportError } from '../lib/errorReporting'
 
 interface Props {
   children: React.ReactNode
-  fallback?: React.ReactNode
+  /**
+   * Shown in place of the children after a render error. A function receives a
+   * `reset` callback so a section can offer its own retry. Fallbacks are
+   * written by us, never derived from the error, so they leak nothing.
+   */
+  fallback?: React.ReactNode | ((reset: () => void) => React.ReactNode)
+  /** Tags the error report so section failures can be told apart. */
+  section?: string
 }
 
 interface State {
@@ -25,7 +32,10 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo)
-    reportError(error, { kind: 'render' })
+    reportError(error, {
+      kind: 'render',
+      ...(this.props.section ? { context: { section: this.props.section } } : {}),
+    })
   }
 
   componentDidMount() {
@@ -59,6 +69,12 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
+      // A section-level fallback keeps the rest of the page usable. Without one,
+      // show a generic message: never the error itself.
+      const { fallback } = this.props
+      if (typeof fallback === 'function') return fallback(this.reset)
+      if (fallback !== undefined) return fallback
+      return <div>Something went wrong. Please try again.</div>
       return this.props.fallback ?? <div>Something went wrong. Please try again.</div>
     }
 

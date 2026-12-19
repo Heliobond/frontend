@@ -107,6 +107,10 @@
       "toneSuccess": "Éxito",
       "toneError": "Error",
       "toneSolar": "Advertencia"
+    },
+    "SectionError": {
+      "message": "No se pudo mostrar {section} en este momento.",
+      "retry": "Reintentar"
     }
   },
   "Footer": {
@@ -357,7 +361,9 @@
     "claimAvailableCta": "Reclamar liquidez disponible",
     "onchainReadError": "No se pudo leer tu posición del vault",
     "claimPendingBody": "Reclamación enviada, pendiente de confirmación en cadena. El seguimiento en segundo plano está activo.",
-    "onchainClaimPendingBody": "Reclamación enviada, pendiente de confirmación en cadena. El seguimiento en segundo plano está activo."
+    "onchainClaimPendingBody": "Reclamación enviada, pendiente de confirmación en cadena. El seguimiento en segundo plano está activo.",
+    "sectionPosition": "Tu posición en cadena",
+    "sectionPerformanceChart": "El gráfico de rendimiento"
   },
   "Withdraw": {
     "h1": "Retirar del fondo",
@@ -668,7 +674,8 @@
     "storyUnavailable": "No hay una descripción disponible del proyecto.",
     "scoreHistoryUnavailable": "Todavía no hay historial de puntuaciones en cadena para este proyecto.",
     "fundingUnavailable": "Información de financiación no disponible.",
-    "priceHistoryUnavailable": "No hay observaciones de precio o rendimiento disponibles para este proyecto."
+    "priceHistoryUnavailable": "No hay observaciones de precio o rendimiento disponibles para este proyecto.",
+    "sectionPriceHistory": "El gráfico del historial de precios"
   },
   "PriceHistory": {
     "title": "Precio del bono",

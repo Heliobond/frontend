@@ -28,6 +28,7 @@ import * as api from '../lib/api'
 import { useToast } from '../components/Toast'
 import { useRemoteSync } from '../session/useRemoteSync'
 import { formatDecimal } from '../lib/format'
+import { ALERT_EVAL_INTERVAL_MS } from '../lib/polling'
 
 interface YieldAlertContextValue {
   /** All saved alerts, most-recently-added last. */
@@ -54,7 +55,7 @@ export function useYieldAlerts(): YieldAlertContextValue {
   return ctx
 }
 
-const EVAL_INTERVAL_MS = 60_000
+const EVAL_INTERVAL_MS = ALERT_EVAL_INTERVAL_MS
 
 /**
  * Load the live project catalog for background alert evaluation (#1139).

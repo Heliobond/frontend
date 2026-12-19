@@ -14,6 +14,8 @@ import {
   InfoTooltip,
 } from '../components'
 import { Sparkline as SparklineUnmemoized } from '../components/Sparkline'
+import { ErrorBoundary } from '../components/ErrorBoundary'
+import { SectionErrorFallback } from '../components/SectionErrorFallback'
 const Sparkline = memo(SparklineUnmemoized)
 import { formatScore } from '../lib/score'
 import { getEffectiveYield } from '../lib/yieldAlerts'
@@ -215,7 +217,15 @@ export const ProjectDetail = memo(function ProjectDetail({
               <Badge tone="neutral">{t('unverifiedMetadata')}</Badge>
             )}
           </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginInlineStart: 'auto' }}>
+          <div
+            style={{
+              display: 'flex',
+              gap: 8,
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              marginInlineStart: 'auto',
+            }}
+          >
             <YieldAlertButton
               bondId={project.id}
               bondName={project.name}
@@ -773,19 +783,26 @@ export const ProjectDetail = memo(function ProjectDetail({
               }}
             >
               <span
-            aria-hidden="true"
-            style={{ display: 'inline-block', transform: isRtl ? 'scaleX(-1)' : undefined }}
-          >
-            {t('backAriaHidden')}
-          </span>{' '}
-          {t('backLabel')}
+                aria-hidden="true"
+                style={{ display: 'inline-block', transform: isRtl ? 'scaleX(-1)' : undefined }}
+              >
+                {t('backAriaHidden')}
+              </span>{' '}
+              {t('backLabel')}
             </button>
           </div>
         )}
       </section>
 
-      {/* Price history chart */}
-      {children}
+      {/* Price history chart: a chart failure must not take the page down (#1215) */}
+      <ErrorBoundary
+        section="project-price-history"
+        fallback={(reset) => (
+          <SectionErrorFallback title={t('sectionPriceHistory')} onRetry={reset} />
+        )}
+      >
+        {children}
+      </ErrorBoundary>
     </main>
   )
 })

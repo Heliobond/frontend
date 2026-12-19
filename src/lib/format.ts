@@ -314,3 +314,27 @@ export function formatPoolCounters(pool: PoolData): {
     projectedRate: formatDecimal(pool.projectedRate, 1),
   }
 }
+
+/**
+ * Shorten `text` to at most `maxLen` characters, ending with an ellipsis when
+ * cut. Shared by the card components so truncation behaves the same everywhere
+ * (#1213). Counts code points, so an emoji is never split in half.
+ */
+export function truncateText(text: string, maxLen: number): string {
+  if (!text || maxLen <= 0) return ''
+  const chars = Array.from(text)
+  if (chars.length <= maxLen) return text
+  if (maxLen === 1) return '…'
+  return (
+    chars
+      .slice(0, maxLen - 1)
+      .join('')
+      .trimEnd() + '…'
+  )
+}
+
+/** Keep the first `lead` and last `tail` characters, e.g. `GABC…WXYZ`. */
+export function truncateMiddle(text: string, lead: number, tail: number): string {
+  if (!text || text.length <= lead + tail + 1) return text
+  return `${text.slice(0, lead)}…${text.slice(-tail)}`
+}

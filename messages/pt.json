@@ -107,6 +107,10 @@
       "toneSuccess": "Sucesso",
       "toneError": "Erro",
       "toneSolar": "Aviso"
+    },
+    "SectionError": {
+      "message": "Não foi possível mostrar {section} agora.",
+      "retry": "Tentar novamente"
     }
   },
   "Footer": {
@@ -357,7 +361,9 @@
     "claimAvailableCta": "Resgatar liquidez disponível",
     "onchainReadError": "Não foi possível ler sua posição do vault",
     "claimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo.",
-    "onchainClaimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo."
+    "onchainClaimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo.",
+    "sectionPosition": "Sua posição on-chain",
+    "sectionPerformanceChart": "O gráfico de desempenho"
   },
   "Withdraw": {
     "h1": "Sacar do pool",
@@ -668,7 +674,8 @@
     "storyUnavailable": "Não há uma descrição disponível para o projeto.",
     "scoreHistoryUnavailable": "Ainda não há histórico de pontuações na cadeia para este projeto.",
     "fundingUnavailable": "Informações de financiamento indisponíveis.",
-    "priceHistoryUnavailable": "Não há observações de preço ou rendimento disponíveis para este projeto."
+    "priceHistoryUnavailable": "Não há observações de preço ou rendimento disponíveis para este projeto.",
+    "sectionPriceHistory": "O gráfico do histórico de preços"
   },
   "PriceHistory": {
     "title": "Preço do título",
