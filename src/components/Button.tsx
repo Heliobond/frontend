@@ -15,6 +15,12 @@ import {
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
+/**
+ * Standardized size for primary CTA actions (Deposit, Withdraw, Invest) across
+ * Portfolio, ProjectDetail, Deposit, and Withdraw screens (#1202).
+ */
+export const PRIMARY_CTA_SIZE: ButtonSize = 'md'
+
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
   /** Visual variant styling ('primary', 'secondary', or 'ghost'). Defaults to 'primary'. */
   variant?: ButtonVariant

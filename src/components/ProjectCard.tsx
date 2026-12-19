@@ -198,10 +198,15 @@ export function ProjectCard({
             {showProgress && (
               <div style={{ marginTop: 10 }}>
                 <div
+                  role="progressbar"
+                  aria-valuenow={fundedPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`${fundedPct}% of ${formatMoney(fundingGoal!)}`}
                   style={{
                     height: 6,
                     borderRadius: 'var(--radius-pill)',
-                    background: 'var(--ink-06)',
+                    background: 'var(--progress-track)',
                     border: '1px solid var(--ink-12)',
                     overflow: 'hidden',
                   }}
@@ -210,7 +215,7 @@ export function ProjectCard({
                     style={{
                       width: `${fundedPct}%`,
                       height: '100%',
-                      background: 'var(--solar)',
+                      background: 'var(--progress-fill)',
                     }}
                   />
                 </div>

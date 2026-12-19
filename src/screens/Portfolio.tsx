@@ -13,7 +13,15 @@ import {
 } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
-import { Button, StatBlock, LiquidityMeter, Card, AddressChip, useToast } from '../components'
+import {
+  Button,
+  PRIMARY_CTA_SIZE,
+  StatBlock,
+  LiquidityMeter,
+  Card,
+  AddressChip,
+  useToast,
+} from '../components'
 import { Helio } from '../brand/Helio'
 import { useWallet } from '../wallet/WalletProvider'
 import {
@@ -261,7 +269,7 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
           >
             {t('emptyPositionBody')}
           </p>
-          <Button variant="primary" onClick={onDeposit}>
+          <Button variant="primary" size={PRIMARY_CTA_SIZE} onClick={onDeposit}>
             {t('firstDepositCta')}
           </Button>
         </Card>
@@ -304,10 +312,10 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
             <div className="hb-portfolio-actions">
               <MemoizedHelio size={108} motes={you.backed} />
               <div className="hb-portfolio-action-buttons">
-                <Button variant="secondary" onClick={onWithdraw}>
+                <Button variant="secondary" size={PRIMARY_CTA_SIZE} onClick={onWithdraw}>
                   {t('withdraw')}
                 </Button>
-                <Button variant="primary" onClick={onDeposit}>
+                <Button variant="primary" size={PRIMARY_CTA_SIZE} onClick={onDeposit}>
                   {t('investMore')}
                 </Button>
               </div>
