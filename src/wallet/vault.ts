@@ -646,10 +646,14 @@ async function invokeSigned(
   const horizon = new Horizon.Server(HORIZON_URL, { allowHttp: allowHttpFor(HORIZON_URL) })
   const contract = new Contract(CONTRACT_ID!)
 
-  const [account, baseFee] = await Promise.all([
-    withTimeout(horizon.loadAccount(address), 'Stellar Horizon timed out loading account'),
-    horizon.fetchBaseFee().catch(() => 100),
-  ])
+  const account = await withTimeout(
+    horizon.loadAccount(address),
+    'Stellar Horizon timed out loading account',
+  )
+  const baseFee = await withTimeout(
+    horizon.fetchBaseFee(),
+    'Stellar Horizon timed out fetching recommended base fee',
+  )
 
   const txBuilder = new TransactionBuilder(account, {
     fee: baseFee.toString(),
@@ -757,10 +761,14 @@ export async function estimateTransactionFee(
     const horizon = new Horizon.Server(HORIZON_URL, { allowHttp: allowHttpFor(HORIZON_URL) })
     const contract = new Contract(CONTRACT_ID)
 
-    const [account, baseFee] = await Promise.all([
-      withTimeout(horizon.loadAccount(address), 'Stellar Horizon timed out loading account'),
-      horizon.fetchBaseFee().catch(() => 100),
-    ])
+    const account = await withTimeout(
+      horizon.loadAccount(address),
+      'Stellar Horizon timed out loading account',
+    )
+    const baseFee = await withTimeout(
+      horizon.fetchBaseFee(),
+      'Stellar Horizon timed out fetching recommended base fee',
+    )
 
     let args: XdrTypes.ScVal[] = []
     if (kind === 'deposit') {

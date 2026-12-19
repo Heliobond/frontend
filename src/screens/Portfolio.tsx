@@ -66,6 +66,7 @@ export interface PortfolioProps {
 export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: PortfolioProps) {
   const t = useTranslations('Portfolio')
   const tErrors = useTranslations('Errors')
+  const tPerformance = useTranslations('Components.PortfolioPerformanceChart')
   const locale = useLocale()
   const { connected, connect, address, sign, isDemo } = useWallet()
   const { toast } = useToast()
@@ -84,6 +85,22 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
   } = usePortfolio()
 
   const referralLink = you.referralLink
+  const sectionFallback = (title: string) => (
+    <section
+      role="alert"
+      aria-label={title}
+      style={{
+        padding: 22,
+        marginBottom: 28,
+        border: '1px solid var(--ink-12)',
+        borderRadius: 'var(--radius-card)',
+        background: 'var(--surface)',
+      }}
+    >
+      <h2 style={{ ...cardTitle, margin: '0 0 8px' }}>{title}</h2>
+      <p style={{ margin: 0, color: 'var(--ink-60)' }}>{tErrors('sectionLoadFailed')}</p>
+    </section>
+  )
 
   const [pendingClaims, setPendingClaims] = useState<PendingClaim[]>([])
   const [claiming, setClaiming] = useState(false)
@@ -249,99 +266,104 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
         </Card>
       )}
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: 24,
-          flexWrap: 'wrap',
-          marginBottom: 8,
-        }}
-      >
-        <div style={{ minWidth: 0, maxWidth: '100%' }}>
-          <div className="hb-eyebrow" style={{ marginBottom: 14 }}>
-            {t('eyebrow')}
+      <ErrorBoundary fallback={sectionFallback(t('eyebrow'))}>
+        <>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              gap: 24,
+              flexWrap: 'wrap',
+              marginBottom: 8,
+            }}
+          >
+            <div style={{ minWidth: 0, maxWidth: '100%' }}>
+              <div className="hb-eyebrow" style={{ marginBottom: 14 }}>
+                {t('eyebrow')}
+              </div>
+              <div data-testid="portfolio-value">
+                <StatBlock
+                  label={t('currentValue')}
+                  value={formatMoney(integerVal, { includeSymbol: true, appLocale: locale })}
+                  decimals={`.${decimalPart}`}
+                  delta={t('deltaSinceDeposit', {
+                    amount: formatMoney(you.deltaAbs, {
+                      includeSymbol: true,
+                      appLocale: locale,
+                      fractionDigits: 2,
+                    }),
+                    pct: you.deltaPct,
+                  })}
+                  size="lg"
+                  stackOnMobile
+                />
+              </div>
+            </div>
+            <div className="hb-portfolio-actions">
+              <MemoizedHelio size={108} motes={you.backed} />
+              <div className="hb-portfolio-action-buttons">
+                <Button variant="secondary" onClick={onWithdraw}>
+                  {t('withdraw')}
+                </Button>
+                <Button variant="primary" onClick={onDeposit}>
+                  {t('investMore')}
+                </Button>
+              </div>
+            </div>
           </div>
-          <div data-testid="portfolio-value">
-            <StatBlock
-              label={t('currentValue')}
-              value={formatMoney(integerVal, { includeSymbol: true, appLocale: locale })}
-              decimals={`.${decimalPart}`}
-              delta={t('deltaSinceDeposit', {
-                amount: formatMoney(you.deltaAbs, {
-                  includeSymbol: true,
-                  appLocale: locale,
-                  fractionDigits: 2,
-                }),
-                pct: you.deltaPct,
-              })}
-              size="lg"
-              stackOnMobile
-            />
-          </div>
-        </div>
-        <div className="hb-portfolio-actions">
-          <MemoizedHelio size={108} motes={you.backed} />
-          <div className="hb-portfolio-action-buttons">
-            <Button variant="secondary" onClick={onWithdraw}>
-              {t('withdraw')}
-            </Button>
-            <Button variant="primary" onClick={onDeposit}>
-              {t('investMore')}
-            </Button>
-          </div>
-        </div>
-      </div>
 
-      {/* three always-visible figures */}
-      <div className="hb-figures-grid" style={{ margin: '28px 0' }}>
-        <Card style={{ padding: 22 }}>
-          <div data-testid="portfolio-shares">
-            <StatBlock
-              label={t('hbsHeld')}
-              value={formatNumber(Math.floor(you.hbs), { appLocale: locale })}
-              decimals={`.${(you.hbs % 1).toFixed(4).slice(2)}`}
-              size="md"
-            />
+          {/* three always-visible figures */}
+          <div className="hb-figures-grid" style={{ margin: '28px 0' }}>
+            <Card style={{ padding: 22 }}>
+              <div data-testid="portfolio-shares">
+                <StatBlock
+                  label={t('hbsHeld')}
+                  value={formatNumber(Math.floor(you.hbs), { appLocale: locale })}
+                  decimals={`.${(you.hbs % 1).toFixed(4).slice(2)}`}
+                  size="md"
+                />
+              </div>
+            </Card>
+            <Card style={{ padding: 22 }}>
+              <div data-testid="portfolio-poolshare">
+                <StatBlock
+                  label={t('poolShare')}
+                  value={formatDecimal(you.poolSharePct, 2)}
+                  unit="%"
+                  size="md"
+                />
+              </div>
+            </Card>
+            {vaultLiquidity && (
+              <Card style={{ padding: 22 }}>
+                <MemoizedLiquidityMeter
+                  liquid={vaultLiquidity.liquid}
+                  total={vaultLiquidity.total}
+                  currency="$"
+                  showExplanation={false}
+                />
+                <p
+                  style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'var(--type-eyebrow)',
+                    color: 'var(--ink-60)',
+                    margin: '8px 0 0',
+                  }}
+                >
+                  {t('liquidCaption')}
+                </p>
+              </Card>
+            )}
           </div>
-        </Card>
-        <Card style={{ padding: 22 }}>
-          <div data-testid="portfolio-poolshare">
-            <StatBlock
-              label={t('poolShare')}
-              value={formatDecimal(you.poolSharePct, 2)}
-              unit="%"
-              size="md"
-            />
-          </div>
-        </Card>
-        {vaultLiquidity && (
-          <Card style={{ padding: 22 }}>
-            <MemoizedLiquidityMeter
-              liquid={vaultLiquidity.liquid}
-              total={vaultLiquidity.total}
-              currency="$"
-              showExplanation={false}
-            />
-            <p
-              style={{
-                fontFamily: 'var(--font-body)',
-                fontSize: 'var(--type-eyebrow)',
-                color: 'var(--ink-60)',
-                margin: '8px 0 0',
-              }}
-            >
-              {t('liquidCaption')}
-            </p>
-          </Card>
-        )}
-      </div>
+        </>
+      </ErrorBoundary>
 
       <ErrorBoundary
         section="portfolio-position"
         fallback={(reset) => <SectionErrorFallback title={t('sectionPosition')} onRetry={reset} />}
       >
+      <ErrorBoundary fallback={sectionFallback(t('onchainTitle'))}>
         <OnChainPosition
           key={address}
           portfolio={portfolio}
@@ -356,6 +378,7 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
             <SectionErrorFallback title={t('sectionPerformanceChart')} onRetry={reset} />
           )}
         >
+        <ErrorBoundary fallback={sectionFallback(tPerformance('title'))}>
           <PortfolioPerformanceChart address={address} isDemo={isDemo} />
         </ErrorBoundary>
       )}

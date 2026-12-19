@@ -25,6 +25,8 @@ export interface RemoteSyncStatus {
 const PUSH_DEBOUNCE_MS = 500
 /** Backoff between attempts at the initial pull (#831). */
 const PULL_RETRY_DELAYS_MS = [1000, 2000, 4000, 8000]
+/** Bounded retries for a failed write; a later `online` event can retry again. */
+const PUT_RETRY_DELAYS_MS = [1000, 2000, 4000, 8000]
 
 const unavailable = async <R>(): Promise<R> => {
   throw new Error('No session')
@@ -78,6 +80,11 @@ export function useRemoteSync<T>({
   const remoteValue = useRef<T | null>(null)
   // Tail of the write queue. Each PUT waits for the one before it.
   const writeQueue = useRef<Promise<void>>(Promise.resolve())
+  // Keep only the newest local value while a write is outstanding or failing.
+  const pendingPut = useRef<{ body: T; revision: number } | null>(null)
+  const writeRevision = useRef(0)
+  const putRetryCount = useRef(0)
+  const putRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Outcome of the last initial pull, tagged with the session it belongs to. Stale
   // outcomes from a previous address are ignored, so no reset is needed on sign-out.
   const sessionKey = isAuthenticated && address ? `${address}:${path}` : null
@@ -85,21 +92,62 @@ export function useRemoteSync<T>({
   const hydrated = sessionKey !== null && pull?.key === sessionKey && pull.ok
   const syncFailed = sessionKey !== null && pull?.key === sessionKey && !pull.ok
 
+  const retryPendingRef = useRef<() => void>(() => {})
   const enqueuePut = useCallback(
-    (body: T) => {
+    (body: T, revision: number) => {
       const write = writeQueue.current.then(async () => {
+        if (pendingPut.current?.revision !== revision) return
         await authedFetch(path, { method: 'PUT', body })
         remoteValue.current = body
+        if (pendingPut.current?.revision === revision) {
+          pendingPut.current = null
+          putRetryCount.current = 0
+          if (putRetryTimer.current !== null) {
+            clearTimeout(putRetryTimer.current)
+            putRetryTimer.current = null
+          }
+        }
       })
       writeQueue.current = write.catch(() => undefined)
+      void write.catch(() => {
+        if (pendingPut.current?.revision !== revision) return
+        if (
+          putRetryTimer.current !== null ||
+          putRetryCount.current >= PUT_RETRY_DELAYS_MS.length
+        )
+          return
+        const retryDelay = PUT_RETRY_DELAYS_MS[putRetryCount.current++]
+        putRetryTimer.current = setTimeout(() => {
+          putRetryTimer.current = null
+          retryPendingRef.current()
+        }, retryDelay)
+      })
       return write
     },
     [authedFetch, path],
   )
+  const retryPending = useCallback(() => {
+    if (putRetryTimer.current !== null) {
+      clearTimeout(putRetryTimer.current)
+      putRetryTimer.current = null
+    }
+    const pending = pendingPut.current
+    if (pending) void enqueuePut(pending.body, pending.revision).catch(() => {})
+  }, [enqueuePut])
+
+  useEffect(() => {
+    retryPendingRef.current = retryPending
+  })
 
   // Initial pull + merge, once per authenticated address.
   useEffect(() => {
     remoteValue.current = null
+    pendingPut.current = null
+    putRetryCount.current = 0
+    if (putRetryTimer.current !== null) {
+      clearTimeout(putRetryTimer.current)
+      putRetryTimer.current = null
+    }
     if (sessionKey === null) return
     const key = sessionKey
     let cancelled = false
@@ -127,13 +175,6 @@ export function useRemoteSync<T>({
       remoteValue.current = remote
       if (!equalRef.current(merged, valueRef.current)) applyRef.current(merged)
       setPull({ key, ok: true })
-      if (!equalRef.current(merged, remote)) {
-        try {
-          await enqueuePut(merged)
-        } catch {
-          /* server unreachable — the next local change pushes again */
-        }
-      }
     })()
     return () => {
       cancelled = true
@@ -143,14 +184,30 @@ export function useRemoteSync<T>({
   // Push later local changes once the server copy is known.
   useEffect(() => {
     if (!isAuthenticated || !hydrated) return
-    if (remoteValue.current !== null && equalRef.current(value, remoteValue.current)) return
+    if (
+      pendingPut.current === null &&
+      remoteValue.current !== null &&
+      equalRef.current(value, remoteValue.current)
+    )
+      return
+    const revision = ++writeRevision.current
+    pendingPut.current = { body: value, revision }
+    putRetryCount.current = 0
+    if (putRetryTimer.current !== null) {
+      clearTimeout(putRetryTimer.current)
+      putRetryTimer.current = null
+    }
     const timer = setTimeout(() => {
-      enqueuePut(valueRef.current).catch(() => {
-        /* retried on the next change / next sign-in merge */
-      })
+      enqueuePut(valueRef.current, revision).catch(() => {})
     }, PUSH_DEBOUNCE_MS)
     return () => clearTimeout(timer)
   }, [value, isAuthenticated, hydrated, enqueuePut])
+
+  useEffect(() => {
+    if (!isAuthenticated || sessionKey === null) return
+    window.addEventListener('online', retryPending)
+    return () => window.removeEventListener('online', retryPending)
+  }, [isAuthenticated, sessionKey, retryPending])
 
   return { hydrated, syncFailed }
 }

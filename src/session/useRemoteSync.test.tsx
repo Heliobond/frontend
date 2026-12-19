@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from '@/test/bun'
 
 let mockSession: unknown = null
@@ -33,14 +34,18 @@ describe('useRemoteSync', () => {
     const authedFetch = vi.fn().mockResolvedValueOnce(['server']).mockResolvedValueOnce(undefined)
     mockSession = { isAuthenticated: true, address: 'G-ADDRESS', authedFetch }
     const apply = vi.fn()
-    renderHook(() =>
-      useRemoteSync({
+    renderHook(() => {
+      const [value, setValue] = useState(['local'])
+      return useRemoteSync({
         resource: 'watchlist',
-        value: ['local'],
-        apply,
+        value,
+        apply: (next) => {
+          apply(next)
+          setValue(next)
+        },
         merge: (local, remote) => [...new Set([...remote, ...local])],
-      }),
-    )
+      })
+    })
 
     await waitFor(() => expect(authedFetch).toHaveBeenCalledTimes(2))
     expect(authedFetch).toHaveBeenNthCalledWith(1, '/me/watchlist')
@@ -105,6 +110,77 @@ describe('useRemoteSync', () => {
     expect(authedFetch).toHaveBeenLastCalledWith('/me/watchlist', {
       method: 'PUT',
       body: ['second'],
+    })
+  })
+
+  it('retries the last failed PUT when connectivity returns without another edit', async () => {
+    vi.useFakeTimers()
+    const authedFetch = vi
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce(undefined)
+    mockSession = { isAuthenticated: true, address: 'G-ADDRESS', authedFetch }
+    const { rerender } = renderHook(
+      ({ value }) =>
+        useRemoteSync({ resource: 'watchlist', value, apply: vi.fn(), merge: (local) => local }),
+      { initialProps: { value: [] as string[] } },
+    )
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    rerender({ value: ['final'] })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+    expect(authedFetch).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(authedFetch).toHaveBeenCalledTimes(3)
+    expect(authedFetch).toHaveBeenLastCalledWith('/me/watchlist', {
+      method: 'PUT',
+      body: ['final'],
+    })
+  })
+
+  it('retries the newest local value instead of a failed older value', async () => {
+    vi.useFakeTimers()
+    const authedFetch = vi
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce(undefined)
+    mockSession = { isAuthenticated: true, address: 'G-ADDRESS', authedFetch }
+    const { rerender } = renderHook(
+      ({ value }) =>
+        useRemoteSync({ resource: 'watchlist', value, apply: vi.fn(), merge: (local) => local }),
+      { initialProps: { value: [] as string[] } },
+    )
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    rerender({ value: ['older'] })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+    rerender({ value: ['newer'] })
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(authedFetch).toHaveBeenCalledTimes(3)
+    expect(authedFetch).toHaveBeenLastCalledWith('/me/watchlist', {
+      method: 'PUT',
+      body: ['newer'],
     })
   })
 
