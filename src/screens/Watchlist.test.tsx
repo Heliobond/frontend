@@ -127,6 +127,7 @@ describe('Watchlist screen', () => {
     render(<Watchlist onOpen={vi.fn()} />)
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading saved projects')
+    expect(screen.getByTestId('watchlist-skeleton')).toBeInTheDocument()
     spy.mockRestore()
   })
 

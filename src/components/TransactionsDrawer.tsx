@@ -1,15 +1,19 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useVisibleNow } from '../hooks/useVisibleNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { AddressChip } from './AddressChip'
 import { EmptyState } from './EmptyState'
+import { StatusBadge } from './StatusBadge'
 import { useTransactions, type TransactionItem } from '../wallet/TransactionsProvider'
 import { getExplorerTxUrl } from '../config/network'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 
 const DIALOG_LAYER = 1000
+
+/** Rows rendered per page; "Load more" reveals the next page (#1207). */
+export const TRANSACTIONS_PAGE_SIZE = 20
 
 export interface TransactionsDrawerProps {
   open: boolean
@@ -21,8 +25,12 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
   const { transactions, pendingCount, clearCompleted } = useTransactions()
 
   const panel = useRef<HTMLDivElement>(null)
+  const [visibleCount, setVisibleCount] = useState(TRANSACTIONS_PAGE_SIZE)
   useFocusTrap(open, panel, undefined, onClose, DIALOG_LAYER)
   if (!open) return null
+
+  const visible = transactions.slice(0, visibleCount)
+  const remaining = transactions.length - visible.length
 
   return (
     <div
@@ -138,7 +146,32 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
               action={{ label: t('emptyCta'), href: '/deposit', onClick: onClose }}
             />
           ) : (
-            transactions.map((tx) => <TransactionRow key={tx.hash} item={tx} />)
+            <>
+              {visible.map((tx) => (
+                <TransactionRow key={tx.hash} item={tx} />
+              ))}
+              {remaining > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((n) => n + TRANSACTIONS_PAGE_SIZE)}
+                  style={{
+                    alignSelf: 'center',
+                    height: 40,
+                    padding: '0 20px',
+                    borderRadius: 'var(--radius-pill)',
+                    border: '1px solid var(--ink-12)',
+                    background: 'var(--surface)',
+                    color: 'var(--ink)',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'var(--type-small)',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t('loadMore', { count: Math.min(remaining, TRANSACTIONS_PAGE_SIZE) })}
+                </button>
+              )}
+            </>
           )}
         </div>
 
@@ -260,43 +293,6 @@ function TransactionRow({ item }: { item: TransactionItem }) {
         </span>
       )}
     </div>
-  )
-}
-
-function StatusBadge({ status }: { status: TransactionItem['status'] }) {
-  const t = useTranslations('Components.TransactionsDrawer')
-  let label = t('statusConfirmed')
-  let bg = 'rgba(34, 197, 94, 0.15)'
-  let color = 'var(--growth)'
-
-  if (status === 'pending') {
-    label = t('statusPending')
-    bg = 'rgba(59, 130, 246, 0.15)'
-    color = '#3b82f6'
-  } else if (status === 'timeout_pending') {
-    label = t('statusStillPending')
-    bg = 'rgba(234, 179, 8, 0.15)'
-    color = '#eab308'
-  } else if (status === 'failed') {
-    label = t('statusFailed')
-    bg = 'rgba(239, 68, 68, 0.15)'
-    color = 'var(--ember)'
-  }
-
-  return (
-    <span
-      style={{
-        padding: '2px 8px',
-        borderRadius: 'var(--radius-pill)',
-        background: bg,
-        color,
-        fontFamily: 'var(--font-data)',
-        fontSize: 'var(--type-caption)',
-        fontWeight: 600,
-      }}
-    >
-      {label}
-    </span>
   )
 }
 

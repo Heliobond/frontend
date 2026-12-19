@@ -5,6 +5,7 @@ import { CheckIcon, CopyIcon, ExternalIcon } from './icons'
 import { useTranslations } from 'next-intl'
 import { useToast } from './Toast'
 import { getExplorerUrl } from '../config/network'
+import { truncateMiddle } from '../lib/format'
 
 /**
  * Heliobond AddressChip — a Stellar address or tx hash, truncated in the
@@ -49,10 +50,7 @@ export function AddressChip({
     }
   }, [])
 
-  const truncated =
-    value && value.length > lead + tail + 1
-      ? `${value.slice(0, lead)}…${value.slice(-tail)}`
-      : value
+  const truncated = truncateMiddle(value, lead, tail)
 
   const copy = async () => {
     let success = false

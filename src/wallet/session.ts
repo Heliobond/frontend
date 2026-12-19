@@ -3,9 +3,9 @@
  * produced it, and the selected network.
  *
  * Kept outside React and exposed through `useSyncExternalStore` so the provider
- * never has to copy localStorage into state from an effect (#598). The parsed
+ * never has to copy browser storage into state from an effect (#598). The parsed
  * snapshot is cached and only recomputed when this module writes or another tab
- * changes the value, which keeps `getSnapshot` referentially stable — React
+ * changes the network, which keeps `getSnapshot` referentially stable — React
  * re-renders forever if it is not.
  */
 import { RECURRING_STORAGE_KEY } from '../lib/recurringInvestments'
@@ -16,6 +16,7 @@ import { PENDING_CLAIMS_STORAGE_KEY } from './pendingClaims'
 export const ADDRESS_KEY = 'hb-address'
 export const WALLET_KEY = 'hb-wallet'
 export const NETWORK_KEY = 'hb-network'
+const LEGACY_PUBLIC_KEY = 'hb_wallet_pk'
 const USER_DATA_KEYS = [
   PENDING_CLAIMS_STORAGE_KEY,
   RECURRING_STORAGE_KEY,
@@ -42,7 +43,7 @@ export interface StoredSession {
  */
 export const UNREAD_SESSION: StoredSession = { address: '', walletId: null, network: null }
 
-function storage(): Storage | null {
+function localStorageStore(): Storage | null {
   try {
     return typeof window === 'undefined' ? null : window.localStorage
   } catch {
@@ -51,18 +52,47 @@ function storage(): Storage | null {
   }
 }
 
+function sessionStorageStore(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.sessionStorage
+  } catch {
+    return null
+  }
+}
+
+function clearLegacyWalletSession(): void {
+  const store = localStorageStore()
+  if (!store) return
+  for (const key of [ADDRESS_KEY, WALLET_KEY, LEGACY_PUBLIC_KEY]) {
+    try {
+      store.removeItem(key)
+    } catch {
+      /* Storage may deny access. */
+    }
+  }
+}
+
 function parseNetwork(raw: string | null): AppNetwork | null {
   return raw === 'PUBLIC' || raw === 'TESTNET' ? raw : null
 }
 
+function readNetwork(): AppNetwork | null {
+  try {
+    return parseNetwork(localStorageStore()?.getItem(NETWORK_KEY) ?? null)
+  } catch {
+    return null
+  }
+}
+
 function readStorage(): StoredSession | null {
-  const store = storage()
-  if (!store) return null
+  clearLegacyWalletSession()
+  const store = sessionStorageStore()
+  if (!store) return { address: '', walletId: null, network: readNetwork() }
   try {
     return {
       address: store.getItem(ADDRESS_KEY) ?? '',
       walletId: store.getItem(WALLET_KEY),
-      network: parseNetwork(store.getItem(NETWORK_KEY)),
+      network: readNetwork(),
     }
   } catch {
     return null
@@ -98,15 +128,9 @@ export function subscribeSession(listener: () => void): () => void {
   if (!listeners.size) refresh()
   listeners.add(listener)
   if (typeof window !== 'undefined') {
-    // Another tab connecting or disconnecting must reach this one too.
+    // Another tab changing the selected network must reach this one too.
     const onStorage = (event: StorageEvent) => {
-      if (
-        event.key !== null &&
-        event.key !== ADDRESS_KEY &&
-        event.key !== WALLET_KEY &&
-        event.key !== NETWORK_KEY
-      )
-        return
+      if (event.key !== NETWORK_KEY) return
       refresh()
       listener()
     }
@@ -136,7 +160,7 @@ function publish(): void {
  */
 export function saveSession(address: string, walletId: string): void {
   const requested = { address, walletId }
-  const store = storage()
+  const store = sessionStorageStore()
   const previous = readStorage()
   memorySession = requested
   if (store && previous) {
@@ -158,7 +182,7 @@ export function saveSession(address: string, walletId: string): void {
 }
 
 export function clearSession(): void {
-  const store = storage()
+  const store = sessionStorageStore()
   for (const key of [ADDRESS_KEY, WALLET_KEY]) {
     try {
       store?.removeItem(key)
@@ -166,6 +190,7 @@ export function clearSession(): void {
       /* Storage may still contain a stale session. */
     }
   }
+  clearLegacyWalletSession()
   const stored = readStorage()
   memorySession = stored?.address === '' && stored.walletId === null ? null : UNREAD_SESSION
   clearUserData()
@@ -174,7 +199,7 @@ export function clearSession(): void {
 
 /** Removes data scoped to the disconnected wallet without changing preferences. */
 export function clearUserData(): void {
-  const store = storage()
+  const store = localStorageStore()
   if (!store) return
   for (const key of USER_DATA_KEYS) {
     try {
@@ -187,7 +212,7 @@ export function clearUserData(): void {
 }
 
 export function saveNetwork(network: AppNetwork): void {
-  const store = storage()
+  const store = localStorageStore()
   if (!store) return
   try {
     store.setItem(NETWORK_KEY, network)

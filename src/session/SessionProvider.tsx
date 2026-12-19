@@ -29,6 +29,8 @@ export interface SessionContextValue {
   status: SessionStatus
   /** The G-address the session is bound to, when authenticated. */
   address: string | null
+  /** Short-lived access token for same-origin authenticated API calls. */
+  accessToken: string | null
   isAuthenticated: boolean
   error: string | null
   /** Run challenge → wallet signature → token exchange. */
@@ -340,13 +342,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       address: activeSession?.address ?? null,
+      accessToken: activeSession?.token ?? null,
       isAuthenticated: status === 'authenticated',
       error,
       signIn,
       signOut,
       authedFetch,
     }),
-    [status, activeSession?.address, error, signIn, signOut, authedFetch],
+    [status, activeSession?.address, activeSession?.token, error, signIn, signOut, authedFetch],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

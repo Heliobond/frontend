@@ -148,6 +148,8 @@ export interface BackendProject {
   forest_density_pct: number
   ndvi_score: number
   timestamp: number
+  /** Optional registry risk rating: 'low' | 'medium' | 'high'. */
+  risk_rating?: string | null
 }
 
 export interface BackendProjectList {
@@ -227,9 +229,40 @@ export async function fetchBackendHistory(
   return { ...history, entries: [...history.entries].sort((a, b) => a.timestamp - b.timestamp) }
 }
 
-/** On-chain vault position for an address. */
-export async function fetchBackendPortfolio(address: string): Promise<BackendPortfolio> {
-  return apiGet<BackendPortfolio>(`/portfolio/${encodeURIComponent(address)}`)
+/** On-chain vault position for the authenticated address. */
+export async function fetchBackendPortfolio(
+  address: string,
+  accessToken?: string | null,
+): Promise<BackendPortfolio> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS)
+  try {
+    if (!accessToken) {
+      throw new ApiError({
+        status: 401,
+        code: 'UNAUTHENTICATED',
+        message: 'Authentication required',
+      })
+    }
+    const response = await fetch(`/api/portfolio?address=${encodeURIComponent(address)}`, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+    if (!response.ok) {
+      throw new ApiError({
+        status: response.status,
+        code: `HTTP_${response.status}`,
+        message: `HTTP ${response.status}`,
+      })
+    }
+    return (await response.json()) as BackendPortfolio
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 /** One dated impact-score observation from `GET /v1/projects/:id/history`. */

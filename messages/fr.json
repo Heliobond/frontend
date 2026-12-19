@@ -49,7 +49,8 @@
     "skipToContent": "Passer au contenu",
     "openSiteMenu": "Ouvrir le menu du site",
     "networkPillTitle": "Cette version s'exécute sur Stellar {name} — les soldes n'ont aucune valeur réelle.",
-    "networkOnline": "Réseau : {name} en ligne"
+    "networkOnline": "Réseau : {name} en ligne",
+    "copiedTooltip": "Copié !"
   },
   "Components": {
     "RecurringInvestmentOptions": {
@@ -101,6 +102,7 @@
       "kindClaimYield": "Réclamation du rendement",
       "emptySub": "Vos dépôts, retraits et réclamations apparaîtront ici.",
       "emptyCta": "Faire un dépôt"
+      "loadMore": "Charger {count} de plus"
     },
     "Toast": {
       "dismiss": "Ignorer",
@@ -109,6 +111,14 @@
       "toneSuccess": "Succès",
       "toneError": "Erreur",
       "toneSolar": "Avertissement"
+    },
+    "RatingBadge": {
+      "low": "Risque faible",
+      "medium": "Risque moyen",
+      "high": "Risque élevé"
+    "SectionError": {
+      "message": "{section} ne peut pas être affiché pour le moment.",
+      "retry": "Réessayer"
     }
   },
   "Footer": {
@@ -365,7 +375,9 @@
     "claimAvailableCta": "Réclamer la liquidité disponible",
     "onchainReadError": "Impossible de lire votre position du vault",
     "claimPendingBody": "Réclamation soumise, en attente de confirmation on-chain. Le suivi en arrière-plan est actif.",
-    "onchainClaimPendingBody": "Réclamation soumise, en attente de confirmation on-chain. Le suivi en arrière-plan est actif."
+    "onchainClaimPendingBody": "Réclamation soumise, en attente de confirmation on-chain. Le suivi en arrière-plan est actif.",
+    "sectionPosition": "Votre position on-chain",
+    "sectionPerformanceChart": "Le graphique de performance"
   },
   "Withdraw": {
     "h1": "Retirer du pool",
@@ -683,7 +695,8 @@
     "storyUnavailable": "Aucune description du projet n'est disponible.",
     "scoreHistoryUnavailable": "Aucun historique de scores sur la chaîne n'est encore disponible pour ce projet.",
     "fundingUnavailable": "Informations de financement indisponibles.",
-    "priceHistoryUnavailable": "Aucune observation de prix ou de rendement n'est disponible pour ce projet."
+    "priceHistoryUnavailable": "Aucune observation de prix ou de rendement n'est disponible pour ce projet.",
+    "sectionPriceHistory": "Le graphique de l'historique des prix"
   },
   "PriceHistory": {
     "title": "Cours de l'obligation",
@@ -942,6 +955,7 @@
     "errorEyebrow": "Une erreur est survenue",
     "offlineTitle": "Connexion à Stellar perdue",
     "errorTitle": "Une erreur inattendue est survenue",
+    "sectionLoadFailed": "Cette section n'a pas pu être chargée. Les autres sections du portefeuille restent disponibles.",
     "offlineBody": "L'application n'a pas pu joindre le nœud Stellar. Vérifiez votre connexion ou réessayez. Vous pouvez toujours accéder aux vues en cache.",
     "errorBody": "L'application a rencontré un problème inattendu. Vous pouvez tenter une récupération ou revenir à la page d'accueil.",
     "errorRef": "Réf. de l'erreur : {digest}",
