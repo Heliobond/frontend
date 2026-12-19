@@ -925,6 +925,7 @@
     "errorEyebrow": "Une erreur est survenue",
     "offlineTitle": "Connexion à Stellar perdue",
     "errorTitle": "Une erreur inattendue est survenue",
+    "sectionLoadFailed": "Cette section n'a pas pu être chargée. Les autres sections du portefeuille restent disponibles.",
     "offlineBody": "L'application n'a pas pu joindre le nœud Stellar. Vérifiez votre connexion ou réessayez. Vous pouvez toujours accéder aux vues en cache.",
     "errorBody": "L'application a rencontré un problème inattendu. Vous pouvez tenter une récupération ou revenir à la page d'accueil.",
     "errorRef": "Réf. de l'erreur : {digest}",

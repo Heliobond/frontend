@@ -925,6 +925,7 @@
     "errorEyebrow": "Algo salió mal",
     "offlineTitle": "Conexión a Stellar perdida",
     "errorTitle": "Ocurrió un error inesperado",
+    "sectionLoadFailed": "No se pudo cargar esta sección. Las demás secciones de la cartera siguen disponibles.",
     "offlineBody": "La aplicación no pudo comunicarse con el nodo de Stellar. Comprueba tu conexión o inténtalo de nuevo. Todavía puedes acceder a las vistas en caché.",
     "errorBody": "La aplicación encontró un problema inesperado. Puedes intentar recuperarte o volver a la página de inicio.",
     "errorRef": "Ref. del error: {digest}",
