@@ -19,8 +19,9 @@ signed-in wallet. Without a configured backend, or while signed out, they stay i
   `message` challenge must be short and name the connected wallet (#834).
 - `src/session/useRemoteSync.ts` — pulls `/me/<resource>` on sign-in, merges it
   with the local copy (union, so nothing saved while signed out is lost), then
-  pushes later changes (debounced). Used by the watchlist, yield alerts and
-  recurring-investment plans.
+  pushes later changes (debounced). Failed writes retain the newest value,
+  retry with bounded backoff, and retry again when connectivity returns. Used
+  by the watchlist, yield alerts and recurring-investment plans.
 - Demo wallets never sign in.
 
 Base URL: `NEXT_PUBLIC_AUTH_URL`, falling back to `NEXT_PUBLIC_API_URL`.
