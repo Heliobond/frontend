@@ -302,6 +302,11 @@ export function HorizonHealthProvider({
   )
 }
 
+/**
+ * Returns the current Horizon connectivity health state and a manual check action.
+ *
+ * @returns Horizon health status and `checkHealth` trigger.
+ */
 export function useHorizonHealth(): HorizonHealth {
   const context = useContext(HorizonHealthContext)
   const storeHealth = useHorizonHealthStore()
