@@ -19,6 +19,9 @@ export interface PricePoint {
   yield: number
 }
 
+/** Bond risk rating shown on cards (#1206). */
+export type RiskRating = 'low' | 'medium' | 'high'
+
 export interface Project {
   id: number
   name: string
@@ -47,6 +50,8 @@ export interface Project {
   status?: BondStatus
   /** Historical price/yield points for trend charts */
   priceHistory: PricePoint[]
+  /** Optional risk rating from the registry; omitted when not yet assessed. */
+  riskRating?: RiskRating
 }
 
 export interface Activity {

@@ -49,7 +49,8 @@
     "skipToContent": "Skip to content",
     "openSiteMenu": "Open site menu",
     "networkPillTitle": "This build runs on the Stellar {name} — balances have no real value.",
-    "networkOnline": "Network: {name} online"
+    "networkOnline": "Network: {name} online",
+    "copiedTooltip": "Copied!"
   },
   "Components": {
     "RecurringInvestmentOptions": {
@@ -98,7 +99,8 @@
       "kindDeposit": "Deposit",
       "kindWithdraw": "Withdraw",
       "kindClaim": "Claim",
-      "kindClaimYield": "Claim yield"
+      "kindClaimYield": "Claim yield",
+      "loadMore": "Load {count} more"
     },
     "Toast": {
       "dismiss": "Dismiss",
@@ -108,6 +110,10 @@
       "toneError": "Error",
       "toneSolar": "Warning"
     },
+    "RatingBadge": {
+      "low": "Low risk",
+      "medium": "Medium risk",
+      "high": "High risk"
     "SectionError": {
       "message": "{section} could not be shown right now.",
       "retry": "Try again"

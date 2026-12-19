@@ -167,3 +167,24 @@ it('identifies the connected account as the active wallet', async () => {
     wallet.address = null
   }
 })
+
+it('copies the wallet address from the icon next to it and confirms (#1205)', async () => {
+  wallet.connected = true
+  wallet.address = 'GBQHWXVZ2K4M6N8P3R5T7W9YA2C4E6G8J3L5Q7S9U2X4Z6B8D1F3H59XQ'
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  try {
+    render(<TopBar />)
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    const menu = await screen.findByRole('menu')
+    fireEvent.click(within(menu).getByTestId('wallet-copy-icon'))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(wallet.address))
+    expect(await within(menu).findByText('Copied!')).toBeInTheDocument()
+  } finally {
+    if (original) Object.defineProperty(navigator, 'clipboard', original)
+    else delete (navigator as { clipboard?: unknown }).clipboard
+    wallet.connected = false
+    wallet.address = null
+  }
+})

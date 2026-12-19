@@ -93,4 +93,28 @@ describe('TransactionsDrawer', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+
+  it('renders transactions a page at a time with Load more (#1207)', () => {
+    render(
+      <TransactionsProvider>
+        <TransactionsDrawer open onClose={() => {}} />
+      </TransactionsProvider>,
+    )
+    act(() => {
+      for (let i = 0; i < 45; i++) {
+        recordTransaction({
+          hash: `page-hash-${String(i).padStart(2, '0')}`,
+          kind: 'deposit',
+          status: 'confirmed',
+          network: 'testnet',
+        })
+      }
+    })
+    expect(screen.getAllByText(/^page-hash-/)).toHaveLength(20)
+    fireEvent.click(screen.getByRole('button', { name: 'Load 20 more' }))
+    expect(screen.getAllByText(/^page-hash-/)).toHaveLength(40)
+    fireEvent.click(screen.getByRole('button', { name: 'Load 5 more' }))
+    expect(screen.getAllByText(/^page-hash-/)).toHaveLength(45)
+    expect(screen.queryByRole('button', { name: /^Load \d+ more$/ })).toBeNull()
+  })
 })

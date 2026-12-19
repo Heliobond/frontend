@@ -56,7 +56,8 @@
     "skipToContent": "انتقل إلى المحتوى",
     "openSiteMenu": "فتح قائمة الموقع",
     "networkPillTitle": "يعمل هذا الإصدار على شبكة Stellar {name} — الأرصدة ليس لها قيمة حقيقية.",
-    "networkOnline": "الشبكة: {name} متصل"
+    "networkOnline": "الشبكة: {name} متصل",
+    "copiedTooltip": "تم النسخ!"
   },
   "Components": {
     "RecurringInvestmentOptions": {
@@ -105,7 +106,8 @@
       "kindDeposit": "إيداع",
       "kindWithdraw": "سحب",
       "kindClaim": "مطالبة",
-      "kindClaimYield": "مطالبة بالعائد"
+      "kindClaimYield": "مطالبة بالعائد",
+      "loadMore": "تحميل {count} أخرى"
     },
     "Toast": {
       "dismiss": "إغلاق",
@@ -115,6 +117,10 @@
       "toneError": "خطأ",
       "toneSolar": "تحذير"
     },
+    "RatingBadge": {
+      "low": "مخاطر منخفضة",
+      "medium": "مخاطر متوسطة",
+      "high": "مخاطر مرتفعة"
     "SectionError": {
       "message": "تعذّر عرض {section} الآن.",
       "retry": "أعد المحاولة"

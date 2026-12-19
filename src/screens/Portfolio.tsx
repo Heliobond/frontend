@@ -29,6 +29,7 @@ import { OnChainPosition } from './OnChainPosition'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { getVirtualRange } from '../lib/virtualRange'
 import { PortfolioPerformanceChart } from '../components/PortfolioPerformanceChart'
+import { StatBlockSkeleton } from '../components/Skeleton'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { SectionErrorFallback } from '../components/SectionErrorFallback'
 
@@ -313,6 +314,16 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
             </div>
           </div>
 
+      {/* three always-visible figures; skeletons until the first on-chain read (#1204) */}
+      <div className="hb-figures-grid" style={{ margin: '28px 0' }}>
+        {loading && !portfolio ? (
+          [0, 1, 2].map((i) => (
+            <Card key={i} style={{ padding: 22 }}>
+              <StatBlockSkeleton delay={`${i * 0.1}s`} />
+            </Card>
+          ))
+        ) : (
+          <>
           {/* three always-visible figures */}
           <div className="hb-figures-grid" style={{ margin: '28px 0' }}>
             <Card style={{ padding: 22 }}>
@@ -355,6 +366,9 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
                 </p>
               </Card>
             )}
+          </>
+        )}
+      </div>
           </div>
         </>
       </ErrorBoundary>

@@ -209,6 +209,9 @@ describe('Portfolio — Connected Wallet On-Chain Integration (#589)', () => {
 
     expect(screen.getByTestId('portfolio-loading')).toBeInTheDocument()
     expect(screen.getByText(/Reading your portfolio position from Soroban/i)).toBeInTheDocument()
+    // Content-shaped placeholders instead of zeroed figures (#1204).
+    expect(screen.getAllByTestId('stat-skeleton')).toHaveLength(3)
+    expect(screen.queryByTestId('portfolio-shares')).toBeNull()
   })
 
   it('displays error state banner with retry button when RPC query fails', async () => {

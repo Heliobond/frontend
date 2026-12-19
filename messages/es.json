@@ -49,7 +49,8 @@
     "skipToContent": "Saltar al contenido",
     "openSiteMenu": "Abrir el menú del sitio",
     "networkPillTitle": "Esta versión se ejecuta en Stellar {name} — los saldos no tienen valor real.",
-    "networkOnline": "Red: {name} en línea"
+    "networkOnline": "Red: {name} en línea",
+    "copiedTooltip": "¡Copiado!"
   },
   "Components": {
     "RecurringInvestmentOptions": {
@@ -98,7 +99,8 @@
       "kindDeposit": "Depósito",
       "kindWithdraw": "Retiro",
       "kindClaim": "Reclamar",
-      "kindClaimYield": "Reclamar rendimiento"
+      "kindClaimYield": "Reclamar rendimiento",
+      "loadMore": "Cargar {count} más"
     },
     "Toast": {
       "dismiss": "Descartar",
@@ -108,6 +110,10 @@
       "toneError": "Error",
       "toneSolar": "Advertencia"
     },
+    "RatingBadge": {
+      "low": "Riesgo bajo",
+      "medium": "Riesgo medio",
+      "high": "Riesgo alto"
     "SectionError": {
       "message": "No se pudo mostrar {section} en este momento.",
       "retry": "Reintentar"

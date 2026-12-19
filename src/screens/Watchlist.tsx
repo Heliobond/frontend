@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Badge, ProjectCard, WatchlistButton } from '../components'
+import { ProjectCardSkeleton } from '../components/Skeleton'
 import { type Project } from '../data'
 import { getProject } from '../lib/api'
 import { getBondStatus, isBondAvailable } from '../lib/watchlist'
@@ -205,9 +206,27 @@ export function Watchlist({ onOpen }: WatchlistProps) {
       )}
 
       {loading ? (
-        <div role="status" style={{ padding: '32px 0', color: 'var(--ink-60)' }}>
-          {t('loading')}
-        </div>
+        <>
+          <p
+            role="status"
+            style={{
+              position: 'absolute',
+              width: 1,
+              height: 1,
+              overflow: 'hidden',
+              clip: 'rect(0,0,0,0)',
+              whiteSpace: 'nowrap',
+              margin: 0,
+            }}
+          >
+            {t('loading')}
+          </p>
+          <div className="hb-projects-grid" data-testid="watchlist-skeleton">
+            {Array.from({ length: Math.min(Math.max(ids.length, 1), 6) }, (_, i) => (
+              <ProjectCardSkeleton key={i} />
+            ))}
+          </div>
+        </>
       ) : items.length === 0 ? (
         <div
           style={{
