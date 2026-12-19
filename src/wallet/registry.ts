@@ -21,12 +21,13 @@ import {
   isMainnet,
 } from '../config/network'
 import { reportError } from '../lib/errorReporting'
+import { defaultPollingConfig } from '../lib/polling'
 
 function getRegistryContractId(): string | undefined {
   return process.env.NEXT_PUBLIC_REGISTRY_CONTRACT_ID
 }
 
-const CACHE_TTL_MS = 30000
+const CACHE_TTL_MS = defaultPollingConfig.dedupingIntervalMs
 
 /** Timeout in milliseconds for Soroban simulation calls on ProjectRegistry. */
 export const REGISTRY_SIMULATION_TIMEOUT_MS = 5000

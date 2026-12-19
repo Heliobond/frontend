@@ -169,6 +169,44 @@ describe('ProjectDetailPage & generateMetadata', () => {
     expect(meta.description).toContain('Provence, France')
   })
 
+  it('gives each project its own tab title (#1210)', async () => {
+    const withName = (name: string) => ({
+      project: {
+        id: 1,
+        name,
+        location: 'Provence, France',
+        type: 'Solar' as const,
+        credit: 80,
+        green: 80,
+        funded: '$500,000',
+        fundedAmount: 500000,
+        fundingGoal: 1000000,
+        priceHistory: [],
+      },
+      detail: {
+        name,
+        location: 'Provence, France',
+        heroGradient: '',
+        creator: { name: 'EcoCorp', verified: true, since: '2025' },
+        story: 'Story',
+        scoreHistory: { credit: [], green: [] },
+        fundingTimeline: [],
+        fundedAmount: 500000,
+        fundingGoal: 1000000,
+        priceHistory: [],
+      },
+    })
+    mockGetProject.mockResolvedValue(withName('Solar Park Alpha'))
+    const first = await generateMetadata({ params: Promise.resolve({ id: '1' }) })
+    mockGetProject.mockResolvedValue(withName('Wind Farm Beta'))
+    const second = await generateMetadata({ params: Promise.resolve({ id: '2' }) })
+    expect(first.title).toContain('Solar Park Alpha')
+    expect(second.title).toContain('Wind Farm Beta')
+    expect(first.title).not.toBe(second.title)
+    // The brand comes from the root layout's title template, so it is not repeated here.
+    expect(String(first.title)).not.toContain('Heliobond')
+  })
+
   it('falls back to an explicit label for an unknown score in metadata', async () => {
     mockGetProject.mockResolvedValue({
       project: {

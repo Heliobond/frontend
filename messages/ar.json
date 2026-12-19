@@ -114,6 +114,10 @@
       "toneSuccess": "نجاح",
       "toneError": "خطأ",
       "toneSolar": "تحذير"
+    },
+    "SectionError": {
+      "message": "تعذّر عرض {section} الآن.",
+      "retry": "أعد المحاولة"
     }
   },
   "Footer": {
@@ -364,7 +368,9 @@
     "claimAvailableCta": "المطالبة بالسيولة المتاحة",
     "onchainReadError": "تعذّرت قراءة موضع الخزنة",
     "claimPendingBody": "أُرسلت المطالبة وبانتظار التأكيد على السلسلة. التتبّع في الخلفية نشط.",
-    "onchainClaimPendingBody": "أُرسلت المطالبة وبانتظار التأكيد على السلسلة. التتبّع في الخلفية نشط."
+    "onchainClaimPendingBody": "أُرسلت المطالبة وبانتظار التأكيد على السلسلة. التتبّع في الخلفية نشط.",
+    "sectionPosition": "مركزك على السلسلة",
+    "sectionPerformanceChart": "مخطط الأداء"
   },
   "Withdraw": {
     "h1": "سحب من المجمع",
@@ -675,7 +681,8 @@
     "storyUnavailable": "لا توجد قصة متاحة لهذا المشروع.",
     "scoreHistoryUnavailable": "لا يوجد سجل درجات على السلسلة لهذا المشروع حتى الآن.",
     "fundingUnavailable": "معلومات التمويل غير متوفرة.",
-    "priceHistoryUnavailable": "لا توجد ملاحظات عن السعر أو العائد متاحة لهذا المشروع."
+    "priceHistoryUnavailable": "لا توجد ملاحظات عن السعر أو العائد متاحة لهذا المشروع.",
+    "sectionPriceHistory": "مخطط سجل الأسعار"
   },
   "PriceHistory": {
     "title": "تسعير السند",

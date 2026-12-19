@@ -29,6 +29,8 @@ import { OnChainPosition } from './OnChainPosition'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { getVirtualRange } from '../lib/virtualRange'
 import { PortfolioPerformanceChart } from '../components/PortfolioPerformanceChart'
+import { ErrorBoundary } from '../components/ErrorBoundary'
+import { SectionErrorFallback } from '../components/SectionErrorFallback'
 
 const MemoizedHelio = memo(Helio)
 
@@ -336,13 +338,27 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
         )}
       </div>
 
-      <OnChainPosition
-        key={address}
-        portfolio={portfolio}
-        claimableYield={claimableYield}
-        positionUnavailable={positionUnavailable}
-      />
-      {address && <PortfolioPerformanceChart address={address} isDemo={isDemo} />}
+      <ErrorBoundary
+        section="portfolio-position"
+        fallback={(reset) => <SectionErrorFallback title={t('sectionPosition')} onRetry={reset} />}
+      >
+        <OnChainPosition
+          key={address}
+          portfolio={portfolio}
+          claimableYield={claimableYield}
+          positionUnavailable={positionUnavailable}
+        />
+      </ErrorBoundary>
+      {address && (
+        <ErrorBoundary
+          section="portfolio-performance-chart"
+          fallback={(reset) => (
+            <SectionErrorFallback title={t('sectionPerformanceChart')} onRetry={reset} />
+          )}
+        >
+          <PortfolioPerformanceChart address={address} isDemo={isDemo} />
+        </ErrorBoundary>
+      )}
 
       {/* Pending queued withdrawals */}
       <Card style={{ padding: 22, marginBottom: 28 }}>
