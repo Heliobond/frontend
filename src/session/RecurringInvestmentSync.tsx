@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   RECURRING_CHANGED_EVENT,
   RECURRING_STORAGE_KEY,
+  isRecurringInvestmentPlan,
   readRecurringInvestments,
   writeRecurringInvestments,
   type RecurringInvestmentPlan,
@@ -42,8 +43,10 @@ export function RecurringInvestmentSync() {
     apply,
     merge: (local, remote) => {
       const byKey = new Map<string, RecurringInvestmentPlan>()
-      for (const plan of Array.isArray(remote) ? remote : []) byKey.set(planKey(plan), plan)
-      for (const plan of local) if (!byKey.has(planKey(plan))) byKey.set(planKey(plan), plan)
+      const remotePlans = Array.isArray(remote) ? remote.filter(isRecurringInvestmentPlan) : []
+      const localPlans = Array.isArray(local) ? local.filter(isRecurringInvestmentPlan) : []
+      for (const plan of remotePlans) byKey.set(planKey(plan), plan)
+      for (const plan of localPlans) if (!byKey.has(planKey(plan))) byKey.set(planKey(plan), plan)
       return [...byKey.values()]
     },
   })

@@ -63,6 +63,8 @@ export const ProjectDetail = memo(function ProjectDetail({
   const tPrice = useTranslations('PriceHistory')
   const tErr = useTranslations('ContractErrors')
   const tErrors = useTranslations('Errors')
+  const locale = useLocale()
+  const isRtl = locale === 'ar'
   const [investmentUrl, setInvestmentUrl] = useState<string | null>(null)
   const [isInvesting, setIsInvesting] = useState(false)
   const [investError, setInvestError] = useState<string | null>(null)
@@ -156,7 +158,13 @@ export const ProjectDetail = memo(function ProjectDetail({
             color: 'var(--ink-60)',
           }}
         >
-          <span aria-hidden="true">{t('backAriaHidden')}</span> {t('backLabel')}
+          <span
+            aria-hidden="true"
+            style={{ display: 'inline-block', transform: isRtl ? 'scaleX(-1)' : undefined }}
+          >
+            {t('backAriaHidden')}
+          </span>{' '}
+          {t('backLabel')}
         </button>
       )}
 
@@ -764,7 +772,13 @@ export const ProjectDetail = memo(function ProjectDetail({
                 color: 'var(--ink-60)',
               }}
             >
-              <span aria-hidden="true">{t('backAriaHidden')}</span> {t('backLabel')}
+              <span
+            aria-hidden="true"
+            style={{ display: 'inline-block', transform: isRtl ? 'scaleX(-1)' : undefined }}
+          >
+            {t('backAriaHidden')}
+          </span>{' '}
+          {t('backLabel')}
             </button>
           </div>
         )}
