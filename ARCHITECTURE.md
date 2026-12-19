@@ -198,7 +198,7 @@ When interacting with Soroban contracts (e.g. `submitDeposit` / `submitWithdraw`
 ```
 
 1. **Parameter Validation:** User inputs are parsed and validated against balance/liquidity limits using [`src/lib/format.ts`](src/lib/format.ts).
-2. **Simulation:** The transaction is constructed using Horizon's current base fee, falling back to `100` stroops if the fee request fails, and simulated via `@stellar/stellar-sdk` RPC Server to calculate accurate resource fees and footprint.
+2. **Simulation:** A fresh recommended base fee is fetched from Horizon immediately before constructing the transaction. If fee stats are unavailable, the flow stops before requesting a wallet signature; the transaction is simulated via `@stellar/stellar-sdk` RPC Server to calculate resource fees and footprint.
 3. **Assembly & Signing:** `rpc.assembleTransaction` merges simulation results into the transaction; the user signs the XDR via their connected wallet (Freighter, xBull, etc.).
 4. **Submission & Polling:** The signed transaction is submitted to the configured Stellar network and polled via `server.getTransaction(hash)` until reaching `SUCCESS` or `FAILED` state (timeout: 30s).
 5. **UI Update:** The client transitions to the success step, displays the transaction hash linking to Stellar Expert using the configured explorer base URL, and invalidates cached vault stats.
