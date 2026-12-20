@@ -21,6 +21,7 @@ import {
   clearCompletedTransactions,
   isPending,
 } from './transactions'
+import { TX_PENDING_TIMEOUT_MS } from '../lib/polling'
 export type { TransactionItem, TransactionStatus, TransactionKind } from './transactions'
 
 interface TransactionsContextValue {
@@ -72,7 +73,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
       try {
         for (const item of getTransactions().filter(canPoll)) {
           if (stopped || isHidden()) break
-          const isTimedOut = Date.now() - item.submittedAt >= 30000
+          const isTimedOut = Date.now() - item.submittedAt >= TX_PENDING_TIMEOUT_MS
           if (item.status === 'pending' && isTimedOut)
             updateTransaction(item.hash, 'timeout_pending')
           const requestController = new AbortController()
@@ -107,9 +108,17 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
             if (requestTimedOut) continue
             const current = getTransactions().find((tx) => tx.hash === item.hash)
             if (!current || !isPending(current)) continue
+            const rpcStatus = data?.result?.status
+            if (
+              data?.error != null ||
+              (rpcStatus !== 'SUCCESS' && rpcStatus !== 'FAILED' && rpcStatus !== 'NOT_FOUND')
+            ) {
+              hadFailure = true
+              continue
+            }
             let status: TransactionStatus = isTimedOut ? 'timeout_pending' : 'pending'
-            if (data.result?.status === 'SUCCESS') status = 'confirmed'
-            if (data.result?.status === 'FAILED') status = 'failed'
+            if (rpcStatus === 'SUCCESS') status = 'confirmed'
+            if (rpcStatus === 'FAILED') status = 'failed'
             hadSuccessfulResponse = true
             if (status === 'timeout_pending') hasTimedOutPending = true
             updateTransaction(item.hash, status, {
@@ -125,7 +134,10 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
           }
           if (stopped || isHidden() || pollOnResume) break
           const current = getTransactions().find((tx) => tx.hash === item.hash)
-          if (current?.status === 'pending' && Date.now() - current.submittedAt >= 30000) {
+          if (
+            current?.status === 'pending' &&
+            Date.now() - current.submittedAt >= TX_PENDING_TIMEOUT_MS
+          ) {
             updateTransaction(item.hash, 'timeout_pending')
             hasTimedOutPending = true
           }

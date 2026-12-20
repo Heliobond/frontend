@@ -42,6 +42,7 @@
     "disconnectConfirmBody": "قطع الاتصال ينهي جلستك الحالية. أصولك على السلسلة آمنة على Stellar، لكن ستحتاج إلى إعادة توصيل محفظتك للوصول إلى محفظتك أو الاستثمار أو السحب.",
     "disconnectCancel": "إلغاء",
     "demoSession": "جلسة تجريبية",
+    "activeWallet": "المحفظة النشطة",
     "referral": "الإحالة",
     "brandHome": "Heliobond - الرئيسية",
     "offline": "غير متصل",
@@ -55,7 +56,8 @@
     "skipToContent": "انتقل إلى المحتوى",
     "openSiteMenu": "فتح قائمة الموقع",
     "networkPillTitle": "يعمل هذا الإصدار على شبكة Stellar {name} — الأرصدة ليس لها قيمة حقيقية.",
-    "networkOnline": "الشبكة: {name} متصل"
+    "networkOnline": "الشبكة: {name} متصل",
+    "copiedTooltip": "تم النسخ!"
   },
   "Components": {
     "RecurringInvestmentOptions": {
@@ -77,7 +79,13 @@
       "returns": "العوائد",
       "yield": "الإيراد",
       "historyChartLabel": "السجل: {label}",
-      "snapshotsNote": "اللقطات المفهرسة، {start} – {end}. العوائد التاريخية لا تضمن الأداء المستقبلي."
+      "snapshotsNote": "اللقطات المفهرسة، {start} – {end}. العوائد التاريخية لا تضمن الأداء المستقبلي.",
+      "failed": "تعذر تحميل الأداء التاريخي. تحقق من اتصالك وحاول مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "showDataTable": "عرض جدول البيانات",
+      "hideDataTable": "إخفاء جدول البيانات",
+      "dateColumn": "التاريخ",
+      "demoUnavailable": "الأداء التاريخي غير متاح في الوضع التجريبي. قم بتوصيل محفظة حقيقية لعرض سجل المحفظة المفهرس."
     },
     "TransactionsDrawer": {
       "title": "نشاط المعاملات",
@@ -98,7 +106,10 @@
       "kindDeposit": "إيداع",
       "kindWithdraw": "سحب",
       "kindClaim": "مطالبة",
-      "kindClaimYield": "مطالبة بالعائد"
+      "kindClaimYield": "مطالبة بالعائد",
+      "emptySub": "ستظهر هنا عمليات الإيداع والسحب والمطالبات التي تجريها.",
+      "emptyCta": "قم بإيداع"
+      "loadMore": "تحميل {count} أخرى"
     },
     "Toast": {
       "dismiss": "إغلاق",
@@ -107,6 +118,14 @@
       "toneSuccess": "نجاح",
       "toneError": "خطأ",
       "toneSolar": "تحذير"
+    },
+    "RatingBadge": {
+      "low": "مخاطر منخفضة",
+      "medium": "مخاطر متوسطة",
+      "high": "مخاطر مرتفعة"
+    "SectionError": {
+      "message": "تعذّر عرض {section} الآن.",
+      "retry": "أعد المحاولة"
     }
   },
   "Footer": {
@@ -159,6 +178,7 @@
     "formula": "العائد المتوقع = الاستثمار × (الائتمان + الأخضر) ÷ 200",
     "rowRegistry": "ProjectRegistry",
     "rowVault": "InvestmentVault",
+    "contractNotConfigured": "غير مهيأ لهذا النشر",
     "rowCadence": "تكرار تحديثات Oracle",
     "rowCadenceValue": "يومي",
     "rowAudit": "تدقيق مستقل",
@@ -187,11 +207,17 @@
     "keepExploring": "واصل الاستكشاف بدون اتصال"
   },
   "Explore": {
+    "demoFallback": "الكتالوج المباشر غير متاح. تُعرض أمثلة تجريبية.",
+    "retryLiveCatalog": "إعادة محاولة تحميل الكتالوج المباشر",
+    "retryingLiveCatalog": "جارٍ إعادة المحاولة…",
     "title": "أين يعمل المجمع",
     "sub": "كل مشروع يموله المجمع، مع درجات مؤكدة من Oracle. استكشف بحرية — توصيل المحفظة يأتي لاحقاً.",
     "searchLabel": "البحث عن المشاريع",
     "searchPlaceholder": "ابحث بالاسم أو الموقع",
     "filterAll": "الكل",
+    "filterSolar": "شمسية",
+    "filterWind": "رياح",
+    "filterHydro": "مائية",
     "countSorted": "{count} مشاريع",
     "cardFundedFromPool": "ممول من المجمع",
     "cardVerifiedAgo": "تم التحقق قبل {ago}",
@@ -200,7 +226,12 @@
     "loadMore": "عرض {count} المزيد",
     "searchMore": "ابحث في المشاريع المتبقية",
     "showingCount": "عرض {shown} من {total} مشاريع",
-    "filterLoadedNotice": "تغطي المشاريع {loaded} التي تم تحميلها حتى الآن"
+    "filterLoadedNotice": "تغطي المشاريع {loaded} التي تم تحميلها حتى الآن",
+    "sortLabel": "ترتيب حسب",
+    "sortNewest": "الأحدث",
+    "sortYield": "الأعلى عائدًا",
+    "sortClosing": "تُغلق قريبًا",
+    "sortFunded": "الأكثر تمويلًا"
   },
   "Watchlist": {
     "title": "قائمة المتابعة الخاصة بك",
@@ -222,7 +253,8 @@
     "loading": "جارٍ تحميل المشاريع المحفوظة...",
     "fetchFailed": "تعذّر تحميل المشروع #{id}",
     "retryFetch": "إعادة محاولة تحميل المشروع #{id}",
-    "retry": "إعادة المحاولة"
+    "retry": "إعادة المحاولة",
+    "emptyCta": "استكشف السندات"
   },
   "Deposit": {
     "stepAmount": "المبلغ",
@@ -241,7 +273,8 @@
     "capMessage": "تحتفظ برصيد قدره ${cap}. يمكنك استثمار هذا المبلغ اليوم.",
     "maxChip": "الحد الأقصى",
     "depositMaxAvailable": "استثمر الحد الأقصى المتاح",
-    "reasonExceeds": "المبلغ يتجاوز رصيدك — استخدم الحد الأقصى",
+    "reasonExceeds": "المبلغ يتجاوز رصيدك. خفّض المبلغ أو أضف USDC إلى محفظتك.",
+    "reasonBalanceBelowMinimum": "أضف USDC إلى محفظتك لتلبية الحد الأدنى البالغ {min} USDC.",
     "reasonMemoTooLong": "يتجاوز البيان 28 بايت",
     "memoLabel": "البيان (Memo)",
     "memoPlaceholder": "حتى 28 بايت",
@@ -270,7 +303,7 @@
     "priceFetched": "تم جلب السعر",
     "networkFee": "رسوم الشبكة",
     "slippageTolerance": "تحمل الانزلاق",
-    "slippageOption": "{value, select, 0.001 {0.1%} 0.005 {0.5% (افتراضي)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0.1%} v0005 {0.5% (افتراضي)} v001 {1%} v002 {2%} other {{value}}}",
     "minShares": "الحد الأدنى من الأسهم: {amount} HBS",
     "rateStale": "تم تحديث السعر قبل {seconds} ثانية — قد يكون قديمًا. حدّث قبل التأكيد.",
     "rateLive": "سعر مباشر — تم التحديث قبل {seconds} ثانية في {time}",
@@ -289,7 +322,8 @@
     "amountExceedsPool": "المبلغ يتجاوز حد المجمع",
     "confirmedToastBody": "تم استثمار {amount} USDC في المجمع بنجاح.",
     "vaultPaused": "الخزنة متوقفة مؤقتًا",
-    "feeLabelEstimated": "{fee} XLM (الحد الأقصى التقديري)"
+    "feeLabelEstimated": "{fee} XLM (الحد الأقصى التقديري)",
+    "reasonInvalidAmount": "أدخل مبلغًا صالحًا باستخدام فاصل عشري واحد فقط."
   },
   "Portfolio": {
     "eyebrow": "محفظتك",
@@ -348,7 +382,9 @@
     "claimAvailableCta": "المطالبة بالسيولة المتاحة",
     "onchainReadError": "تعذّرت قراءة موضع الخزنة",
     "claimPendingBody": "أُرسلت المطالبة وبانتظار التأكيد على السلسلة. التتبّع في الخلفية نشط.",
-    "onchainClaimPendingBody": "أُرسلت المطالبة وبانتظار التأكيد على السلسلة. التتبّع في الخلفية نشط."
+    "onchainClaimPendingBody": "أُرسلت المطالبة وبانتظار التأكيد على السلسلة. التتبّع في الخلفية نشط.",
+    "sectionPosition": "مركزك على السلسلة",
+    "sectionPerformanceChart": "مخطط الأداء"
   },
   "Withdraw": {
     "h1": "سحب من المجمع",
@@ -363,7 +399,7 @@
     "reasonMin": "أدخل مبلغاً لا يقل عن {min} USDC",
     "cancel": "إلغاء",
     "pendingH1": "معالجة سحبك",
-    "pendingSub": "عادةً حوالي 5 ثوانٍ على Stellar. tx 4d2c…9af1 ↗",
+    "pendingSub": "عادةً حوالي 5 ثوانٍ على Stellar.",
     "successH1": "تم السحب",
     "successBody": "<num>${amount} USDC</num> في طريقها إلى محفظتك. شكراً لكونك جزءاً من المجمع.",
     "transactionHashLabel": "هاش المعاملة",
@@ -374,7 +410,7 @@
     "settledToast": "{amount} USDC في طريقه إلى محفظتك.",
     "tierLimitExceeded": "المبلغ يتجاوز الحد الأقصى للمرحلة المتدرجة (${limit}).",
     "slippageTolerance": "تحمل الانزلاق",
-    "slippageOption": "{value, select, 0.001 {0.1%} 0.005 {0.5% (افتراضي)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0.1%} v0005 {0.5% (افتراضي)} v001 {1%} v002 {2%} other {{value}}}",
     "minReturn": "الحد الأدنى للعائد: {amount} USDC",
     "networkFee": "رسوم الشبكة: {fee}",
     "feeEstimatePending": "جارٍ التقدير",
@@ -394,7 +430,15 @@
     "queueLabel": "إضافة سحب بقيمة ${amount} إلى قائمة الانتظار",
     "failedToastBodyGeneric": "فشلت المعاملة — يرجى المحاولة مرة أخرى.",
     "liquidWarning": "المبلغ المطلوب يتجاوز الرصيد السائل المتاح فورًا ({amount}). سيتم وضع سحبك في قائمة FIFO وسيكون قابلًا للمطالبة بمجرد إعادة تزويد الخزنة بالسيولة.",
-    "warningLabel": "تحذير:"
+    "warningLabel": "تحذير:",
+    "reasonInvalidAmount": "أدخل مبلغًا صالحًا باستخدام فاصل عشري واحد فقط.",
+    "confirmH1": "أكّد عملية السحب",
+    "confirmAmount": "المبلغ",
+    "confirmFee": "رسوم الشبكة التقديرية",
+    "confirmDestination": "عنوان الوجهة",
+    "confirmIrreversible": "لا يمكن التراجع عن السحب بعد توقيعه. تحقّق من المبلغ والعنوان قبل المتابعة.",
+    "confirmCta": "تأكيد وتوقيع",
+    "confirmBack": "العودة إلى المبلغ"
   },
   "Admin": {
     "eyebrow": "Heliobond داخلي",
@@ -612,7 +656,9 @@
     "publishGoApply": "انتقل إلى تبويب تقديم",
     "publishUriRejected": "رفض السجل معرّف URI للبيانات الوصفية. تحقق من طوله ومخططه.",
     "publishMaturityRejected": "رفض السجل تاريخ الاستحقاق. اختر تاريخًا في المستقبل.",
-    "publishFailed": "لم يقبل السجل المشروع. حاول مرة أخرى."
+    "publishFailed": "لم يقبل السجل المشروع. حاول مرة أخرى.",
+    "dashSampleBadge": "بيانات تجريبية",
+    "dashSampleNotice": "معاينة لمشروع تجريبي — بيانات مشاريع المنشئين المباشرة غير متصلة بعد. الأرقام المعروضة أدناه هي بيانات مثال مدمجة وليست مشروعك المنشور."
   },
   "ProjectDetail": {
     "notFoundTitle": "المشروع غير موجود",
@@ -622,6 +668,7 @@
     "backAriaHidden": "←",
     "backLabel": "رجوع إلى المشاريع",
     "verifiedSince": "مبدع موثق · منذ {since}",
+    "verifiedCreator": "مبدع موثق",
     "verifiedMetadata": "بيانات وصفية موثقة",
     "metadataMismatch": "عدم تطابق البيانات الوصفية",
     "unverifiedMetadata": "بيانات وصفية غير موثقة",
@@ -633,9 +680,10 @@
     "greenHistory": "درجة الأخضر عبر الزمن",
     "scoreGaugeAria": "{label}: {value} من {max}",
     "onChainNote": "كل تحديث Oracle على السلسلة ↗",
-    "verifiedAgo": "تحقق قبل 2 ساعة ↗",
+    "lastScoreObservation": "آخر رصد: {date}",
+    "scoreDateUnknown": "تاريخ غير معروف",
     "fundingTitle": "جدول التمويل",
-    "fundingGoalLabel": "{raised} م collects من هدف {goal}",
+    "fundingGoalLabel": "جُمع {raised} من أصل {goal}",
     "contributionTitle": "مساهمة هذا المشروع",
     "contributionBody": "يتشكّل عائدك من كل مشروع يدعمه المجمع. هذا المشروع يحمل جودة ائتمان <b>{credit}</b> وتأثيراً أخضر <b>{green}</b>، كلاهما محدّث على السلسلة من Oracle.",
     "calcSummary": "كيف يتم حساب هذا؟",
@@ -648,7 +696,14 @@
     "yieldHistory": "سجل العائد",
     "yieldLabel": "العائد",
     "yieldHelpLabel": "حول عائد السند",
-    "yieldHelp": "هذا هو العائد الإرشادي الحالي للسند. اضغط لمعرفة المزيد؛ فهو ليس عائداً مضموناً."
+    "yieldHelp": "هذا هو العائد الإرشادي الحالي للسند. اضغط لمعرفة المزيد؛ فهو ليس عائداً مضموناً.",
+    "missingInfoNotice": "بعض تفاصيل هذا المشروع غير متوفرة في السجل. يتم عرض الدرجات الموثقة على السلسلة فقط.",
+    "creatorUnavailable": "معلومات المنشئ غير متوفرة",
+    "storyUnavailable": "لا توجد قصة متاحة لهذا المشروع.",
+    "scoreHistoryUnavailable": "لا يوجد سجل درجات على السلسلة لهذا المشروع حتى الآن.",
+    "fundingUnavailable": "معلومات التمويل غير متوفرة.",
+    "priceHistoryUnavailable": "لا توجد ملاحظات عن السعر أو العائد متاحة لهذا المشروع.",
+    "sectionPriceHistory": "مخطط سجل الأسعار"
   },
   "PriceHistory": {
     "title": "تسعير السند",
@@ -750,6 +805,8 @@
   "YieldAlert": {
     "modalTitle": "تعيين تنبيه العائد",
     "editTitle": "تعديل تنبيه العائد",
+    "selectAlertLabel": "اختر تنبيهًا",
+    "newAlert": "تنبيه جديد",
     "conditionLabel": "نبّهني عندما يتجاوز العائد",
     "thresholdLabel": "الحد",
     "operatorAbove": "أعلى من",
@@ -766,7 +823,9 @@
     "updatedToastMessage": "تم تحديث تنبيه {name} إلى {threshold}%.",
     "deletedToastTitle": "تم حذف تنبيه العائد",
     "triggeredToastTitle": "🔔 تم تفعيل تنبيه العائد",
-    "triggeredToastMessage": "عائد {name} هو {yield}% — {direction} حدك البالغ {threshold}%."
+    "triggeredToastMessage": "عائد {name} هو {yield}% — {direction} حدك البالغ {threshold}%.",
+    "emptyTitle": "لا توجد تنبيهات عائد بعد",
+    "emptySub": "حدّد عتبة أدناه وسنُعلمك عندما يتجاوزها عائد هذا السند."
   },
   "ContractErrors": {
     "vault_AmountNotPositive": "أدخل مبلغًا أكبر من صفر.",
@@ -896,6 +955,7 @@
     "errorEyebrow": "حدث خطأ ما",
     "offlineTitle": "فقد الاتصال بشبكة ستيلار",
     "errorTitle": "حدث خطأ غير متوقع",
+    "sectionLoadFailed": "تعذر تحميل هذا القسم. لا تزال أقسام المحفظة الأخرى متاحة.",
     "offlineBody": "تعذر على التطبيق الوصول إلى عقدة ستيلار. تحقق من اتصالك أو حاول مرة أخرى. لا يزال بإمكانك الوصول إلى العروض المخزنة مؤقتًا.",
     "errorBody": "واجه التطبيق مشكلة غير متوقعة. يمكنك محاولة الاستعادة أو العودة إلى الصفحة الرئيسية.",
     "errorRef": "مرجع الخطأ: {digest}",
@@ -906,9 +966,9 @@
     "vaultLimitsFailed": "تعذّر تحميل حدود الخزينة",
     "usdcBalanceFailed": "تعذّرت قراءة رصيد USDC",
     "portfolioFailed": "فشل جلب بيانات محفظة الخزينة",
-    "insufficientBalance": "أموال غير كافية — رصيدك منخفض جداً لهذا المبلغ.",
+    "insufficientBalance": "الرصيد غير كافٍ. أضف أموالاً أو خفّض المبلغ.",
     "amountTooLow": "أدخل مبلغاً لا يقل عن 1 USDC.",
-    "amountExceedsBalance": "أموال غير كافية — جرّب مبلغاً أصغر أو استخدم الحد الأقصى.",
+    "amountExceedsBalance": "الرصيد غير كافٍ. أضف أموالاً أو خفّض المبلغ.",
     "invalidAmount": "يرجى إدخال مبلغ صالح.",
     "walletNotConnected": "يرجى وصل محفظتك أولاً.",
     "timeout": "انتهت مهلة الاتصال — يرجى المحاولة مرة أخرى.",

@@ -2,7 +2,14 @@
 
 import { useState, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
-import { Button, AmountInput, LiquidityMeter, AddressChip, useToast } from '../components'
+import {
+  Button,
+  PRIMARY_CTA_SIZE,
+  AmountInput,
+  LiquidityMeter,
+  AddressChip,
+  useToast,
+} from '../components'
 import { calculateWithdrawTierLimit, fetchUtilizationBps, submitWithdraw } from '../wallet/vault'
 import { reportTransactionFailure } from '../lib/errorReporting'
 import { parseContractError, translateContractError } from '../lib/contractErrors'
@@ -10,7 +17,7 @@ import { parseErrorCode } from '../lib/errorMessages'
 import { useWallet } from '../wallet/WalletProvider'
 import { TransactionPendingError } from '../wallet/transactions'
 import { useTransactionFee } from '../wallet/useTransactionFee'
-import { formatDecimal, parseAmount } from '../lib/format'
+import { formatDecimal, parseAmount, isAmbiguousAmountInput } from '../lib/format'
 import { addPendingClaim } from '../wallet/pendingClaims'
 import { getExplorerTxUrl } from '../config/network'
 import { useVault } from '../wallet/useVault'
@@ -31,7 +38,7 @@ export interface WithdrawProps {
   onBack: () => void
 }
 
-type WithdrawStep = 'amount' | 'pending' | 'success'
+type WithdrawStep = 'amount' | 'confirm' | 'pending' | 'success'
 
 export function Withdraw({ onDone, onBack }: WithdrawProps) {
   const t = useTranslations('Withdraw')
@@ -97,8 +104,11 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
 
   const mountedRef = useRef(true)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const didMountRef = useRef(false)
 
   const n = parseAmount(amount)
+  const isAmountAmbiguous = isAmbiguousAmountInput(amount)
 
   const feeEstimate = useTransactionFee('withdraw', n, address, slippageTolerance)
   const feeLabel = feeEstimate.isPending
@@ -117,6 +127,14 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
     }
   }, [])
 
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
+    stepHeadingRef.current?.focus()
+  }, [step])
+
   const changeStep = (newStep: WithdrawStep) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
@@ -129,6 +147,103 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
 
   // Consolidate amount parsing with parseAmount helper (#417).
 
+  // Runs only from the confirmation step, after the user has reviewed the
+  // amount, fee and destination (#1209).
+  const submitWithdrawal = async () => {
+    changeStep('pending')
+    setTxError(null)
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+    try {
+      const result = await submitWithdraw(
+        n,
+        address ?? '',
+        sign,
+        controller.signal,
+        slippageTolerance,
+      )
+      const hash = typeof result === 'string' ? result : result.hash
+      const queued = typeof result === 'object' ? Boolean(result.queued) : false
+      const est =
+        typeof result === 'object' && result.estimatedAmount !== undefined
+          ? result.estimatedAmount
+          : undefined
+      if (queued) {
+        addPendingClaim({
+          id: hash,
+          hash,
+          ...(est === undefined ? {} : { amount: est }),
+          timestamp: Date.now(),
+          address: address ?? undefined,
+        })
+      }
+      if (mountedRef.current) {
+        setTxHash(hash)
+        setIsQueued(queued)
+        setEstimatedAmount(est ?? null)
+        changeStep('success')
+
+        if (queued) {
+          toast({
+            tone: 'solar',
+            title: t('pendingH1'),
+            message:
+              est === undefined
+                ? t('queuedToastNoAmount')
+                : t('queuedToastWithAmount', {
+                    amount: formatDecimal(est, DISPLAY_DECIMALS),
+                  }),
+          })
+        } else {
+          toast({
+            tone: 'success',
+            title: t('successH1'),
+            message: t('settledToast', {
+              amount: formatDecimal(est ?? n, DISPLAY_DECIMALS),
+            }),
+          })
+        }
+      }
+    } catch (e) {
+      if (mountedRef.current) {
+        if (e instanceof Error && e.message === 'Aborted') {
+          return
+        }
+        const isTimeout = e instanceof TransactionPendingError
+        if (isTimeout) {
+          toast({
+            tone: 'solar',
+            title: t('pendingToastTitle'),
+            message: t('pendingToastBody'),
+          })
+          changeStep('amount')
+          return
+        }
+        // Contract failures get a translated, actionable message (#610);
+        // liquidity errors also show current pool utilization when readable.
+        reportTransactionFailure(e, 'withdraw')
+        const contractError = parseContractError(e)
+        let utilization: number | undefined
+        if (
+          contractError?.name === 'WithdrawalExceedsLimit' ||
+          contractError?.name === 'InsufficientLiquid'
+        ) {
+          const bps = await fetchUtilizationBps(address ?? '').catch(() => 0)
+          if (bps > 0) utilization = bps / 100
+        }
+        if (!mountedRef.current) return
+        setTxError(
+          translateContractError(e, tErr, { utilization }) ?? tErrors(parseErrorCode(e) as never),
+        )
+        changeStep('amount')
+      }
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null
+      }
+    }
+  }
+
   const renderStep = (currentStep: WithdrawStep) => {
     const txExplorerUrl = txHash ? getExplorerTxUrl(txHash) : undefined
 
@@ -136,7 +251,9 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
       case 'amount':
         return (
           <div style={panel}>
-            <h1 style={hw}>{t('h1')}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={hw}>
+              {t('h1')}
+            </h1>
             <p>{t('networkFee', { fee: feeLabel })}</p>
             {txError && (
               <div
@@ -174,6 +291,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
               })}
               maxChipLabel={t('maxChip')}
               capActionLabel={t('withdrawMaxAvailable')}
+              invalid={isAmountAmbiguous}
             />
             {positionReady &&
               !limitsLoading &&
@@ -264,10 +382,10 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
                       cursor: 'pointer',
                     }}
                   >
-                    <option value={0.001}>{t('slippageOption', { value: '0.001' })}</option>
-                    <option value={0.005}>{t('slippageOption', { value: '0.005' })}</option>
-                    <option value={0.01}>{t('slippageOption', { value: '0.01' })}</option>
-                    <option value={0.02}>{t('slippageOption', { value: '0.02' })}</option>
+                    <option value={0.001}>{t('slippageOption', { value: 'v0001' })}</option>
+                    <option value={0.005}>{t('slippageOption', { value: 'v0005' })}</option>
+                    <option value={0.01}>{t('slippageOption', { value: 'v001' })}</option>
+                    <option value={0.02}>{t('slippageOption', { value: 'v002' })}</option>
                   </select>
                   <span style={{ color: 'var(--ink-40)', fontSize: 'var(--type-caption)' }}>
                     {t('minReturn', {
@@ -280,6 +398,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
             <WithdrawSubmitButton
               lockExpiresAt={lockExpiresAt}
               canWithdraw={
+                !isAmountAmbiguous &&
                 n >= minWithdrawUsdc &&
                 n <= vaultLiquid &&
                 n <= tierLimit &&
@@ -287,12 +406,18 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
                 !paused
               }
               canQueue={
-                n > vaultLiquid && n <= tierLimit && n <= userPosition && n <= maxTx && !paused
+                !isAmountAmbiguous &&
+                n > vaultLiquid &&
+                n <= tierLimit &&
+                n <= userPosition &&
+                n <= maxTx &&
+                !paused
               }
               disabled={
                 !positionReady ||
                 limitsLoading ||
                 Boolean(limitsError) ||
+                isAmountAmbiguous ||
                 n < minWithdrawUsdc ||
                 n > userPosition ||
                 n > tierLimit ||
@@ -313,115 +438,25 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
                         : undefined
               }
               reasonAfterLock={
-                n > userPosition
-                  ? t('reasonExceedsPosition')
-                  : n > tierLimit
-                    ? t('reasonExceedsTier')
-                    : n > maxTx
-                      ? t('reasonExceedsMaxTx')
-                      : n < minWithdrawUsdc
-                        ? t('reasonMin', { min: formatDecimal(minWithdrawUsdc, DISPLAY_DECIMALS) })
-                        : undefined
+                isAmountAmbiguous
+                  ? t('reasonInvalidAmount')
+                  : n > userPosition
+                    ? t('reasonExceedsPosition')
+                    : n > tierLimit
+                      ? t('reasonExceedsTier')
+                      : n > maxTx
+                        ? t('reasonExceedsMaxTx')
+                        : n < minWithdrawUsdc
+                          ? t('reasonMin', {
+                              min: formatDecimal(minWithdrawUsdc, DISPLAY_DECIMALS),
+                            })
+                          : undefined
               }
               withdrawLabel={t('withdrawCta', { amount: n })}
               queueLabel={t('queueLabel', { amount: formatDecimal(n, DISPLAY_DECIMALS) })}
               emptyLabel={t('withdrawCtaEmpty')}
               style={{ width: '100%', marginTop: 20, background: 'var(--primary)' }}
-              onClick={async () => {
-                changeStep('pending')
-                setTxError(null)
-                const controller = new AbortController()
-                abortControllerRef.current = controller
-                try {
-                  const result = await submitWithdraw(
-                    n,
-                    address ?? '',
-                    sign,
-                    controller.signal,
-                    slippageTolerance,
-                  )
-                  const hash = typeof result === 'string' ? result : result.hash
-                  const queued = typeof result === 'object' ? Boolean(result.queued) : false
-                  const est =
-                    typeof result === 'object' && result.estimatedAmount !== undefined
-                      ? result.estimatedAmount
-                      : undefined
-                  if (queued) {
-                    addPendingClaim({
-                      id: hash,
-                      hash,
-                      ...(est === undefined ? {} : { amount: est }),
-                      timestamp: Date.now(),
-                      address: address ?? undefined,
-                    })
-                  }
-                  if (mountedRef.current) {
-                    setTxHash(hash)
-                    setIsQueued(queued)
-                    setEstimatedAmount(est ?? null)
-                    changeStep('success')
-
-                    if (queued) {
-                      toast({
-                        tone: 'solar',
-                        title: t('pendingH1'),
-                        message:
-                          est === undefined
-                            ? t('queuedToastNoAmount')
-                            : t('queuedToastWithAmount', {
-                                amount: formatDecimal(est, DISPLAY_DECIMALS),
-                              }),
-                      })
-                    } else {
-                      toast({
-                        tone: 'success',
-                        title: t('successH1'),
-                        message: t('settledToast', {
-                          amount: formatDecimal(est ?? n, DISPLAY_DECIMALS),
-                        }),
-                      })
-                    }
-                  }
-                } catch (e) {
-                  if (mountedRef.current) {
-                    if (e instanceof Error && e.message === 'Aborted') {
-                      return
-                    }
-                    const isTimeout = e instanceof TransactionPendingError
-                    if (isTimeout) {
-                      toast({
-                        tone: 'solar',
-                        title: t('pendingToastTitle'),
-                        message: t('pendingToastBody'),
-                      })
-                      changeStep('amount')
-                      return
-                    }
-                    // Contract failures get a translated, actionable message (#610);
-                    // liquidity errors also show current pool utilization when readable.
-                    reportTransactionFailure(e, 'withdraw')
-                    const contractError = parseContractError(e)
-                    let utilization: number | undefined
-                    if (
-                      contractError?.name === 'WithdrawalExceedsLimit' ||
-                      contractError?.name === 'InsufficientLiquid'
-                    ) {
-                      const bps = await fetchUtilizationBps(address ?? '').catch(() => 0)
-                      if (bps > 0) utilization = bps / 100
-                    }
-                    if (!mountedRef.current) return
-                    setTxError(
-                      translateContractError(e, tErr, { utilization }) ??
-                        tErrors(parseErrorCode(e) as never),
-                    )
-                    changeStep('amount')
-                  }
-                } finally {
-                  if (abortControllerRef.current === controller) {
-                    abortControllerRef.current = null
-                  }
-                }
-              }}
+              onClick={() => changeStep('confirm')}
             />
             <button
               onClick={onBack}
@@ -439,6 +474,85 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
               }}
             >
               {t('cancel')}
+            </button>
+          </div>
+        )
+      case 'confirm':
+        return (
+          <div style={panel} data-testid="withdraw-confirm">
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={hw}>
+              {t('confirmH1')}
+            </h1>
+            <dl
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'auto 1fr',
+                gap: '10px 16px',
+                margin: '20px 0',
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--type-small)',
+              }}
+            >
+              <dt style={{ color: 'var(--ink-60)' }}>{t('confirmAmount')}</dt>
+              <dd style={{ margin: 0, fontFamily: 'var(--font-data)', textAlign: 'end' }}>
+                {formatDecimal(n, DISPLAY_DECIMALS)} USDC
+              </dd>
+              <dt style={{ color: 'var(--ink-60)' }}>{t('confirmFee')}</dt>
+              <dd style={{ margin: 0, fontFamily: 'var(--font-data)', textAlign: 'end' }}>
+                {feeLabel}
+              </dd>
+              <dt style={{ color: 'var(--ink-60)' }}>{t('confirmDestination')}</dt>
+              <dd
+                style={{
+                  margin: 0,
+                  fontFamily: 'var(--font-data)',
+                  textAlign: 'end',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {address ?? ''}
+              </dd>
+            </dl>
+            <p
+              role="alert"
+              style={{
+                margin: '0 0 20px',
+                padding: 12,
+                borderRadius: 'var(--radius-card)',
+                border: '1px solid var(--ember)',
+                color: 'var(--ink)',
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--type-small)',
+                fontWeight: 600,
+              }}
+            >
+              {t('confirmIrreversible')}
+            </p>
+            <Button
+              variant="primary"
+              size={PRIMARY_CTA_SIZE}
+              onClick={() => void submitWithdrawal()}
+              style={{ width: '100%' }}
+            >
+              {t('confirmCta')}
+            </Button>
+            <button
+              type="button"
+              onClick={() => changeStep('amount')}
+              className="hb-textlink"
+              style={{
+                display: 'block',
+                width: '100%',
+                marginTop: 12,
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--type-small)',
+                color: 'var(--ink-60)',
+              }}
+            >
+              {t('confirmBack')}
             </button>
           </div>
         )
@@ -462,7 +576,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
               {t('pendingH1')}. {t('pendingSub')}
             </div>
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
-              <h1 style={hw} aria-hidden="true">
+              <h1 ref={stepHeadingRef} tabIndex={-1} style={hw}>
                 {t('pendingH1')}
               </h1>
               <p
@@ -498,7 +612,7 @@ export function Withdraw({ onDone, onBack }: WithdrawProps) {
             >
               {isQueued ? 'Withdrawal queued' : t('successH1')}
             </div>
-            <h1 style={{ ...hw, textAlign: 'center' }}>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={{ ...hw, textAlign: 'center' }}>
               {isQueued ? 'Withdrawal queued' : t('successH1')}
             </h1>
             {isQueued ? (
@@ -624,7 +738,7 @@ function WithdrawSubmitButton({
   return (
     <Button
       variant="primary"
-      size="lg"
+      size={PRIMARY_CTA_SIZE}
       style={style}
       disabled={disabled || isLocked}
       reason={reasonBeforeLock ?? (isLocked ? lockText : reasonAfterLock)}

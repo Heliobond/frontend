@@ -6,13 +6,8 @@ import {
   cleanup,
   act,
 } from '@testing-library/react'
-import { describe, expect, test, vi, beforeEach } from 'vitest'
-import { LocaleProvider } from '@/i18n/LocaleProvider'
-import { ThemeProvider } from '@/theme/ThemeProvider'
+import { describe, expect, test, vi, beforeEach } from '@/test/bun'
 import en from '../../messages/en.json'
-import { clearPendingClaims, getPendingClaims } from '../wallet/pendingClaims'
-import { submitWithdraw } from '../wallet/vault'
-import { Withdraw } from './Withdraw'
 import type { ReactNode } from 'react'
 
 const FULL_TX_HASH = 'abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890'
@@ -85,7 +80,7 @@ vi.mock('../hooks/usePortfolio', () => ({
   usePortfolio: () => mockPortfolioState,
 }))
 
-vi.mock('../wallet/vault', async (importOriginal) => {
+await vi.mockModule(import.meta.resolve('../wallet/vault'), async (importOriginal) => {
   const actual = await importOriginal<typeof import('../wallet/vault')>()
   return {
     ...actual,
@@ -98,7 +93,7 @@ vi.mock('../components/Toast', () => ({
   useToast: () => ({ toast: vi.fn() }),
 }))
 
-vi.mock('../components', async () => {
+await vi.mockModule(import.meta.resolve('../components'), async () => {
   const React = await import('react')
   const { AddressChip } = await import('../components/AddressChip')
   return {
@@ -169,6 +164,12 @@ vi.mock('../components', async () => {
   }
 })
 
+const { LocaleProvider } = await import('@/i18n/LocaleProvider')
+const { ThemeProvider } = await import('@/theme/ThemeProvider')
+const { clearPendingClaims, getPendingClaims } = await import('../wallet/pendingClaims')
+const { submitWithdraw } = await import('../wallet/vault')
+const { Withdraw } = await import('./Withdraw')
+
 function render(ui: ReactNode) {
   return rtlRender(
     <LocaleProvider initialLocale="en" initialMessages={en}>
@@ -221,6 +222,7 @@ describe('Withdraw', () => {
 
     fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '150' } })
     fireEvent.click(screen.getByRole('button', { name: 'Withdraw $150' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm and sign' }))
 
     await expect(
       screen.findByRole('heading', { name: 'Withdrawal settled' }),
@@ -265,11 +267,32 @@ describe('Withdraw', () => {
 
     fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '300' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enqueue withdrawal for $300.00' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm and sign' }))
 
     await expect(screen.findByRole('heading', { name: 'Withdrawal queued' })).resolves.toBeVisible()
 
     expect(screen.getByText('Queued — owed amount $300.00 USDC')).toBeVisible()
     expect(screen.getByText('abcdef…567890')).toBeVisible()
+  })
+
+  test('asks for confirmation with amount, fee and destination before signing (#1209)', () => {
+    vi.mocked(submitWithdraw).mockClear()
+    render(<Withdraw onDone={vi.fn()} onBack={vi.fn()} />)
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '150' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw $150' }))
+
+    expect(submitWithdraw).not.toHaveBeenCalled()
+    const summary = screen.getByTestId('withdraw-confirm')
+    expect(summary).toHaveTextContent('Confirm your withdrawal')
+    expect(summary).toHaveTextContent('150.00 USDC')
+    expect(summary).toHaveTextContent('Estimated network fee')
+    expect(summary).toHaveTextContent('Destination address')
+    expect(screen.getByRole('alert')).toHaveTextContent('cannot be reversed')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to amount' }))
+    expect(screen.queryByTestId('withdraw-confirm')).toBeNull()
+    expect(submitWithdraw).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Amount')).toHaveValue('150')
   })
 
   test.each([true, false])(
@@ -280,6 +303,7 @@ describe('Withdraw', () => {
       const { unmount } = render(<Withdraw onDone={vi.fn()} onBack={vi.fn()} />)
       fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '300' } })
       fireEvent.click(screen.getByRole('button', { name: 'Enqueue withdrawal for $300.00' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and sign' }))
       expect(submitWithdraw).toHaveBeenCalled()
       unmount()
 

@@ -42,7 +42,11 @@ function getGzipSize(filePath) {
     const buffer = fs.readFileSync(filePath)
     return zlib.gzipSync(buffer).length
   } catch (err) {
-    return 0
+    const code = err && typeof err === 'object' && 'code' in err ? err.code : undefined
+    console.error(
+      `Bundle size check: could not read chunk "${filePath}"${code ? ` (${code})` : ''}: ${err instanceof Error ? err.message : String(err)}`,
+    )
+    process.exit(1)
   }
 }
 

@@ -1,6 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@/test/render'
-import { TopBar } from './TopBar'
+import { beforeEach, describe, expect, it, vi } from '@/test/bun'
 
 const refresh = vi.fn()
 vi.mock('next/navigation', () => ({
@@ -8,16 +6,21 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), prefetch: vi.fn(), refresh }),
 }))
 
+const wallet = {
+  connected: false,
+  address: null as string | null,
+  connecting: false,
+  isDemo: false,
+  disconnect: vi.fn(),
+}
 vi.mock('../wallet/WalletProvider', () => ({
-  useWallet: () => ({
-    connected: false,
-    address: null,
-    connecting: false,
-    isDemo: false,
-    disconnect: vi.fn(),
-  }),
+  useWallet: () => wallet,
   shortAddress: (address: string) => address,
 }))
+
+const { fireEvent, render, screen, waitFor, within } = await import('@/test/render')
+const catalog = await import('../i18n/loadMessages')
+const { TopBar } = await import('./TopBar')
 
 class MockIntersectionObserver {
   observe() {}
@@ -65,7 +68,9 @@ describe('TopBar preferences menu', () => {
   })
 
   it('keeps the last working language selected after a load failure and lets users retry', async () => {
-    vi.doMock('../../messages/fr.json', () => Promise.reject(new Error('Chunk unavailable')))
+    const load = vi
+      .spyOn(catalog, 'loadMessages')
+      .mockRejectedValueOnce(new Error('Chunk unavailable'))
 
     try {
       render(<TopBar />)
@@ -81,14 +86,13 @@ describe('TopBar preferences menu', () => {
       expect(document.cookie).toContain('NEXT_LOCALE=en')
       expect(refresh).not.toHaveBeenCalled()
 
-      vi.doUnmock('../../messages/fr.json')
       fireEvent.click(french)
       await waitFor(() => expect(document.documentElement.lang).toBe('fr'))
       expect(document.cookie).toContain('NEXT_LOCALE=fr')
       expect(refresh).toHaveBeenCalledTimes(1)
       expect(screen.queryByRole('menu')).toBeNull()
     } finally {
-      vi.doUnmock('../../messages/fr.json')
+      load.mockRestore()
     }
   })
 
@@ -146,4 +150,41 @@ describe('TopBar mobile navigation (#714, #1074)', () => {
     expect(screen.queryByRole('navigation', { name: 'Open site menu' })).not.toBeInTheDocument()
     expect(toggle).toHaveFocus()
   })
+})
+
+it('identifies the connected account as the active wallet', async () => {
+  wallet.connected = true
+  wallet.address = 'GBQHWXVZ2K4M6N8P3R5T7W9YA2C4E6G8J3L5Q7S9U2X4Z6B8D1F3H59XQ'
+  try {
+    render(<TopBar />)
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    const menu = await screen.findByRole('menu')
+
+    expect(within(menu).getByText(/Active wallet/)).toBeInTheDocument()
+    expect(within(menu).getByText(wallet.address)).toBeInTheDocument()
+  } finally {
+    wallet.connected = false
+    wallet.address = null
+  }
+})
+
+it('copies the wallet address from the icon next to it and confirms (#1205)', async () => {
+  wallet.connected = true
+  wallet.address = 'GBQHWXVZ2K4M6N8P3R5T7W9YA2C4E6G8J3L5Q7S9U2X4Z6B8D1F3H59XQ'
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  try {
+    render(<TopBar />)
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    const menu = await screen.findByRole('menu')
+    fireEvent.click(within(menu).getByTestId('wallet-copy-icon'))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(wallet.address))
+    expect(await within(menu).findByText('Copied!')).toBeInTheDocument()
+  } finally {
+    if (original) Object.defineProperty(navigator, 'clipboard', original)
+    else delete (navigator as { clipboard?: unknown }).clipboard
+    wallet.connected = false
+    wallet.address = null
+  }
 })

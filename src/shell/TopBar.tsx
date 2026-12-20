@@ -14,6 +14,7 @@ import { useTheme } from '../theme/ThemeProvider'
 import { NETWORK_PASSPHRASE, networkLabel, getExplorerAccountUrl } from '../config/network'
 import { useHorizonHealth } from '../hooks/useHorizonHealth'
 import { networkMismatchMessage } from '../wallet/networkGuard'
+import { CheckIcon, CopyIcon } from '../components/icons'
 
 /** "Testnet", "Standalone", … — shown as a persistent pill on non-mainnet builds (#611). */
 const NETWORK_NAME = networkLabel(NETWORK_PASSPHRASE)
@@ -117,6 +118,56 @@ export function TopBar() {
     return () => observer.disconnect()
   }, [pathname])
 
+  const activityControl = (connected || transactions.length > 0) && (
+    <button
+      type="button"
+      onClick={() => setDrawerOpen(true)}
+      aria-label={t('activityHistory')}
+      title={t('activityHistory')}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '6px 12px',
+        borderRadius: 'var(--radius-pill)',
+        border: pendingCount > 0 ? '1px solid rgba(59, 130, 246, 0.4)' : '1px solid var(--ink-12)',
+        background: pendingCount > 0 ? 'rgba(59, 130, 246, 0.1)' : 'var(--surface)',
+        color: pendingCount > 0 ? '#3b82f6' : 'var(--ink)',
+        fontFamily: 'var(--font-data)',
+        fontSize: 'var(--type-caption)',
+        fontWeight: 600,
+        cursor: 'pointer',
+        transition: 'all var(--dur-press) var(--ease-out)',
+      }}
+    >
+      {pendingCount > 0 && (
+        <span
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: '50%',
+            background: '#3b82f6',
+            animation: 'hb-pulse 1.4s ease-in-out infinite',
+          }}
+        />
+      )}
+      {pendingCount > 0 ? `${pendingCount} Pending` : 'Activity'}
+    </button>
+  )
+  const accountControl =
+    connected && address ? (
+      <WalletMenu address={address} isDemo={isDemo} syncing={syncing || restoring || connecting} />
+    ) : (
+      <Button
+        variant="primary"
+        size="md"
+        loading={(connecting || syncing || restoring) && networkOnline}
+        onClick={() => router.push('/connect')}
+      >
+        {t('connect')}
+      </Button>
+    )
+
   return (
     <>
       <header className="hb-topbar">
@@ -194,62 +245,8 @@ export function TopBar() {
 
           <PreferencesDropdown />
 
-          {(connected || transactions.length > 0) && (
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label={t('activityHistory')}
-              title={t('activityHistory')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 12px',
-                borderRadius: 'var(--radius-pill)',
-                border:
-                  pendingCount > 0
-                    ? '1px solid rgba(59, 130, 246, 0.4)'
-                    : '1px solid var(--ink-12)',
-                background: pendingCount > 0 ? 'rgba(59, 130, 246, 0.1)' : 'var(--surface)',
-                color: pendingCount > 0 ? '#3b82f6' : 'var(--ink)',
-                fontFamily: 'var(--font-data)',
-                fontSize: 'var(--type-caption)',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all var(--dur-press) var(--ease-out)',
-              }}
-            >
-              {pendingCount > 0 && (
-                <span
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    background: '#3b82f6',
-                    animation: 'hb-pulse 1.4s ease-in-out infinite',
-                  }}
-                />
-              )}
-              {pendingCount > 0 ? `${pendingCount} Pending` : 'Activity'}
-            </button>
-          )}
-
-          {connected && address ? (
-            <WalletMenu
-              address={address}
-              isDemo={isDemo}
-              syncing={syncing || restoring || connecting}
-            />
-          ) : (
-            <Button
-              variant="primary"
-              size="md"
-              loading={(connecting || syncing || restoring) && networkOnline}
-              onClick={() => router.push('/connect')}
-            >
-              {t('connect')}
-            </Button>
-          )}
+          {activityControl}
+          {accountControl}
         </div>
 
         <button
@@ -280,7 +277,11 @@ export function TopBar() {
                 {t(key)}
               </Link>
             ))}
-            <PreferencesDropdown />
+            <div className="hb-mobile-menu-actions">
+              <PreferencesDropdown />
+              {activityControl}
+              {accountControl}
+            </div>
           </nav>
         )}
         <TransactionsDrawer open={drawerOpen} onClose={closeDrawer} />
@@ -603,6 +604,7 @@ function WalletMenu({
   const { toast } = useToast()
   const router = useRouter()
   const { disconnect } = useWallet()
+  const explorerUrl = getExplorerAccountUrl(address)
 
   useEffect(() => {
     router.prefetch('/watchlist')
@@ -821,13 +823,60 @@ function WalletMenu({
           <div
             style={{ padding: '8px 10px 6px', display: 'flex', flexDirection: 'column', gap: 2 }}
           >
-            <span style={{ fontFamily: 'var(--font-data)', fontSize: 12.5, color: 'var(--ink)' }}>
-              {shortAddress(address, 6, 6)}
+            <span
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, position: 'relative' }}
+            >
+              <span style={{ fontFamily: 'var(--font-data)', fontSize: 12.5, color: 'var(--ink)' }}>
+                {shortAddress(address, 6, 6)}
+              </span>
+              {/* One-tap copy next to the address (#1205); the menu item below stays for keyboard users. */}
+              <button
+                type="button"
+                tabIndex={-1}
+                data-testid="wallet-copy-icon"
+                aria-label={t('copyAddress')}
+                title={copied ? t('copied') : t('copyAddress')}
+                onClick={copy}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 24,
+                  height: 24,
+                  padding: 0,
+                  border: 'none',
+                  borderRadius: 6,
+                  background: 'transparent',
+                  color: copied ? 'var(--growth)' : 'var(--ink-60)',
+                  cursor: 'pointer',
+                }}
+              >
+                {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+              </button>
+              {copied && (
+                <span
+                  role="status"
+                  style={{
+                    position: 'absolute',
+                    insetInlineEnd: 0,
+                    top: -26,
+                    padding: '2px 8px',
+                    borderRadius: 6,
+                    background: 'var(--ink)',
+                    color: 'var(--surface)',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 11.5,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {t('copiedTooltip')}
+                </span>
+              )}
             </span>
             <span
               style={{ fontFamily: 'var(--font-body)', fontSize: 11.5, color: 'var(--ink-40)' }}
             >
-              {isDemo ? t('demoSession') : NETWORK_NAME}
+              {isDemo ? t('demoSession') : `${t('activeWallet')} · ${NETWORK_NAME}`}
             </span>
           </div>
           <div style={{ height: 1, background: 'var(--ink-12)', margin: '4px 0' }} />
@@ -861,12 +910,12 @@ function WalletMenu({
           >
             {copied ? t('copied') : t('copyAddress')}
           </MenuItem>
-          {!isDemo && (
+          {!isDemo && explorerUrl && (
             <MenuLink
               ref={(el) => {
                 itemRefs.current.push(el)
               }}
-              href={getExplorerAccountUrl(address)}
+              href={explorerUrl}
             >
               {t('viewOnExplorer')}
             </MenuLink>

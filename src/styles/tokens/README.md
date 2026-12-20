@@ -34,6 +34,8 @@ Use the CSS tokens in these files as the single source of truth:
 | `--ink-40`            | `rgba(11, 43, 35, 0.4)`  | `rgba(237, 242, 236, 0.52)` | tertiary text and dividers                 |
 | `--button-primary-bg` | `#ffb400` (var(--solar)) | `#ffb400` (var(--solar))    | primary button background                  |
 | `--button-primary-fg` | `#0b2b23`                | `#0b2b23`                   | primary button label (8.64:1 AAA contrast) |
+| `--progress-track`    | `var(--ink-06)`          | `var(--ink-06)`             | progress bar track background              |
+| `--progress-fill`     | `#0e6f44` (var(--growth))| `#5dd99a` (var(--growth))   | theme-aware progress bar fill              |
 
 ### Typography scale
 
@@ -177,7 +179,7 @@ To add or modify design tokens:
 Heliobond provides a curated set of components in `src/components/` that implement the token specifications:
 
 - **Card**: The foundational surface primitive with card radius, light border, and soft shadow.
-- **Button**: Primary and secondary CTA actions styled as pills.
+- **Button**: Primary and secondary CTA actions styled as pills. Primary Deposit and Withdraw CTAs must use `size="md"` via the shared `PRIMARY_CTA_SIZE` constant (`src/components/Button.tsx`).
 - **IconButton**: Clean, round touch target for actions.
 - **Badge / Tag**: Small indicator pills for metadata and selection states.
 - **AddressChip**: Mono chip for Stellar wallet addresses.

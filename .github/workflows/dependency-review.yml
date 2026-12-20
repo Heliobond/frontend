@@ -20,9 +20,32 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          fetch-depth: 2
           persist-credentials: false
 
       - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
         with:
           fail-on-severity: high
-          fail-on-scopes: runtime, development
+          # Bun snapshots report resolved packages without scope metadata.
+          fail-on-scopes: runtime, development, unknown
+          retry-on-snapshot-warnings: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+
+      # Forks cannot submit snapshots. Audit the merged lockfile when it
+      # differs from the base (the first parent of the PR merge commit).
+      - name: Check fork lockfile changes
+        id: fork-lockfile
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- bun.lock)
+          if [ -n "$changed" ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: steps.fork-lockfile.outputs.changed == 'true'
+        with:
+          bun-version-file: package.json
+
+      - name: Audit fork lockfile
+        if: steps.fork-lockfile.outputs.changed == 'true'
+        run: node scripts/audit-gate.mjs

@@ -148,6 +148,8 @@ export interface BackendProject {
   forest_density_pct: number
   ndvi_score: number
   timestamp: number
+  /** Optional registry risk rating: 'low' | 'medium' | 'high'. */
+  risk_rating?: string | null
 }
 
 export interface BackendProjectList {
@@ -227,30 +229,75 @@ export async function fetchBackendHistory(
   return { ...history, entries: [...history.entries].sort((a, b) => a.timestamp - b.timestamp) }
 }
 
-/** On-chain vault position for an address. */
-export async function fetchBackendPortfolio(address: string): Promise<BackendPortfolio> {
-  return apiGet<BackendPortfolio>(`/portfolio/${encodeURIComponent(address)}`)
+/** On-chain vault position for the authenticated address. */
+export async function fetchBackendPortfolio(
+  address: string,
+  accessToken?: string | null,
+): Promise<BackendPortfolio> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS)
+  try {
+    if (!accessToken) {
+      throw new ApiError({
+        status: 401,
+        code: 'UNAUTHENTICATED',
+        message: 'Authentication required',
+      })
+    }
+    const response = await fetch(`/api/portfolio?address=${encodeURIComponent(address)}`, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+    if (!response.ok) {
+      throw new ApiError({
+        status: response.status,
+        code: `HTTP_${response.status}`,
+        message: `HTTP ${response.status}`,
+      })
+    }
+    return (await response.json()) as BackendPortfolio
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** One dated impact-score observation from `GET /v1/projects/:id/history`. */
+export interface ScoreObservation {
+  /** ISO calendar date (YYYY-MM-DD) of the observation. */
+  date: string
+  /** Credit Quality score reported by the oracle (0–100). */
+  credit: number
+  /** Green Impact score reported by the oracle (0–100). */
+  green: number
 }
 
 /**
  * Impact-score history rendered as chart points.
  *
- * The backend reports scores, not share prices, so the share price is derived
- * from the green-impact score and scaled the same way the demo fixtures do. This
- * replaces the previously mocked `/price-history` endpoint, which the backend
- * never implemented.
+ * The score endpoint reports dated credit-quality and green-impact snapshots,
+ * not share prices or yield observations. No price or yield is synthesised:
+ * those fields are reserved for data that actually measures them.
  *
  * Output is sorted oldest first so a chart never draws a time line backwards,
  * regardless of the order the caller supplies.
  */
-export function historyToPricePoints(
-  entries: BackendHistoryEntry[],
-): Array<{ date: string; price: number; yield: number }> {
+export function historyToScorePoints(entries: BackendHistoryEntry[]): ScoreObservation[] {
   return [...entries]
     .sort((a, b) => a.timestamp - b.timestamp)
     .map((entry) => ({
       date: new Date(entry.timestamp).toISOString().split('T')[0],
-      price: Number((95 + (entry.green_impact / 100) * 5).toFixed(2)),
-      yield: Number((entry.green_impact / 2).toFixed(2)),
+      credit: Number(entry.credit_quality),
+      green: Number(entry.green_impact),
     }))
 }
+
+/**
+ * @deprecated The history endpoint returns scores, not prices. This alias only
+ * exists for older callers; it returns score observations with no price/yield.
+ * Use `historyToScorePoints` instead.
+ */
+export const historyToPricePoints = historyToScorePoints

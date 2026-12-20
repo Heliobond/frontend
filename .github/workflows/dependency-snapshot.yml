@@ -1,0 +1,38 @@
+name: Dependency snapshot
+
+# Submits the resolved bun.lock tree to GitHub's dependency graph. The graph reads
+# package-lock.json but not bun.lock, so without this dependency review, the SBOM and
+# Dependabot alerts have no data after package-lock.json is removed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  submit:
+    name: submit bun.lock snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Fork pull requests use the read-only audit in dependency review.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Build snapshot from bun.lock
+        env:
+          SNAPSHOT_REF: ${{ github.head_ref && format('refs/heads/{0}', github.head_ref) || github.ref }}
+        run: GITHUB_SHA="$(git rev-parse HEAD)" GITHUB_REF="$SNAPSHOT_REF" node scripts/bun-lock-snapshot.mjs bun.lock > snapshot.json
+
+      - name: Submit snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "/repos/${GITHUB_REPOSITORY}/dependency-graph/snapshots" --input snapshot.json

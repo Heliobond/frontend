@@ -62,6 +62,10 @@
   --button-primary-bg: var(--solar);
   --button-primary-fg: #0b2b23; /* deep-pine ink guarantees 8.64:1 AAA contrast on solar */
 
+  /* --- Progress indicator tokens (#1201) ------------------------------- */
+  --progress-track: var(--ink-06);
+  --progress-fill: var(--growth); /* swaps from forest green (#0e6f44) to mint (#5dd99a) in dark theme */
+
   --focus-ring: var(--solar); /* 2px solar ring + 1px ink offset      */
   --focus-offset: var(--ink);
 
