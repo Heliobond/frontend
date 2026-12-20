@@ -26,6 +26,19 @@ export function formatDecimal(value: number, decimals: number): string {
 /** Decimal places shown for bond prices (% of par), on the detail screen and its chart alike. */
 export const PRICE_DECIMALS = 2
 
+/** Basis points in one percentage point (100 bps = 1 %). */
+export const BASIS_POINTS_PER_PERCENT = 100
+
+/**
+ * Formats a rate stored on-chain in basis points as a percentage with two
+ * decimals, e.g. `750` → `"7.50 %"` (#1171). Returns `null` for a missing or
+ * non-finite value so callers can hide the figure rather than show `NaN %`.
+ */
+export function formatBasisPoints(bps: number | null | undefined): string | null {
+  if (typeof bps !== 'number' || !Number.isFinite(bps)) return null
+  return `${formatDecimal(bps / BASIS_POINTS_PER_PERCENT, 2)} %`
+}
+
 /** Signed change between two observations at the shared price precision, e.g. `+0.25` or `−0.25`. */
 export function formatSignedChange(first: number, last: number, decimals = PRICE_DECIMALS): string {
   const diff = last - first
