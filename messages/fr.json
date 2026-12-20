@@ -193,7 +193,15 @@
     "loadMore": "Afficher {count} de plus",
     "searchMore": "Rechercher dans les projets restants",
     "showingCount": "{shown} projets sur {total} affichés",
-    "filterLoadedNotice": "Couvre les {loaded} projets chargés jusqu'à présent"
+    "filterLoadedNotice": "Couvre les {loaded} projets chargés jusqu'à présent",
+    "viewModeLabel": "Affichage des projets",
+    "loadMoreMode": "Afficher plus",
+    "paginationMode": "Pages de résultats",
+    "paginationLabel": "Pages de projets",
+    "previousPage": "Précédent",
+    "nextPage": "Suivant",
+    "pageNumber": "Page n° {page}",
+    "showingRange": "Affichage de {start} à {end} sur {total} projets"
   },
   "Watchlist": {
     "title": "Votre liste de suivi",

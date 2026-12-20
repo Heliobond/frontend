@@ -193,7 +193,15 @@
     "loadMore": "Show {count} more",
     "searchMore": "Search remaining projects",
     "showingCount": "Showing {shown} of {total} projects",
-    "filterLoadedNotice": "Covering the {loaded} projects loaded so far"
+    "filterLoadedNotice": "Covering the {loaded} projects loaded so far",
+    "viewModeLabel": "Project list view",
+    "loadMoreMode": "Show more",
+    "paginationMode": "Pages",
+    "paginationLabel": "Project pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageNumber": "Page {page}",
+    "showingRange": "Showing {start}–{end} of {total} projects"
   },
   "Watchlist": {
     "title": "Your watchlist",

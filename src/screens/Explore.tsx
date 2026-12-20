@@ -47,12 +47,25 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(initialProjects === undefined)
   const [loadingMore, setLoadingMore] = useState(false)
-  const [loadMoreError, setLoadMoreError] = useState(false)
+  const [loadMoreErrorKey, setLoadMoreErrorKey] = useState<string | null>(null)
   const [apiError, setApiError] = useState(false)
+  const [viewMode, setViewMode] = useState<'more' | 'pages'>('more')
+  const [requestedPage, setRequestedPage] = useState<number | null>(null)
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
   const [searchTerm, setSearchTerm] = useState('')
+  const queryKey = `${filter}:${searchTerm}`
+  const loadMoreError = loadMoreErrorKey === queryKey
+  const [pageSelection, setPageSelection] = useState<{
+    filter: ProjectType | 'All'
+    searchTerm: string
+    page: number
+  }>({ filter: 'All', searchTerm: '', page: 1 })
+  const currentPage =
+    pageSelection.filter === filter && pageSelection.searchTerm === searchTerm
+      ? pageSelection.page
+      : 1
 
   useEffect(() => {
     if (initialProjects !== undefined) return
@@ -75,7 +88,7 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
 
   const setFilterAndUrl = (next: ProjectType | 'All') => {
     setVisibleCount(PAGE_SIZE)
-    setLoadMoreError(false)
+    setLoadMoreErrorKey(null)
     const params = new URLSearchParams(searchParams?.toString() ?? '')
     if (next === 'All') {
       params.delete('type')
@@ -91,8 +104,21 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
   const filteredByType = filter === 'All' ? projects : projects.filter((p) => p.type === filter)
   const shown = searchBondsByName(filteredByType, searchTerm)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
-  const paged = shown.slice(0, visibleCount)
+  const paged =
+    viewMode === 'pages'
+      ? shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+      : shown.slice(0, visibleCount)
   const totalCount = isDefaultView ? Math.max(total, projects.length) : shown.length
+  const paginationTotal = isDefaultView ? totalCount : shown.length
+  const pageCount = Math.max(1, Math.ceil(paginationTotal / PAGE_SIZE))
+  const pageNumbers: (number | 'ellipsis')[] =
+    pageCount <= 7
+      ? Array.from({ length: pageCount }, (_, index) => index + 1)
+      : currentPage <= 4
+        ? [1, 2, 3, 4, 5, 'ellipsis', pageCount]
+        : currentPage >= pageCount - 3
+          ? [1, 'ellipsis', pageCount - 4, pageCount - 3, pageCount - 2, pageCount - 1, pageCount]
+          : [1, 'ellipsis', currentPage - 1, currentPage, currentPage + 1, 'ellipsis', pageCount]
   const remaining = isDefaultView
     ? Math.max(0, totalCount - visibleCount)
     : hasMore
@@ -114,7 +140,7 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
       hasMore
     if (shouldFetch && !loadingMore) {
       setLoadingMore(true)
-      setLoadMoreError(false)
+      setLoadMoreErrorKey(null)
       try {
         const nextPage = page + 1
         const res = await getProjectsPaginated(nextPage, 50)
@@ -128,13 +154,53 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
         setTotal(res.total)
         setVisibleCount((v) => v + PAGE_SIZE)
       } catch {
-        setLoadMoreError(true)
+        setLoadMoreErrorKey(queryKey)
       } finally {
         setLoadingMore(false)
       }
     } else {
       setVisibleCount((v) => v + PAGE_SIZE)
     }
+  }
+
+  const handleGoToPage = async (targetPage: number) => {
+    if (targetPage < 1 || targetPage > pageCount || targetPage === currentPage || loadingMore)
+      return
+
+    setRequestedPage(targetPage)
+    setLoadMoreErrorKey(null)
+    const requiredCount = targetPage * PAGE_SIZE
+    let loadedProjects = projects
+    let nextApiPage = page
+    let moreAvailable = hasMore
+
+    if (requiredCount > loadedProjects.length && moreAvailable) {
+      setLoadingMore(true)
+      try {
+        while (requiredCount > loadedProjects.length && moreAvailable) {
+          const res = await getProjectsPaginated(nextApiPage + 1, 50)
+          const seen = new Set(loadedProjects.map((project) => project.id))
+          loadedProjects = [
+            ...loadedProjects,
+            ...res.projects.filter((project) => !seen.has(project.id)),
+          ]
+          nextApiPage = res.page ?? nextApiPage + 1
+          moreAvailable = res.hasMore
+          setProjects(loadedProjects)
+          setPage(nextApiPage)
+          setHasMore(moreAvailable)
+          setTotal(res.total)
+        }
+      } catch {
+        setLoadMoreErrorKey(queryKey)
+        return
+      } finally {
+        setLoadingMore(false)
+      }
+    }
+
+    setPageSelection({ filter, searchTerm, page: targetPage })
+    setRequestedPage(null)
   }
 
   return (
@@ -212,7 +278,7 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
             value={searchTerm}
             onChange={(event) => {
               setSearchTerm(event.target.value)
-              setLoadMoreError(false)
+              setLoadMoreErrorKey(null)
             }}
             placeholder={t('searchPlaceholder')}
             aria-label={t('searchLabel')}
@@ -232,6 +298,46 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
               {ty === 'All' ? t('filterAll') : ty}
             </Tag>
           ))}
+          <div
+            role="group"
+            aria-label={t('viewModeLabel')}
+            style={{
+              display: 'inline-flex',
+              gap: 4,
+              padding: 3,
+              border: '1px solid var(--ink-12)',
+              borderRadius: 'var(--radius-pill)',
+            }}
+          >
+            {(['more', 'pages'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={viewMode === mode}
+                disabled={loadingMore}
+                onClick={() => {
+                  setViewMode(mode)
+                  setVisibleCount(PAGE_SIZE)
+                  setPageSelection({ filter, searchTerm, page: 1 })
+                  setRequestedPage(null)
+                  setLoadMoreErrorKey(null)
+                }}
+                style={{
+                  border: 0,
+                  borderRadius: 'var(--radius-pill)',
+                  padding: '6px 10px',
+                  background: viewMode === mode ? 'var(--ink)' : 'transparent',
+                  color: viewMode === mode ? 'var(--surface)' : 'var(--ink-60)',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 'var(--type-caption)',
+                  fontWeight: 600,
+                  cursor: loadingMore ? 'wait' : 'pointer',
+                }}
+              >
+                {t(mode === 'more' ? 'loadMoreMode' : 'paginationMode')}
+              </button>
+            ))}
+          </div>
         </div>
         {!loading && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
@@ -370,10 +476,16 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
                   color: 'var(--ink-60)',
                 }}
               >
-                {t('showingCount', {
-                  shown: Math.min(paged.length, totalCount),
-                  total: totalCount,
-                })}
+                {viewMode === 'pages'
+                  ? t('showingRange', {
+                      start: (currentPage - 1) * PAGE_SIZE + 1,
+                      end: (currentPage - 1) * PAGE_SIZE + paged.length,
+                      total: totalCount,
+                    })
+                  : t('showingCount', {
+                      shown: Math.min(paged.length, totalCount),
+                      total: totalCount,
+                    })}
               </div>
               {loadMoreError ? (
                 <div
@@ -397,7 +509,11 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
                   </p>
                   <button
                     type="button"
-                    onClick={handleLoadMore}
+                    onClick={() =>
+                      viewMode === 'pages'
+                        ? handleGoToPage(requestedPage ?? currentPage + 1)
+                        : handleLoadMore()
+                    }
                     disabled={loadingMore}
                     style={{
                       height: 44,
@@ -417,6 +533,62 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
                     Retry
                   </button>
                 </div>
+              ) : viewMode === 'pages' ? (
+                pageCount > 1 && (
+                  <nav
+                    aria-label={t('paginationLabel')}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleGoToPage(currentPage - 1)}
+                      disabled={currentPage === 1 || loadingMore}
+                      style={paginationButtonStyle(currentPage === 1 || loadingMore)}
+                    >
+                      {t('previousPage')}
+                    </button>
+                    {pageNumbers.map((number, index) =>
+                      number === 'ellipsis' ? (
+                        <span
+                          key={`ellipsis-${index}`}
+                          aria-hidden="true"
+                          style={{ padding: '0 4px', color: 'var(--ink-60)' }}
+                        >
+                          …
+                        </span>
+                      ) : (
+                        <button
+                          key={number}
+                          type="button"
+                          onClick={() => handleGoToPage(number)}
+                          disabled={loadingMore || currentPage === number}
+                          aria-current={currentPage === number ? 'page' : undefined}
+                          aria-label={t('pageNumber', { page: number })}
+                          style={paginationButtonStyle(
+                            loadingMore || currentPage === number,
+                            currentPage === number,
+                          )}
+                        >
+                          {number}
+                        </button>
+                      ),
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleGoToPage(currentPage + 1)}
+                      disabled={currentPage >= pageCount || loadingMore}
+                      style={paginationButtonStyle(currentPage >= pageCount || loadingMore)}
+                    >
+                      {t('nextPage')}
+                    </button>
+                  </nav>
+                )
               ) : remaining > 0 ? (
                 <button
                   type="button"
@@ -446,6 +618,23 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
       )}
     </main>
   )
+}
+
+function paginationButtonStyle(disabled: boolean, selected = false): CSSProperties {
+  return {
+    minWidth: 40,
+    height: 40,
+    padding: '0 10px',
+    borderRadius: 'var(--radius-input)',
+    border: `1px solid ${selected ? 'var(--ink)' : 'var(--ink-12)'}`,
+    background: selected ? 'var(--ink)' : 'var(--surface)',
+    color: selected ? 'var(--surface)' : 'var(--ink)',
+    fontFamily: 'var(--font-body)',
+    fontSize: 'var(--type-small)',
+    fontWeight: selected ? 700 : 500,
+    cursor: disabled ? 'default' : 'pointer',
+    opacity: disabled && !selected ? 0.55 : 1,
+  }
 }
 
 /**
