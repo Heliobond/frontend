@@ -35,7 +35,7 @@ We don't merge unsolicited PRs that aren't tied to an accepted issue — it keep
 
 ## Local setup
 
-Prerequisites: [**bun**](https://bun.sh) **1.2.4** (the package manager / runner) and Node 22+.
+Prerequisites: [**bun**](https://bun.sh) **1.4.5** (the package manager / runner) and Node 22+.
 
 ```bash
 git clone https://github.com/Heliobond/frontend.git
@@ -52,8 +52,8 @@ bun run typecheck           # tsc --noEmit
 bun run lint                # ESLint
 bun run format:check        # Prettier — check only
 bun run format              # Prettier — rewrite files in place
-bun run test                # Vitest unit + component test suite
-bun run test:coverage       # Vitest with the coverage thresholds CI enforces
+bun run test                # Bun unit + component test suite
+bun run test:coverage       # Bun with the coverage thresholds CI enforces
 bun run test:e2e            # Playwright end-to-end tests (dev server)
 bun run test:e2e:production # Playwright against a production build with CSP enforced
 bun run test:e2e:chain      # Playwright against a local Stellar network (see below)
@@ -86,15 +86,15 @@ checks you run locally before you open a PR.
 
 ## Testing
 
-### Unit and component tests (Vitest)
+### Unit and component tests
 
-The project uses [Vitest](https://vitest.dev) with a jsdom environment and
+The project uses [Bun’s test runner](https://bun.com/docs/test) with jsdom and
 [@testing-library/react](https://testing-library.com/docs/react-testing-library/intro/)
-for component rendering (config: `vitest.config.mts`, `vitest.setup.ts`).
+for component rendering. Runner setup and discovery are configured in `bunfig.toml`.
 
 ```bash
-bun run test        # run all tests once and exit
-bun run test:ui     # open the Vitest browser UI
+bun run test                            # run the full suite
+bun run test src/wallet/vault.test.ts   # run a single file
 ```
 
 **Structure.** Unit and component tests are co-located with the code they
@@ -102,9 +102,8 @@ cover, as `<Name>.test.ts` / `<Name>.test.tsx` next to `<Name>.ts(x)` — e.g.
 `src/components/Button.test.tsx`, `src/wallet/vault.test.ts`,
 `src/hooks/useSessionTimeout.test.ts`. Tests that cover cross-cutting behaviour
 rather than a single module (i18n catalog parity, shared bond math, contrast
-ratios) live in `src/__tests__/` instead. Vitest picks up anything matching
-`**/*.test.{ts,tsx}`, so a new test file just needs the right name and location
-to be included automatically.
+ratios) live in `src/__tests__/`. Bun discovers tests under `src/` and `scripts/`.
+Import test APIs from `@/test/bun`.
 
 **Helpers.** A shared render helper lives in `src/test/render.tsx`. It wraps
 components in the `LocaleProvider` (i18n) and `ThemeProvider` the app uses at
@@ -123,24 +122,20 @@ test('renders the primary label', () => {
 ```
 
 If a test needs `next-intl` strings, they come from `messages/en.json` via the
-helper's `LocaleProvider` — no extra setup required. Add new unit tests next to
-the code under test using this pattern; there's no separate mocking layer to
-configure beyond what `vitest.setup.ts` already provides.
+helper's `LocaleProvider`. Add new unit tests next to the code under test.
 
 ### Coverage thresholds
 
 ```bash
-bun run test:coverage   # vitest run --coverage, then enforce the thresholds
+bun run test:coverage   # run bun test with Istanbul instrumentation and enforce the thresholds
 ```
 
-`bun run test` reports nothing about coverage; **this is the command CI runs**
-(`.github/workflows/ci.yml`), so an unmet threshold fails your PR even when the
-tests themselves pass.
+CI runs `bun run test:coverage`, so an unmet threshold fails the check even when
+the tests pass.
 
-`vitest.config.mts` is the source of truth for coverage. Every file under `src/`
-is instrumented, and the thresholds below mirror its `thresholds` block. The
-doc test in `src/__tests__/contributingCoverage.test.ts` fails if a threshold key
-is added to the config but not listed here.
+`scripts/test-coverage-config.mjs` defines the source scope, exclusions, and
+thresholds. The report includes eligible files that the tests never import. A
+doc test checks that each configured threshold is listed below.
 
 | Threshold key                     | Minimum                            |
 | --------------------------------- | ---------------------------------- |
@@ -230,12 +225,28 @@ bun run test:e2e    # runs the full Playwright suite including a11y specs
 
 The test fails on any serious or critical violation. Detailed results and violation objects are attached to the Playwright test report. Known pre-existing issues are tracked in the commented `KNOWN_VIOLATIONS` allowlist with links to their tracking GitHub issues.
 
-#### On-chain journey (local Stellar network)
+#### Local devnet setup
 
 `e2e/chain/investor-journey.spec.ts` builds, signs and submits real Soroban
 transactions, so it runs against **deployed contracts on a local network** and
 needs a different config: `playwright.chain.config.ts` (`testDir: ./e2e/chain`,
 base URL `http://localhost:3100`, override with `E2E_CHAIN_PORT`).
+
+For local app development, run Stellar Quickstart and set the Soroban RPC and
+network passphrase in the repository-root `.env.local`:
+
+```dotenv
+NEXT_PUBLIC_STELLAR_NETWORK=testnet
+NEXT_PUBLIC_SOROBAN_RPC_URL=http://localhost:8000/rpc
+NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE="Standalone Network ; February 2017"
+NEXT_PUBLIC_HORIZON_URL=http://localhost:8000
+```
+
+The passphrase override is named `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` in
+this repository (not `NEXT_PUBLIC_NETWORK_PASSPHRASE`). For Stellar testnet
+instead, set `NEXT_PUBLIC_STELLAR_NETWORK=testnet` and use the testnet RPC URL
+`https://soroban-testnet.stellar.org`; the testnet passphrase is selected by
+default.
 
 Prerequisites, none of which this repo installs for you:
 
@@ -261,13 +272,17 @@ scripts/e2e/setup-local-network.sh   # fund accounts, deploy contracts, write en
 bun run test:e2e:chain               # build + serve on :3100, then run the journey
 ```
 
-The setup script writes `e2e/chain/.env.chain.local` (gitignored, throwaway keys
-only) and `playwright.chain.config.ts` loads it automatically; override the path
-with `E2E_CHAIN_ENV`. `RPC_URL`, `HORIZON_URL`, `FRIENDBOT_URL`,
-`CONTRACTS_DIR`, `CONTRACTS_REF`, `CONTRACTS_WASM_DIR` and `OUT_ENV` are the
-script's env knobs. It provisions `e2e-admin`, `e2e-issuer` and `e2e-investor`
-via friendbot, issues and deploys USDC, then deploys `ProjectRegistry` and
-`InvestmentVault`.
+The setup script builds or reuses the Heliobond contracts, then deploys the USDC
+SAC, `ProjectRegistry`, and `InvestmentVault`.
+It writes `e2e/chain/.env.chain.local` (gitignored, contains throwaway test key
+material) and `playwright.chain.config.ts` loads it automatically; override the
+path with `E2E_CHAIN_ENV`. To run the app with those deployments, copy the
+generated `NEXT_PUBLIC_*` settings and contract IDs into the root `.env.local`;
+do not copy the throwaway secret-key variables. `RPC_URL`, `HORIZON_URL`,
+`FRIENDBOT_URL`, `CONTRACTS_DIR`, `CONTRACTS_REF`, `CONTRACTS_WASM_DIR` and
+`OUT_ENV` are the script's env knobs. It provisions `e2e-admin`, `e2e-issuer`
+and `e2e-investor` via friendbot, issues USDC, then deploys `ProjectRegistry`
+and `InvestmentVault`.
 
 The journey itself is one long test (connect -> explore -> project -> deposit ->
 portfolio -> withdraw -> claim yield) with a 5-minute timeout and 30s expect

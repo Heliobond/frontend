@@ -23,6 +23,15 @@ export function formatDecimal(value: number, decimals: number): string {
   return roundToDecimals(value, decimals).toFixed(decimals)
 }
 
+/** Decimal places shown for bond prices (% of par), on the detail screen and its chart alike. */
+export const PRICE_DECIMALS = 2
+
+/** Signed change between two observations at the shared price precision, e.g. `+0.25` or `−0.25`. */
+export function formatSignedChange(first: number, last: number, decimals = PRICE_DECIMALS): string {
+  const diff = last - first
+  return `${diff >= 0 ? '+' : '−'}${formatDecimal(Math.abs(diff), decimals)}`
+}
+
 /**
  * Formats the vault share price with the shared precision used everywhere
  * the figure appears (deposit preview, admin stat cell, data source) so the
@@ -194,17 +203,79 @@ export function formatRelativeAge(timestamp?: number | null, now: number = Date.
   return `${years}y`
 }
 
+const ARABIC_INDIC_DIGITS: Record<string, string> = {
+  '٠': '0',
+  '١': '1',
+  '٢': '2',
+  '٣': '3',
+  '٤': '4',
+  '٥': '5',
+  '٦': '6',
+  '٧': '7',
+  '٨': '8',
+  '٩': '9',
+  '۰': '0',
+  '۱': '1',
+  '۲': '2',
+  '۳': '3',
+  '۴': '4',
+  '۵': '5',
+  '۶': '6',
+  '۷': '7',
+  '۸': '8',
+  '۹': '9',
+}
+
+function normalizeLocalizedDigits(val: string): string {
+  return val.replace(/[٠-٩۰-۹]/g, (ch) => ARABIC_INDIC_DIGITS[ch] ?? ch).replace(/٫/g, '.')
+}
+
 /**
- * Sanitizes input strings by removing non-numeric characters except a single decimal point,
- * stripping leading zeros from the whole-number part.
+ * Returns true when an amount input contains ambiguous or unsupported decimal
+ * separators and must not be silently reinterpreted.
+ */
+export function isAmbiguousAmountInput(val: string): boolean {
+  const normalized = normalizeLocalizedDigits(val).replace(/[\s\u00A0\u202F]/g, '')
+  const separators = normalized.match(/[.,]/g) ?? []
+  if (separators.length <= 1) return false
+  return new Set(separators).size > 1 || separators.length > 1
+}
+
+/**
+ * Sanitizes input strings by removing unsupported characters while preserving
+ * the numeric meaning of localized decimal input (comma or Arabic decimal
+ * separator) and Arabic-Indic digits.
  */
 export function sanitizeAmount(val: string): string {
-  const clean = val.replace(/[^0-9.]/g, '')
-  const parts = clean.split('.')
-  const joined = parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('') : clean
-  const [whole, ...rest] = joined.split('.')
-  const trimmedWhole = whole.replace(/^0+(?=\d)/, '')
-  return rest.length > 0 ? trimmedWhole + '.' + rest.join('.') : trimmedWhole
+  const normalized = normalizeLocalizedDigits(val)
+    .replace(/[\s\u00A0\u202F]/g, '')
+    .replace(/[^0-9.,]/g, '')
+
+  const hasDot = normalized.includes('.')
+  const hasComma = normalized.includes(',')
+
+  if (hasDot && hasComma) {
+    // Ambiguous mixed separators: preserve characters, do not reinterpret.
+    return normalized
+  }
+
+  if (hasComma) {
+    const parts = normalized.split(',')
+    if (parts.length > 2) {
+      // Ambiguous repeated separator: preserve characters, do not reinterpret.
+      return normalized
+    }
+    const whole = parts[0].replace(/^0+(?=\d)/, '')
+    return parts.length === 2 ? `${whole}.${parts[1]}` : whole
+  }
+
+  const parts = normalized.split('.')
+  if (parts.length > 2) {
+    // Ambiguous repeated separator: preserve characters, do not reinterpret.
+    return normalized
+  }
+  const whole = parts[0].replace(/^0+(?=\d)/, '')
+  return parts.length === 2 ? `${whole}.${parts[1]}` : whole
 }
 
 /**
@@ -212,7 +283,9 @@ export function sanitizeAmount(val: string): string {
  * Consolidates parsing logic across forms (#417).
  */
 export function parseAmount(value: string): number {
+  if (isAmbiguousAmountInput(value)) return 0
   const cleaned = sanitizeAmount(value)
+  if (/[.,]/.test(cleaned) && isAmbiguousAmountInput(cleaned)) return 0
   const num = parseFloat(cleaned)
   return isNaN(num) ? 0 : roundToCents(num)
 }
@@ -240,4 +313,28 @@ export function formatPoolCounters(pool: PoolData): {
     projectsFunded: String(pool.projectsFunded),
     projectedRate: formatDecimal(pool.projectedRate, 1),
   }
+}
+
+/**
+ * Shorten `text` to at most `maxLen` characters, ending with an ellipsis when
+ * cut. Shared by the card components so truncation behaves the same everywhere
+ * (#1213). Counts code points, so an emoji is never split in half.
+ */
+export function truncateText(text: string, maxLen: number): string {
+  if (!text || maxLen <= 0) return ''
+  const chars = Array.from(text)
+  if (chars.length <= maxLen) return text
+  if (maxLen === 1) return '…'
+  return (
+    chars
+      .slice(0, maxLen - 1)
+      .join('')
+      .trimEnd() + '…'
+  )
+}
+
+/** Keep the first `lead` and last `tail` characters, e.g. `GABC…WXYZ`. */
+export function truncateMiddle(text: string, lead: number, tail: number): string {
+  if (!text || text.length <= lead + tail + 1) return text
+  return `${text.slice(0, lead)}…${text.slice(-tail)}`
 }

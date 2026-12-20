@@ -1,23 +1,27 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ProjectCard, Tag, WatchlistButton, DemoDataBadge } from '../components'
+import { ProjectCardSkeleton } from '../components/Skeleton'
 import { type Project, type ProjectType } from '../data'
 import { selectProjects } from '../state/selectors'
-import { getProjectsPaginated } from '../lib/api'
+import { getProjectsPaginated, type ProjectSource } from '../lib/api'
 import { searchBondsByName } from '../lib/bondUtils'
 import { formatRelativeAge } from '../lib/format'
+import { parseProjectSort, sortProjects, type ProjectSort } from '../lib/projectSort'
 
 /**
  * Explore — a living atlas, not a shop. Grid of all registered projects with
- * filters by type; sort defaults to recency, never "hottest" (no FOMO).
+ * filters by type; sort defaults to recency, never "hottest" (no FOMO). Other
+ * orders are opt-in and kept in the URL (`?sort=yield`).
  */
 export interface ExploreProps {
   onOpen: (project: Project) => void
   initialProjects?: Project[]
   initialTotal?: number
+  initialSource?: ProjectSource
 }
 
 const TYPES: (ProjectType | 'All')[] = ['All', 'Solar', 'Wind', 'Hydro']
@@ -33,7 +37,7 @@ function parseProjectTypeFilter(value: string | null): ProjectType | 'All' {
  */
 const PAGE_SIZE = 12
 
-export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps) {
+export function Explore({ onOpen, initialProjects, initialTotal, initialSource }: ExploreProps) {
   const t = useTranslations('Explore')
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -49,29 +53,51 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState(false)
   const [apiError, setApiError] = useState(false)
+  const [retryingLive, setRetryingLive] = useState(false)
+  const [dataSource, setDataSource] = useState<ProjectSource | undefined>(initialSource)
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
+  const sort = parseProjectSort(searchParams.get('sort'))
   const [searchTerm, setSearchTerm] = useState('')
 
-  useEffect(() => {
-    if (initialProjects !== undefined) return
-    getProjectsPaginated(1, 50)
+  const loadInitialCatalog = useCallback((isCurrent: () => boolean = () => true) => {
+    return getProjectsPaginated(1, 50)
       .then((res) => {
+        if (!isCurrent()) return
         setProjects(res.projects)
         setTotal(res.total)
         setHasMore(res.hasMore)
         setPage(res.page ?? 1)
+        setDataSource(res.source)
+        setApiError(false)
+        setLoadMoreError(false)
       })
       .catch(() => {
+        if (!isCurrent()) return
         const fallback = selectProjects()
         setProjects(fallback.slice(0, 50))
         setTotal(fallback.length)
         setHasMore(50 < fallback.length)
+        setPage(1)
+        setDataSource('demo')
         setApiError(true)
       })
-      .finally(() => setLoading(false))
-  }, [initialProjects])
+      .finally(() => {
+        if (!isCurrent()) return
+        setLoading(false)
+        setRetryingLive(false)
+      })
+  }, [])
+
+  useEffect(() => {
+    if (initialProjects !== undefined) return
+    let current = true
+    void loadInitialCatalog(() => current)
+    return () => {
+      current = false
+    }
+  }, [initialProjects, loadInitialCatalog])
 
   const setFilterAndUrl = (next: ProjectType | 'All') => {
     setVisibleCount(PAGE_SIZE)
@@ -86,10 +112,22 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
     router.replace(queryStr ? `/explore?${queryStr}` : '/explore', { scroll: false })
   }
 
+  const setSortAndUrl = (next: ProjectSort) => {
+    setVisibleCount(PAGE_SIZE)
+    const params = new URLSearchParams(searchParams?.toString() ?? '')
+    if (next === 'newest') {
+      params.delete('sort')
+    } else {
+      params.set('sort', next)
+    }
+    const queryStr = params.toString()
+    router.replace(queryStr ? `/explore?${queryStr}` : '/explore', { scroll: false })
+  }
+
   const query = searchTerm.trim().toLowerCase()
   const isDefaultView = filter === 'All' && !query
   const filteredByType = filter === 'All' ? projects : projects.filter((p) => p.type === filter)
-  const shown = searchBondsByName(filteredByType, searchTerm)
+  const shown = sortProjects(searchBondsByName(filteredByType, searchTerm), sort)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const paged = shown.slice(0, visibleCount)
   const totalCount = isDefaultView ? Math.max(total, projects.length) : shown.length
@@ -104,7 +142,7 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [filter, searchTerm])
+  }, [filter, searchTerm, sort])
 
   const handleLoadMore = async () => {
     const shouldFetch =
@@ -139,7 +177,7 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
 
   return (
     <main id="main-content" style={{ maxWidth: 1320, margin: '0 auto', padding: '48px 32px 80px' }}>
-      <DemoDataBadge style={{ marginBottom: 16 }} />
+      <DemoDataBadge source={dataSource} style={{ marginBottom: 16 }} />
       <style>{`
         .hb-projects-grid > * {
           min-width: 0;
@@ -190,9 +228,37 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
             fontFamily: 'var(--font-body)',
             fontSize: 'var(--type-caption)',
             color: 'var(--ink-60)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12,
           }}
         >
-          Showing cached data — live API unavailable.
+          <span>{t('demoFallback')}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setRetryingLive(true)
+              void loadInitialCatalog()
+            }}
+            disabled={retryingLive}
+            style={{
+              height: 32,
+              padding: '0 14px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--ink)',
+              background: 'var(--surface)',
+              color: 'var(--ink)',
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-caption)',
+              fontWeight: 600,
+              cursor: retryingLive ? 'wait' : 'pointer',
+              opacity: retryingLive ? 0.7 : 1,
+            }}
+          >
+            {retryingLive ? t('retryingLiveCatalog') : t('retryLiveCatalog')}
+          </button>
         </div>
       )}
 
@@ -229,10 +295,47 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
           />
           {TYPES.map((ty) => (
             <Tag key={ty} selected={filter === ty} onClick={() => setFilterAndUrl(ty)}>
-              {ty === 'All' ? t('filterAll') : ty}
+              {ty === 'All'
+                ? t('filterAll')
+                : ty === 'Solar'
+                  ? t('filterSolar')
+                  : ty === 'Wind'
+                    ? t('filterWind')
+                    : t('filterHydro')}
             </Tag>
           ))}
         </div>
+        <label
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            fontFamily: 'var(--font-body)',
+            fontSize: 'var(--type-small)',
+            color: 'var(--ink-60)',
+          }}
+        >
+          {t('sortLabel')}
+          <select
+            value={sort}
+            onChange={(e) => setSortAndUrl(parseProjectSort(e.target.value))}
+            style={{
+              height: 36,
+              padding: '0 10px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--ink-12)',
+              background: 'var(--surface)',
+              color: 'var(--ink)',
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-small)',
+            }}
+          >
+            <option value="newest">{t('sortNewest')}</option>
+            <option value="yield">{t('sortYield')}</option>
+            <option value="closing">{t('sortClosing')}</option>
+            <option value="funded">{t('sortFunded')}</option>
+          </select>
+        </label>
         {!loading && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
             <span
@@ -261,6 +364,9 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
 
       {!loading && shown.length === 0 ? (
         <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
           style={{
             display: 'flex',
             flexDirection: 'column',
@@ -295,7 +401,16 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
               margin: 0,
             }}
           >
-            {t('emptySub', { filter: filter === 'All' ? t('filterAll') : filter })}
+            {t('emptySub', {
+              filter:
+                filter === 'All'
+                  ? t('filterAll')
+                  : filter === 'Solar'
+                    ? t('filterSolar')
+                    : filter === 'Wind'
+                      ? t('filterWind')
+                      : t('filterHydro'),
+            })}
           </p>
           {hasMore && (
             <button
@@ -346,6 +461,7 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
                       onOpen={() => onOpen(p)}
                       fundingGoal={p.fundingGoal}
                       fundedAmount={p.fundedAmount}
+                      riskRating={p.riskRating}
                       action={<WatchlistButton bondId={p.id} bondName={p.name} />}
                     />
                   )
@@ -463,93 +579,3 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
  * Animation delays are staggered by 100 ms per row so the shimmer
  * cascades top-to-bottom rather than flashing all at once.
  */
-function ProjectCardSkeleton() {
-  const pulse = (delay = '0s'): CSSProperties => ({
-    background: 'var(--ink-06)',
-    animation: `hb-pulse 1.4s ease-in-out ${delay} infinite`,
-    borderRadius: 6,
-  })
-
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        background: 'var(--surface)',
-        border: '1px solid var(--ink-12)',
-        borderRadius: 'var(--radius-card)',
-        overflow: 'hidden',
-        boxShadow: 'var(--shadow-sm)',
-      }}
-    >
-      {/* ── Hero (168 px — matches ProjectCard image area) ─────────────── */}
-      <div
-        style={{
-          height: 168,
-          position: 'relative',
-          ...pulse(),
-          borderRadius: 0,
-        }}
-      >
-        {/* Location badge ghost — bottom-left pill, same as real card */}
-        <div
-          style={{
-            position: 'absolute',
-            insetInlineStart: 12,
-            bottom: 12,
-            height: 26,
-            width: 90,
-            borderRadius: 'var(--radius-pill)',
-            background: 'var(--surface)',
-            opacity: 0.6,
-          }}
-        />
-      </div>
-
-      <div style={{ padding: 20 }}>
-        {/* ── Title (h3 — font-display 20 px, matches real card) ──────── */}
-        <div
-          style={{
-            height: 22,
-            width: '68%',
-            marginBottom: 14,
-            ...pulse('0.05s'),
-          }}
-        />
-
-        {/* ── Score gauges (two 84 px circles — matches ScoreGauge size) ─ */}
-        <div style={{ display: 'flex', gap: 18, marginBottom: 16 }}>
-          {[0, 1].map((i) => (
-            <div
-              key={i}
-              style={{
-                width: 84,
-                height: 84,
-                borderRadius: '50%',
-                ...pulse(`${0.1 + i * 0.1}s`),
-              }}
-            />
-          ))}
-        </div>
-
-        {/* ── Footer row (funded + verified — matches real card footer) ── */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            paddingTop: 14,
-            borderTop: '1px solid var(--ink-12)',
-          }}
-        >
-          {/* Funded block: label line + value line */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ height: 11, width: 80, ...pulse('0.2s') }} />
-            <div style={{ height: 18, width: 64, ...pulse('0.25s') }} />
-          </div>
-          {/* Verified chip */}
-          <div style={{ height: 11, width: 56, ...pulse('0.3s') }} />
-        </div>
-      </div>
-    </div>
-  )
-}

@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@/test/bun'
+import { STELLAR_PRECISION } from '../lib/stellar/constants'
 import { validateProjectId, buildFundProjectArgs, buildUpdateScoresArgs } from './admin'
 
 describe('admin arg encoding (Issue #688)', () => {
@@ -21,7 +22,7 @@ describe('admin arg encoding (Issue #688)', () => {
   describe('buildFundProjectArgs', () => {
     it('encodes arguments as (u32, i128)', () => {
       const projectId = 42
-      const amount = 100 // 100 USDC -> 100 * 1e7
+      const amount = 100 // 100 USDC -> 100 * STELLAR_PRECISION
       const [scvProject, scvAmount] = buildFundProjectArgs(projectId, amount)
 
       expect(scvProject.switch().name).toBe('scvU32')
@@ -29,7 +30,7 @@ describe('admin arg encoding (Issue #688)', () => {
 
       expect(scvAmount.switch().name).toBe('scvI128')
       // i128 value check
-      const expectedScaled = BigInt(Math.round(amount * 1e7))
+      const expectedScaled = BigInt(Math.round(amount * STELLAR_PRECISION))
       const parts = scvAmount.i128()
       const low = BigInt(parts.lo().toString())
       const high = BigInt(parts.hi().toString())

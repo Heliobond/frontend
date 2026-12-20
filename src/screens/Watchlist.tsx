@@ -1,8 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Badge, ProjectCard, WatchlistButton } from '../components'
+import { EmptyState } from '../components/EmptyState'
+import { ProjectCardSkeleton } from '../components/Skeleton'
 import { type Project } from '../data'
 import { getProject } from '../lib/api'
 import { getBondStatus, isBondAvailable } from '../lib/watchlist'
@@ -56,6 +58,9 @@ export function Watchlist({ onOpen }: WatchlistProps) {
   const [items, setItems] = useState<WatchlistItem[]>([])
   const [loading, setLoading] = useState(ids.length > 0)
   const [retryCount, setRetryCount] = useState(0)
+  const headingRef = useRef<HTMLHeadingElement | null>(null)
+  const emptyStateRef = useRef<HTMLHeadingElement | null>(null)
+  const pendingFocusRef = useRef<number | 'empty' | null>(null)
 
   useEffect(() => {
     let active = true
@@ -111,12 +116,53 @@ export function Watchlist({ onOpen }: WatchlistProps) {
   const unavailable = useMemo(() => items.filter((item) => item.status === 'missing'), [items])
   const failed = useMemo(() => items.filter((item) => item.status === 'error'), [items])
 
+  const handleRemoved = (removedId: number) => {
+    const savedIds = saved.map((p) => p.id)
+    const index = savedIds.indexOf(removedId)
+    if (index !== -1) {
+      const next = savedIds[index + 1] ?? savedIds[index - 1] ?? null
+      pendingFocusRef.current = next ?? 'empty'
+    } else {
+      pendingFocusRef.current = 'empty'
+    }
+    setItems((prev) => prev.filter((item) => item.id !== removedId))
+  }
+
+  useEffect(() => {
+    const target = pendingFocusRef.current
+    if (target === null) return
+
+    if (target === 'empty') {
+      if (ids.length === 0 && !loading) {
+        emptyStateRef.current?.focus()
+        pendingFocusRef.current = null
+        return
+      }
+      if (ids.length === 0) return
+      headingRef.current?.focus()
+      pendingFocusRef.current = null
+      return
+    }
+
+    const container = document.querySelector<HTMLElement>(`[data-watchlist-action="${target}"]`)
+    const focusable =
+      container?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      ) ?? container
+    if (focusable) {
+      focusable.focus()
+      pendingFocusRef.current = null
+    }
+  }, [ids, items, loading])
+
   const availableCount = saved.filter(isBondAvailable).length
 
   return (
     <main id="main-content" style={{ maxWidth: 1320, margin: '0 auto', padding: '48px 32px 80px' }}>
       <div style={{ marginBottom: 28 }}>
         <h1
+          ref={headingRef}
+          tabIndex={-1}
           style={{
             fontFamily: 'var(--font-display)',
             fontWeight: 800,
@@ -124,6 +170,7 @@ export function Watchlist({ onOpen }: WatchlistProps) {
             letterSpacing: '-0.02em',
             margin: '0 0 8px',
             color: 'var(--ink)',
+            outline: 'none',
           }}
         >
           {t('title')}
@@ -160,48 +207,35 @@ export function Watchlist({ onOpen }: WatchlistProps) {
       )}
 
       {loading ? (
-        <div role="status" style={{ padding: '32px 0', color: 'var(--ink-60)' }}>
-          {t('loading')}
-        </div>
-      ) : items.length === 0 ? (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            textAlign: 'center',
-            padding: '80px 24px',
-            background: 'var(--surface)',
-            border: '1px solid var(--ink-12)',
-            borderRadius: 'var(--radius-modal)',
-            boxShadow: 'var(--shadow-sm)',
-            margin: '20px 0',
-          }}
-        >
-          <h2
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 700,
-              fontSize: 'var(--type-h4)',
-              color: 'var(--ink)',
-              margin: '0 0 8px',
-            }}
-          >
-            {t('emptyTitle')}
-          </h2>
+        <>
           <p
+            role="status"
             style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: 'var(--type-data)',
-              color: 'var(--ink-60)',
-              maxWidth: 400,
+              position: 'absolute',
+              width: 1,
+              height: 1,
+              overflow: 'hidden',
+              clip: 'rect(0,0,0,0)',
+              whiteSpace: 'nowrap',
               margin: 0,
             }}
           >
-            {t('emptySub')}
+            {t('loading')}
           </p>
-        </div>
+          <div className="hb-projects-grid" data-testid="watchlist-skeleton">
+            {Array.from({ length: Math.min(Math.max(ids.length, 1), 6) }, (_, i) => (
+              <ProjectCardSkeleton key={i} />
+            ))}
+          </div>
+        </>
+      ) : items.length === 0 ? (
+        <EmptyState
+          illustration="watchlist"
+          headingRef={emptyStateRef}
+          title={t('emptyTitle')}
+          description={t('emptySub')}
+          action={{ label: t('emptyCta'), href: '/explore' }}
+        />
       ) : (
         <div className="hb-projects-grid">
           {saved.map((p) => {
@@ -243,7 +277,17 @@ export function Watchlist({ onOpen }: WatchlistProps) {
                     onOpen={() => onOpen(p)}
                     fundingGoal={p.fundingGoal}
                     fundedAmount={p.fundedAmount}
-                    action={<WatchlistButton bondId={p.id} bondName={p.name} />}
+                    action={
+                      <div data-watchlist-action={p.id} style={{ display: 'inline-flex' }}>
+                        <WatchlistButton
+                          bondId={p.id}
+                          bondName={p.name}
+                          onToggle={(nowSaved) => {
+                            if (!nowSaved) handleRemoved(p.id)
+                          }}
+                        />
+                      </div>
+                    }
                   />
                 </div>
               </div>

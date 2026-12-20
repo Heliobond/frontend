@@ -18,14 +18,17 @@ import {
   subscribeAlerts,
   evaluateAlerts,
   generateAlertId,
+  isValidAlert,
   mergeAlerts,
   type YieldAlert,
   type AlertOperator,
 } from '../lib/yieldAlerts'
+import type { Project } from '../data'
+import * as api from '../lib/api'
 import { useToast } from '../components/Toast'
-import { selectProjects } from '../state/selectors'
 import { useRemoteSync } from '../session/useRemoteSync'
 import { formatDecimal } from '../lib/format'
+import { ALERT_EVAL_INTERVAL_MS } from '../lib/polling'
 
 interface YieldAlertContextValue {
   /** All saved alerts, most-recently-added last. */
@@ -52,7 +55,58 @@ export function useYieldAlerts(): YieldAlertContextValue {
   return ctx
 }
 
-const EVAL_INTERVAL_MS = 60_000
+const EVAL_INTERVAL_MS = ALERT_EVAL_INTERVAL_MS
+
+/**
+ * Load the live project catalog for background alert evaluation (#1139).
+ * Falls back per missing bondId to `loadProject` so projects beyond the first
+ * catalog page are still evaluated, while never falling back to demo data if
+ * the live catalog request fails.
+ */
+export async function resolveAlertProjects(
+  alerts: readonly YieldAlert[],
+  loadCatalog: () => Promise<Project[]> = api.getProjects,
+  loadProject:
+    ((id: number) => Promise<{ project: Project } | null>) | undefined = typeof api.getProject ===
+  'function'
+    ? api.getProject
+    : undefined,
+): Promise<Project[]> {
+  const catalog = await loadCatalog()
+  const knownIds = new Set(catalog.map((project) => project.id))
+  const missingIds = [
+    ...new Set(
+      alerts
+        .filter(isValidAlert)
+        .map((alert) => alert.bondId)
+        .filter((bondId) => !knownIds.has(bondId)),
+    ),
+  ]
+
+  if (missingIds.length === 0 || !loadProject) {
+    return catalog
+  }
+
+  const extra = await Promise.all(
+    missingIds.map(async (id) => {
+      try {
+        const result = await loadProject(id)
+        return result?.project ?? null
+      } catch {
+        return null
+      }
+    }),
+  )
+
+  const resolved = [...catalog]
+  for (const project of extra) {
+    if (project && !knownIds.has(project.id)) {
+      knownIds.add(project.id)
+      resolved.push(project)
+    }
+  }
+  return resolved
+}
 
 /**
  * Holds the yield alert state and mirrors it to localStorage. The list is read
@@ -95,38 +149,52 @@ export function YieldAlertProvider({ children }: { children: ReactNode }) {
 
     let initialTimeout: ReturnType<typeof setTimeout> | undefined
     let interval: ReturnType<typeof setInterval> | undefined
-    const evaluate = () => {
-      if (document.hidden) return
+    let cancelled = false
+    let evaluating = false
+    const evaluate = async () => {
+      if (cancelled || evaluating || document.hidden) return
       const current = alertsRef.current
       if (current.length === 0) return
 
-      const projects = selectProjects()
-      const triggered = evaluateAlerts(current, projects)
+      evaluating = true
+      try {
+        const projects = await resolveAlertProjects(current)
+        if (cancelled || document.hidden) return
 
-      if (triggered.length === 0) return
+        const latestAlerts = alertsRef.current
+        if (latestAlerts.length === 0) return
 
-      // Mark triggered alerts with the current timestamp.
-      const now = new Date().toISOString()
-      const updatedAlerts = current.map((a) => {
-        const hit = triggered.find((t) => t.alert.id === a.id)
-        if (hit) return { ...a, lastTriggeredAt: now }
-        return a
-      })
-      commit(updatedAlerts)
+        const triggered = evaluateAlerts(latestAlerts, projects)
+        if (triggered.length === 0) return
 
-      // Fire a toast for each triggered alert.
-      for (const { alert, currentYield } of triggered) {
-        toast({
-          tone: 'solar',
-          title: t('triggeredToastTitle'),
-          message: t('triggeredToastMessage', {
-            name: alert.bondName,
-            yield: formatDecimal(currentYield, 1),
-            direction: alert.operator === 'above' ? t('operatorAbove') : t('operatorBelow'),
-            threshold: alert.threshold,
-          }),
-          duration: 8000,
+        // Mark triggered alerts with the current timestamp.
+        const now = new Date().toISOString()
+        const updatedAlerts = latestAlerts.map((a) => {
+          const hit = triggered.find((t) => t.alert.id === a.id)
+          if (hit) return { ...a, lastTriggeredAt: now }
+          return a
         })
+        commit(updatedAlerts)
+
+        // Fire a toast for each triggered alert.
+        for (const { alert, currentYield } of triggered) {
+          toast({
+            tone: 'solar',
+            title: t('triggeredToastTitle'),
+            message: t('triggeredToastMessage', {
+              name: alert.bondName,
+              yield: formatDecimal(currentYield, 1),
+              direction: alert.operator === 'above' ? t('operatorAbove') : t('operatorBelow'),
+              threshold: alert.threshold,
+            }),
+            duration: 8000,
+          })
+        }
+      } catch {
+        // Skip this evaluation cycle when the live catalog cannot be fetched so
+        // overlapping IDs are never evaluated against stale bundled demo data.
+      } finally {
+        evaluating = false
       }
     }
 
@@ -134,9 +202,9 @@ export function YieldAlertProvider({ children }: { children: ReactNode }) {
       if (document.hidden) return
       if (initialTimeout !== undefined) clearTimeout(initialTimeout)
       if (interval !== undefined) clearInterval(interval)
-      if (evaluateImmediately) evaluate()
-      else initialTimeout = setTimeout(evaluate, 2000)
-      interval = setInterval(evaluate, EVAL_INTERVAL_MS)
+      if (evaluateImmediately) void evaluate()
+      else initialTimeout = setTimeout(() => void evaluate(), 2000)
+      interval = setInterval(() => void evaluate(), EVAL_INTERVAL_MS)
     }
     const onVisibilityChange = () => {
       if (document.hidden) {
@@ -153,6 +221,7 @@ export function YieldAlertProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', onVisibilityChange)
 
     return () => {
+      cancelled = true
       if (initialTimeout !== undefined) clearTimeout(initialTimeout)
       if (interval !== undefined) clearInterval(interval)
       document.removeEventListener('visibilitychange', onVisibilityChange)

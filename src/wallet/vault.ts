@@ -1,4 +1,5 @@
 import { AppError } from '../lib/appError'
+import { STELLAR_PRECISION } from '../lib/stellar/constants'
 import { recordTransaction, updateTransaction, TransactionPendingError } from './transactions'
 // InvestmentVault client — synchronous simulation + async on-chain reads.
 //
@@ -46,7 +47,7 @@ import {
 import { MIN_DEPOSIT_USDC, MIN_WITHDRAW_SHARES } from '../config/vault'
 
 /** USDC and HBS shares are i128 values with 7 decimals on-chain. */
-const SCALE = 1e7
+const SCALE = STELLAR_PRECISION
 
 /** Convert a display amount to the contract's i128 units. */
 export function toStroops(amount: number): bigint {
@@ -645,10 +646,14 @@ async function invokeSigned(
   const horizon = new Horizon.Server(HORIZON_URL, { allowHttp: allowHttpFor(HORIZON_URL) })
   const contract = new Contract(CONTRACT_ID!)
 
-  const [account, baseFee] = await Promise.all([
-    withTimeout(horizon.loadAccount(address), 'Stellar Horizon timed out loading account'),
-    horizon.fetchBaseFee().catch(() => 100),
-  ])
+  const account = await withTimeout(
+    horizon.loadAccount(address),
+    'Stellar Horizon timed out loading account',
+  )
+  const baseFee = await withTimeout(
+    horizon.fetchBaseFee(),
+    'Stellar Horizon timed out fetching recommended base fee',
+  )
 
   const txBuilder = new TransactionBuilder(account, {
     fee: baseFee.toString(),
@@ -756,10 +761,14 @@ export async function estimateTransactionFee(
     const horizon = new Horizon.Server(HORIZON_URL, { allowHttp: allowHttpFor(HORIZON_URL) })
     const contract = new Contract(CONTRACT_ID)
 
-    const [account, baseFee] = await Promise.all([
-      withTimeout(horizon.loadAccount(address), 'Stellar Horizon timed out loading account'),
-      horizon.fetchBaseFee().catch(() => 100),
-    ])
+    const account = await withTimeout(
+      horizon.loadAccount(address),
+      'Stellar Horizon timed out loading account',
+    )
+    const baseFee = await withTimeout(
+      horizon.fetchBaseFee(),
+      'Stellar Horizon timed out fetching recommended base fee',
+    )
 
     let args: XdrTypes.ScVal[] = []
     if (kind === 'deposit') {

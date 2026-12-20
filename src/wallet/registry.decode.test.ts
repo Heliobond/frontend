@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from '@/test/bun'
+import { restoreNodeGlobals } from '../../scripts/bun-test-setup'
 import { Keypair, StrKey, Transaction, nativeToScVal, xdr } from '@stellar/stellar-sdk'
 import { createHash } from 'node:crypto'
 
@@ -8,11 +8,13 @@ import { createHash } from 'node:crypto'
 // contract-shaped ScVal fixture, so these assertions see exactly the values
 // `get_projects_page`, `get_project` and `get_score_history` return on-chain.
 
-const rpcMock = vi.hoisted(() => ({
+const rpcMock = {
   simulateTransaction: vi.fn(),
-}))
+}
 
-vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
+restoreNodeGlobals()
+
+await vi.mockModule(import.meta.resolve('@stellar/stellar-sdk'), async (importOriginal) => {
   const actual = await importOriginal<typeof import('@stellar/stellar-sdk')>()
   class Server {
     constructor() {}
@@ -146,6 +148,33 @@ describe('registry client', () => {
     ).toBeUndefined()
   })
 
+  it('keeps an unknown credit score unknown without touching a valid green score', async () => {
+    const registry = await loadRegistry()
+    const raw = {
+      owner: 'GABCDEFGHIJKLMNOPQRSTUVWXYZ234567ABCDEFGHIJKLMNOPQRSTUV',
+      uri: 'https://metadata.example/102.json',
+      green_impact: 91,
+      maturity_date: 1_800_000_000,
+      certification_status: 0,
+      last_update_timestamp: 1_700_000_000,
+      status: 1,
+      created_at: 1_600_000_000,
+      metadata_hash: 'abc',
+    }
+
+    const mapped = registry.mapOnChainProject(raw, 102)
+    expect(mapped.credit).toBeUndefined()
+    expect(mapped.green).toBe(91)
+
+    const nonFinite = registry.mapOnChainProject({ ...raw, credit_quality: Number.NaN }, 103)
+    expect(nonFinite.credit).toBeUndefined()
+    expect(nonFinite.green).toBe(91)
+
+    // An assigned 80 is a real rating and must survive unchanged.
+    const assigned = registry.mapOnChainProject({ ...raw, credit_quality: 80 }, 104)
+    expect(assigned.credit).toBe(80)
+  })
+
   it('maps every ProjectStatus number to a valid UI status', async () => {
     const { mapProjectStatus } = await loadRegistry()
     expect(mapProjectStatus(0)).toBe('upcoming') // Pending
@@ -241,6 +270,9 @@ describe('registry client', () => {
     expect(detail?.project.credit).toBe(80)
     expect(detail?.project.green).toBe(90)
     expect(detail?.project.status).toBe('open')
+    // the registry supplies an owner but no membership year, so none is invented (#1071)
+    expect(detail?.detail.creator.since).toBeUndefined()
+    expect(detail?.detail.creator.name).not.toBe('Creator')
   })
 
   it('decodes ScoreHistoryEntry timestamps and score fields', async () => {
