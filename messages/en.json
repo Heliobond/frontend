@@ -101,7 +101,7 @@
       "kindClaim": "Claim",
       "kindClaimYield": "Claim yield",
       "emptySub": "Deposits, withdrawals and claims you make will show up here.",
-      "emptyCta": "Make a deposit"
+      "emptyCta": "Make a deposit",
       "loadMore": "Load {count} more"
     },
     "Toast": {
