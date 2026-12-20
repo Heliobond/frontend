@@ -1,5 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@/test/render'
+import { describe, it, expect, vi, beforeEach } from '@/test/bun'
 import userEvent from '@testing-library/user-event'
 
 const mockReplace = vi.fn()
@@ -12,8 +11,8 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/lib/api', () => ({ getProjectsPaginated: vi.fn(), shouldShowDemoBadge: () => false }))
 
-vi.mock('../components', async () => {
-  const actual = await vi.importActual<typeof import('../components')>('../components')
+await vi.mockModule(import.meta.resolve('../components'), async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../components')>()
   return {
     ...actual,
     ProjectCard: ({ name, verifiedLabel }: { name: string; verifiedLabel?: string }) => (
@@ -25,8 +24,10 @@ vi.mock('../components', async () => {
   }
 })
 
-import { getProjectsPaginated } from '@/lib/api'
-import { Explore } from './Explore'
+const { render, screen, waitFor } = await import('@/test/render')
+const { getProjectsPaginated } = await import('@/lib/api')
+const { Explore } = await import('./Explore')
+
 import type { Project, ProjectType } from '../data'
 
 const mockGetProjectsPaginated = vi.mocked(getProjectsPaginated)
@@ -414,5 +415,60 @@ describe('Explore — pagination', () => {
     expect(cards()[59]).toHaveTextContent('Project 60')
     expect(screen.queryByText('Failed to load more projects')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /retry/i })).not.toBeInTheDocument()
+  })
+
+  it('labels bundled examples as demo data when live loading fails and recovers on retry (#1142)', async () => {
+    const user = userEvent.setup()
+    mockGetProjectsPaginated.mockRejectedValueOnce(new Error('offline'))
+
+    render(<Explore onOpen={vi.fn()} />)
+
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0))
+    expect(screen.getByText('Demo data')).toBeInTheDocument()
+    expect(
+      screen.getByText(/live catalog unavailable — showing bundled demo examples/i),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/cached data/i)).not.toBeInTheDocument()
+
+    const retryBtn = screen.getByRole('button', { name: /retry live catalog/i })
+    expect(retryBtn).toBeInTheDocument()
+
+    const liveProjects = makeProjects(3)
+    mockGetProjectsPaginated.mockResolvedValueOnce({
+      projects: liveProjects,
+      total: liveProjects.length,
+      page: 1,
+      pageSize: 50,
+      hasMore: false,
+      source: 'backend',
+    })
+
+    await user.click(retryBtn)
+
+    await waitFor(() => expect(cards()).toHaveLength(3))
+    expect(cards()[0]).toHaveTextContent('Project 1')
+    expect(screen.queryByText('Demo data')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(/live catalog unavailable — showing bundled demo examples/i),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows demo badge without an error banner in intentional demo mode (#1142)', async () => {
+    const demoProjects = makeProjects(4)
+    mockGetProjectsPaginated.mockResolvedValueOnce({
+      projects: demoProjects,
+      total: demoProjects.length,
+      page: 1,
+      pageSize: 50,
+      hasMore: false,
+      source: 'demo',
+    })
+
+    render(<Explore onOpen={vi.fn()} />)
+
+    await waitFor(() => expect(cards()).toHaveLength(4))
+    expect(screen.getByText('Demo data')).toBeInTheDocument()
+    expect(screen.queryByText(/live catalog unavailable/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /retry live catalog/i })).not.toBeInTheDocument()
   })
 })

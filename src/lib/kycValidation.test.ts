@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@/test/bun'
 
 import {
   validateDobFormat,
@@ -63,7 +63,6 @@ describe('security validation edge cases', () => {
     ).toEqual({
       street: 'streetRequired',
       city: 'cityRequired',
-      state: 'stateRequired',
       zip: 'zipRequired',
       country: 'countryRequired',
     })
@@ -111,6 +110,22 @@ describe('security validation edge cases', () => {
     })
 
     it.each([
+      ['US', '62701'],
+      ['CA', 'K1A 0B1'],
+    ])('requires an administrative region in %s', (country, zip) => {
+      expect(validateAddress(address(country, zip, ''))).toEqual({ state: 'stateRequired' })
+    })
+
+    it.each([
+      ['GB', 'SW1A 1AA'],
+      ['DE', '01067'],
+      ['FR', '75008'],
+    ])('accepts an empty region in %s and validates a supplied region', (country, zip) => {
+      expect(validateAddress(address(country, zip, ''))).toEqual({})
+      expect(validateAddress(address(country, zip, '<b>'))).toEqual({ state: 'stateInvalid' })
+    })
+
+    it.each([
       ['US', 'abc'],
       ['US', '1234'],
       ['US', '123456'],
@@ -150,5 +165,32 @@ describe('security validation edge cases', () => {
 
   it('escapes apostrophes in display output', () => {
     expect(escapeHtml("'")).toBe('&#39;')
+  })
+})
+
+describe('typographic apostrophes in address fields', () => {
+  const validAddress: AddressValues = {
+    street: "Rue de l'Église",
+    city: "L'Haÿ-les-Roses",
+    state: '',
+    zip: '75000',
+    country: 'FR',
+  }
+
+  it('accepts ASCII and typographic apostrophes in street and city names', () => {
+    expect(validateAddress(validAddress)).toEqual({})
+    expect(
+      validateAddress({
+        ...validAddress,
+        street: 'Rue de l\u2019Église',
+        city: 'L\u2019Haÿ-les-Roses',
+      }),
+    ).toEqual({})
+  })
+
+  it('still rejects unrelated typographic quotation marks', () => {
+    expect(validateAddress({ ...validAddress, street: 'Rue \u201cÉglise\u201d' })).toEqual({
+      street: 'streetInvalid',
+    })
   })
 })

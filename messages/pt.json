@@ -34,6 +34,7 @@
     "disconnectConfirmBody": "Desconectar encerra sua sessão atual. Seus ativos on-chain estão seguros na Stellar, mas você precisará reconectar sua carteira para acessar seu portfólio, investir ou sacar.",
     "disconnectCancel": "Cancelar",
     "demoSession": "Sessão de demonstração",
+    "activeWallet": "Carteira ativa",
     "referral": "Indicação",
     "shareLink": "Compartilhe seu link de indicação",
     "brandHome": "Heliobond - início",
@@ -48,7 +49,8 @@
     "skipToContent": "Pular para o conteúdo",
     "openSiteMenu": "Abrir menu do site",
     "networkPillTitle": "Esta versão roda na Stellar {name} — os saldos não têm valor real.",
-    "networkOnline": "Rede: {name} online"
+    "networkOnline": "Rede: {name} online",
+    "copiedTooltip": "Copiado!"
   },
   "Components": {
     "RecurringInvestmentOptions": {
@@ -70,7 +72,13 @@
       "returns": "Retornos",
       "yield": "Rendimento",
       "historyChartLabel": "Histórico de {label}",
-      "snapshotsNote": "Registros indexados, {start} – {end}. Retornos e rendimentos históricos não garantem o desempenho futuro."
+      "snapshotsNote": "Registros indexados, {start} – {end}. Retornos e rendimentos históricos não garantem o desempenho futuro.",
+      "failed": "Não foi possível carregar o desempenho histórico. Verifique sua conexão e tente novamente.",
+      "retry": "Tentar novamente",
+      "showDataTable": "Ver tabela de dados",
+      "hideDataTable": "Ocultar tabela de dados",
+      "dateColumn": "Data",
+      "demoUnavailable": "O desempenho histórico não está disponível no modo demo. Conecte uma carteira real para ver o histórico indexado."
     },
     "TransactionsDrawer": {
       "title": "Atividade de transações",
@@ -91,7 +99,10 @@
       "kindDeposit": "Depósito",
       "kindWithdraw": "Saque",
       "kindClaim": "Resgate",
-      "kindClaimYield": "Resgate de rendimento"
+      "kindClaimYield": "Resgate de rendimento",
+      "emptySub": "Seus depósitos, saques e resgates aparecerão aqui.",
+      "emptyCta": "Fazer um depósito"
+      "loadMore": "Carregar mais {count}"
     },
     "Toast": {
       "dismiss": "Dispensar",
@@ -100,6 +111,14 @@
       "toneSuccess": "Sucesso",
       "toneError": "Erro",
       "toneSolar": "Aviso"
+    },
+    "RatingBadge": {
+      "low": "Risco baixo",
+      "medium": "Risco médio",
+      "high": "Risco alto"
+    "SectionError": {
+      "message": "Não foi possível mostrar {section} agora.",
+      "retry": "Tentar novamente"
     }
   },
   "Footer": {
@@ -152,6 +171,7 @@
     "formula": "retorno esperado = investimento × (crédito + verde) ÷ 200",
     "rowRegistry": "ProjectRegistry",
     "rowVault": "InvestmentVault",
+    "contractNotConfigured": "Não configurado nesta implantação",
     "rowCadence": "Cadência de atualização do oráculo",
     "rowCadenceValue": "diária",
     "rowAudit": "Auditoria independente",
@@ -180,11 +200,17 @@
     "keepExploring": "Continue explorando sem conectar"
   },
   "Explore": {
+    "demoFallback": "O catálogo ao vivo está indisponível. Exibindo exemplos de demonstração.",
+    "retryLiveCatalog": "Tentar carregar o catálogo ao vivo",
+    "retryingLiveCatalog": "Tentando novamente…",
     "title": "Explorar Projetos",
     "searchPlaceholder": "Buscar por nome do projeto ou localização...",
     "sub": "Todos os projetos que o pool financia, com notas verificadas pelo oráculo. Explore livremente — conectar a carteira vem depois.",
     "searchLabel": "Buscar projetos",
     "filterAll": "Todos",
+    "filterSolar": "Solar",
+    "filterWind": "Eólica",
+    "filterHydro": "Hidráulica",
     "countSorted": "{count} projetos",
     "cardFundedFromPool": "Financiado pelo pool",
     "cardVerifiedAgo": "verificado {ago} atrás",
@@ -223,7 +249,8 @@
     "loading": "Carregando projetos salvos...",
     "fetchFailed": "Não foi possível carregar o projeto #{id}",
     "retryFetch": "Tentar carregar o projeto #{id} novamente",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "emptyCta": "Explorar títulos"
   },
   "Deposit": {
     "amountLabel": "Valor do Investimento",
@@ -242,7 +269,8 @@
     "capMessage": "Você tem um saldo de ${cap}. Pode investir até esse valor hoje.",
     "maxChip": "Máx",
     "depositMaxAvailable": "Investir o máximo disponível",
-    "reasonExceeds": "O valor excede seu saldo — use Máx",
+    "reasonExceeds": "O valor excede seu saldo. Reduza o valor ou adicione USDC à sua carteira.",
+    "reasonBalanceBelowMinimum": "Adicione USDC à sua carteira para atingir o mínimo de {min} USDC.",
     "reasonMemoTooLong": "O memo excede 28 bytes",
     "memoLabel": "Memo",
     "memoPlaceholder": "Até 28 bytes",
@@ -271,7 +299,7 @@
     "priceFetched": "Preço obtido",
     "networkFee": "Taxa de rede",
     "slippageTolerance": "Tolerância ao slippage",
-    "slippageOption": "{value, select, 0.001 {0,1%} 0.005 {0,5% (padrão)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0,1%} v0005 {0,5% (padrão)} v001 {1%} v002 {2%} other {{value}}}",
     "minShares": "Mín. de cotas: {amount} HBS",
     "rateStale": "Taxa atualizada há {seconds}s — pode estar desatualizada. Atualize antes de confirmar.",
     "rateLive": "Taxa ao vivo — atualizada há {seconds}s às {time}",
@@ -290,7 +318,8 @@
     "amountExceedsPool": "O valor excede o limite do pool",
     "confirmedToastBody": "Investimento de {amount} USDC no pool realizado com sucesso.",
     "vaultPaused": "Cofre pausado",
-    "feeLabelEstimated": "{fee} XLM (máximo estimado)"
+    "feeLabelEstimated": "{fee} XLM (máximo estimado)",
+    "reasonInvalidAmount": "Insira um valor válido com um único separador decimal."
   },
   "Portfolio": {
     "eyebrow": "Seu portfólio",
@@ -349,7 +378,9 @@
     "claimAvailableCta": "Resgatar liquidez disponível",
     "onchainReadError": "Não foi possível ler sua posição do vault",
     "claimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo.",
-    "onchainClaimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo."
+    "onchainClaimPendingBody": "Reivindicação enviada, aguardando confirmação on-chain. O acompanhamento em segundo plano está ativo.",
+    "sectionPosition": "Sua posição on-chain",
+    "sectionPerformanceChart": "O gráfico de desempenho"
   },
   "Withdraw": {
     "h1": "Sacar do pool",
@@ -364,7 +395,7 @@
     "reasonMin": "Insira pelo menos {min} USDC",
     "cancel": "Cancelar",
     "pendingH1": "Processando seu saque",
-    "pendingSub": "Normalmente ~5 segundos na Stellar. tx 4d2c…9af1 ↗",
+    "pendingSub": "Normalmente ~5 segundos na Stellar.",
     "successH1": "Saque liquidado",
     "successBody": "<num>${amount} USDC</num> está a caminho da sua carteira. Obrigado por fazer parte do pool.",
     "transactionHashLabel": "hash da transação",
@@ -375,7 +406,7 @@
     "settledToast": "{amount} USDC está a caminho da sua carteira.",
     "tierLimitExceeded": "O valor excede o limite máximo por faixa graduada (${limit}).",
     "slippageTolerance": "Tolerância ao slippage",
-    "slippageOption": "{value, select, 0.001 {0,1%} 0.005 {0,5% (padrão)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0,1%} v0005 {0,5% (padrão)} v001 {1%} v002 {2%} other {{value}}}",
     "minReturn": "Retorno mín.: {amount} USDC",
     "networkFee": "Taxa de rede: {fee}",
     "feeEstimatePending": "Estimativa em andamento",
@@ -395,7 +426,15 @@
     "queueLabel": "Enfileirar saque de ${amount}",
     "failedToastBodyGeneric": "Falha na transação — tente novamente.",
     "liquidWarning": "O valor solicitado excede o saldo líquido disponível imediatamente ({amount}). Seu saque será colocado na fila FIFO e poderá ser resgatado assim que a liquidez do cofre for reposta.",
-    "warningLabel": "Aviso:"
+    "warningLabel": "Aviso:",
+    "reasonInvalidAmount": "Insira um valor válido com um único separador decimal.",
+    "confirmH1": "Confirme seu saque",
+    "confirmAmount": "Valor",
+    "confirmFee": "Taxa de rede estimada",
+    "confirmDestination": "Endereço de destino",
+    "confirmIrreversible": "Saques não podem ser revertidos depois de assinados. Confira o valor e o endereço antes de continuar.",
+    "confirmCta": "Confirmar e assinar",
+    "confirmBack": "Voltar ao valor"
   },
   "Admin": {
     "eyebrow": "Interno Heliobond",
@@ -613,7 +652,9 @@
     "publishGoApply": "Ir para a aba Candidatar-se",
     "publishUriRejected": "O registro rejeitou a URI dos metadados. Verifique o comprimento e o esquema.",
     "publishMaturityRejected": "O registro rejeitou a data de vencimento. Escolha uma data futura.",
-    "publishFailed": "O registro não aceitou o projeto. Tente novamente."
+    "publishFailed": "O registro não aceitou o projeto. Tente novamente.",
+    "dashSampleBadge": "Dados de exemplo",
+    "dashSampleNotice": "Prévia de projeto de exemplo — os dados reais de projetos de criadores ainda não estão conectados. Os números abaixo são dados de exemplo incluídos, não o seu projeto publicado."
   },
   "ProjectDetail": {
     "notFoundTitle": "Projeto não encontrado",
@@ -623,6 +664,7 @@
     "backAriaHidden": "←",
     "backLabel": "Voltar aos projetos",
     "verifiedSince": "Criador verificado · desde {since}",
+    "verifiedCreator": "Criador verificado",
     "verifiedMetadata": "Metadados verificados",
     "metadataMismatch": "Discrepância de metadados",
     "unverifiedMetadata": "Metadados não verificados",
@@ -634,7 +676,8 @@
     "greenHistory": "Nota verde ao longo do tempo",
     "scoreGaugeAria": "{label}: {value} de {max}",
     "onChainNote": "cada atualização do oráculo é on-chain ↗",
-    "verifiedAgo": "verificado há 2h ↗",
+    "lastScoreObservation": "Última observação: {date}",
+    "scoreDateUnknown": "Data desconhecida",
     "fundingTitle": "Linha do tempo do financiamento",
     "fundingGoalLabel": "{raised} arrecadados da meta de {goal}",
     "contributionTitle": "A contribuição deste projeto",
@@ -649,7 +692,14 @@
     "yieldHistory": "Histórico de rendimento",
     "yieldLabel": "Rendimento",
     "yieldHelpLabel": "Sobre o rendimento do título",
-    "yieldHelp": "Este é o rendimento indicativo atual do título. Toque para saber mais; não é um retorno garantido."
+    "yieldHelp": "Este é o rendimento indicativo atual do título. Toque para saber mais; não é um retorno garantido.",
+    "missingInfoNotice": "Alguns detalhes deste projeto não estão disponíveis no registro. Apenas as pontuações verificadas na cadeia são exibidas.",
+    "creatorUnavailable": "Informações do criador indisponíveis",
+    "storyUnavailable": "Não há uma descrição disponível para o projeto.",
+    "scoreHistoryUnavailable": "Ainda não há histórico de pontuações na cadeia para este projeto.",
+    "fundingUnavailable": "Informações de financiamento indisponíveis.",
+    "priceHistoryUnavailable": "Não há observações de preço ou rendimento disponíveis para este projeto.",
+    "sectionPriceHistory": "O gráfico do histórico de preços"
   },
   "PriceHistory": {
     "title": "Preço do título",
@@ -751,6 +801,8 @@
   "YieldAlert": {
     "modalTitle": "Configurar alerta de rendimento",
     "editTitle": "Editar alerta de rendimento",
+    "selectAlertLabel": "Escolher um alerta",
+    "newAlert": "Novo alerta",
     "conditionLabel": "Alertar quando o rendimento for",
     "thresholdLabel": "Limite",
     "operatorAbove": "acima de",
@@ -767,7 +819,9 @@
     "updatedToastMessage": "Alerta de {name} atualizado para {threshold}%.",
     "deletedToastTitle": "Alerta de rendimento removido",
     "triggeredToastTitle": "🔔 Alerta de rendimento acionado",
-    "triggeredToastMessage": "O rendimento de {name} é {yield}% — {direction} seu limite de {threshold}%."
+    "triggeredToastMessage": "O rendimento de {name} é {yield}% — {direction} seu limite de {threshold}%.",
+    "emptyTitle": "Nenhum alerta de rendimento ainda",
+    "emptySub": "Defina um limite abaixo e avisaremos quando o rendimento deste título ultrapassá-lo."
   },
   "Referral": {
     "title": "Programa de indicação",
@@ -904,6 +958,7 @@
     "errorEyebrow": "Algo deu errado",
     "offlineTitle": "Conexão com a Stellar perdida",
     "errorTitle": "Ocorreu um erro inesperado",
+    "sectionLoadFailed": "Não foi possível carregar esta seção. As outras seções do portfólio continuam disponíveis.",
     "offlineBody": "O aplicativo não conseguiu acessar o nó da Stellar. Verifique sua conexão ou tente novamente. Você ainda pode acessar as exibições em cache.",
     "errorBody": "O aplicativo encontrou um problema inesperado. Você pode tentar se recuperar ou voltar para a página inicial.",
     "errorRef": "Ref. do erro: {digest}",
@@ -914,9 +969,9 @@
     "vaultLimitsFailed": "Não foi possível carregar os limites da bolsa",
     "usdcBalanceFailed": "Não foi possível ler o saldo USDC",
     "portfolioFailed": "Falha ao buscar os dados do portfólio da bolsa",
-    "insufficientBalance": "Fundos insuficientes — seu saldo está baixo demais para este valor.",
+    "insufficientBalance": "Saldo insuficiente. Adicione fundos ou reduza o valor.",
     "amountTooLow": "Informe um valor de pelo menos 1 USDC.",
-    "amountExceedsBalance": "Fundos insuficientes — tente um valor menor ou use Max.",
+    "amountExceedsBalance": "Saldo insuficiente. Adicione fundos ou reduza o valor.",
     "invalidAmount": "Informe um valor válido.",
     "walletNotConnected": "Conecte sua carteira primeiro.",
     "timeout": "A conexão expirou — tente novamente.",

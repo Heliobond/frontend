@@ -1,10 +1,14 @@
 // Heliobond design-system primitives — the reusable building blocks the
 // product screens compose. Mirrors the handoff's components/** namespace.
-export { Button } from './Button'
+export { Button, PRIMARY_CTA_SIZE } from './Button'
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button'
 export { IconButton } from './IconButton'
 export type { IconButtonProps } from './IconButton'
 export { Badge } from './Badge'
+export { StatusBadge, STATUS_BADGE_TONES } from './StatusBadge'
+export type { StatusBadgeProps, StatusBadgeStatus } from './StatusBadge'
+export { SectionErrorFallback } from './SectionErrorFallback'
+export type { SectionErrorFallbackProps } from './SectionErrorFallback'
 export type { BadgeProps, BadgeTone } from './Badge'
 export { Tag } from './Tag'
 export type { TagProps } from './Tag'

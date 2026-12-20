@@ -19,9 +19,11 @@ export interface WatchlistButtonProps {
   bondName: string
   /** Size variant of the icon button ('sm', 'md', 'lg'). Defaults to 'sm'. */
   size?: IconButtonSize
+  /** Optional callback invoked after the watchlist state changes. */
+  onToggle?: (saved: boolean) => void
 }
 
-export function WatchlistButton({ bondId, bondName, size = 'sm' }: WatchlistButtonProps) {
+export function WatchlistButton({ bondId, bondName, size = 'sm', onToggle }: WatchlistButtonProps) {
   const t = useTranslations('Watchlist')
   const { has, toggle } = useWatchlist()
   const { toast } = useToast()
@@ -36,6 +38,7 @@ export function WatchlistButton({ bondId, bondName, size = 'sm' }: WatchlistButt
       title: nowSaved ? t('added') : t('removed'),
       message: bondName,
     })
+    onToggle?.(nowSaved)
   }
 
   return (

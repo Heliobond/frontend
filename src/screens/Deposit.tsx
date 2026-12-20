@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Button, AmountInput, MemoInput, useToast } from '../components'
+import { Button, PRIMARY_CTA_SIZE, AmountInput, MemoInput, useToast } from '../components'
 import { Helio } from '../brand/Helio'
 import { submitDeposit } from '../wallet/vault'
 import { useVault } from '../wallet/useVault'
@@ -23,6 +23,7 @@ import {
   formatDecimal,
   formatSharePrice,
   parseAmount,
+  isAmbiguousAmountInput,
   formatDateTime,
   formatTime,
 } from '../lib/format'
@@ -66,15 +67,13 @@ export function Deposit({ onDone }: DepositProps) {
   } = useVault()
   const { minDeposit, paused, maxTx } = useVaultLimits()
   const { balance } = useUsdcBalance()
-  const quickDepositAmounts = Array.from(
-    new Set(
-      [
-        minDeposit,
-        balance !== null ? Math.min(250, balance) : 250,
-        balance !== null ? Math.min(500, balance) : 500,
-      ].filter((preset) => preset >= minDeposit),
-    ),
-  )
+  const depositLimit = Math.min(balance ?? maxTx, maxTx)
+  const canOfferPresets = !paused && depositLimit >= minDeposit
+  const quickDepositAmounts = canOfferPresets
+    ? [...new Set([minDeposit, Math.min(250, depositLimit), Math.min(500, depositLimit)])].filter(
+        (preset) => preset >= minDeposit,
+      )
+    : []
   const [step, setStep] = useState<DepositStep>('amount')
   const [amount, setAmount] = useState(DEFAULT_DEPOSIT_USDC)
   const [memo, setMemo] = useState('')
@@ -84,11 +83,15 @@ export function Deposit({ onDone }: DepositProps) {
   const [recurrenceDay, setRecurrenceDay] = useState(1)
   const [slippageTolerance, setSlippageTolerance] = useState(DEFAULT_SLIPPAGE_TOLERANCE)
   const priceFetchedAt = fetchedAt ?? new Date()
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const didMountRef = useRef(false)
 
   const n = parseAmount(amount)
+  const isAmountAmbiguous = isAmbiguousAmountInput(amount)
   const isMemoValid = validateMemoLength(memo).valid
   const amountHasValidationError =
-    txError !== null && txError !== 'memo_too_long' && txError !== 'vault_paused'
+    isAmountAmbiguous ||
+    (txError !== null && txError !== 'memo_too_long' && txError !== 'vault_paused')
 
   const feeEstimate = useTransactionFee('deposit', n, address, slippageTolerance)
   const feeLabel = feeEstimate.isPending
@@ -114,6 +117,14 @@ export function Deposit({ onDone }: DepositProps) {
       }
     }
   }, [])
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
+    stepHeadingRef.current?.focus()
+  }, [step])
 
   const changeStep = (newStep: DepositStep) => {
     // auto-scroll to first error when navigating to amount with error
@@ -213,6 +224,7 @@ export function Deposit({ onDone }: DepositProps) {
   }
 
   const isAmountDisabled =
+    isAmountAmbiguous ||
     n < minDeposit ||
     (balance !== null && (n > balance || balance < minDeposit)) ||
     n > maxTx ||
@@ -221,8 +233,12 @@ export function Deposit({ onDone }: DepositProps) {
 
   const amountDisabledReason = paused
     ? t('vaultPaused')
+    : isAmountAmbiguous
+      ? t('reasonInvalidAmount')
     : balance !== null && (n > balance || balance < minDeposit)
-      ? t('reasonExceeds')
+      ? balance < minDeposit
+        ? t('reasonBalanceBelowMinimum', { min: formatDecimal(minDeposit, 2) })
+        : t('reasonExceeds')
       : n > maxTx
         ? t('amountExceedsPool')
         : n < minDeposit
@@ -237,6 +253,8 @@ export function Deposit({ onDone }: DepositProps) {
       setTxError(
         paused
           ? 'vault_paused'
+          : isAmountAmbiguous
+            ? 'amount_invalid'
           : balance !== null && (n > balance || balance < minDeposit)
             ? 'amount_exceeds_balance'
             : n > maxTx
@@ -258,7 +276,7 @@ export function Deposit({ onDone }: DepositProps) {
         return (
           <Panel>
             <form onSubmit={handleAmountSubmit} noValidate>
-              <h1 style={h1Style}>{t('amountH1')}</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1} style={h1Style}>{t('amountH1')}</h1>
               {txError && (
                 <div
                   id="deposit-form-error"
@@ -292,11 +310,17 @@ export function Deposit({ onDone }: DepositProps) {
                 balance={balance !== null ? formatDecimal(balance, 2) : 'Balance unavailable'}
                 chips={quickDepositAmounts}
                 min={minDeposit}
-                max={balance !== null ? Math.min(balance, maxTx) : maxTx}
-                cap={balance !== null ? balance : undefined}
-                capMessage={balance !== null ? t('capMessage', { cap: balance }) : undefined}
-                maxChipLabel={t('maxChip')}
-                capActionLabel={t('depositMaxAvailable')}
+                max={depositLimit}
+                cap={balance !== null ? depositLimit : undefined}
+                capMessage={
+                  balance !== null
+                    ? balance > maxTx
+                      ? t('amountExceedsPool')
+                      : t('capMessage', { cap: balance })
+                    : undefined
+                }
+                maxChipLabel={canOfferPresets ? t('maxChip') : undefined}
+                capActionLabel={canOfferPresets ? t('depositMaxAvailable') : undefined}
                 preview={
                   vaultLoading ? (
                     <span
@@ -419,7 +443,7 @@ export function Deposit({ onDone }: DepositProps) {
               <Button
                 type="submit"
                 variant="primary"
-                size="lg"
+                size={PRIMARY_CTA_SIZE}
                 style={{
                   width: '100%',
                   marginTop: 20,
@@ -443,7 +467,7 @@ export function Deposit({ onDone }: DepositProps) {
       case 'review':
         return (
           <Panel>
-            <h1 style={h1Style}>{t('reviewH1', { amount: n })}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={h1Style}>{t('reviewH1', { amount: n })}</h1>
             {/* Warn if a prior deposit submission may still be processing (#433) */}
             {pendingDeposit && (
               <div
@@ -540,10 +564,10 @@ export function Deposit({ onDone }: DepositProps) {
                     cursor: 'pointer',
                   }}
                 >
-                  <option value={0.001}>{t('slippageOption', { value: '0.001' })}</option>
-                  <option value={0.005}>{t('slippageOption', { value: '0.005' })}</option>
-                  <option value={0.01}>{t('slippageOption', { value: '0.01' })}</option>
-                  <option value={0.02}>{t('slippageOption', { value: '0.02' })}</option>
+                  <option value={0.001}>{t('slippageOption', { value: 'v0001' })}</option>
+                  <option value={0.005}>{t('slippageOption', { value: 'v0005' })}</option>
+                  <option value={0.01}>{t('slippageOption', { value: 'v001' })}</option>
+                  <option value={0.02}>{t('slippageOption', { value: 'v002' })}</option>
                 </select>
                 <span style={{ color: 'var(--ink-40)', fontSize: 'var(--type-caption)' }}>
                   {t('minShares', {
@@ -574,7 +598,12 @@ export function Deposit({ onDone }: DepositProps) {
               <Button variant="ghost" onClick={() => changeStep('amount')}>
                 {t('back')}
               </Button>
-              <Button variant="primary" size="lg" style={{ flex: 1 }} onClick={handleSubmitDeposit}>
+              <Button
+                variant="primary"
+                size={PRIMARY_CTA_SIZE}
+                style={{ flex: 1 }}
+                onClick={handleSubmitDeposit}
+              >
                 {t('confirm')}
               </Button>
             </div>
@@ -609,7 +638,11 @@ export function Deposit({ onDone }: DepositProps) {
                 {t('pendingH1')}. {t('pendingSub')}
               </div>
               <PendingDot />
-              <h1 style={{ ...h1Style, textAlign: 'center', marginTop: 18 }} aria-hidden="true">
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                style={{ ...h1Style, textAlign: 'center', marginTop: 18 }}
+              >
                 {t('pendingH1')}
               </h1>
               <p
@@ -657,7 +690,7 @@ export function Deposit({ onDone }: DepositProps) {
             <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 6px' }}>
               <Helio size={160} motes={projectsFunded} />
             </div>
-            <h1 style={{ ...h1Style, textAlign: 'center' }}>{t('successH1')}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={{ ...h1Style, textAlign: 'center' }}>{t('successH1')}</h1>
             <p
               style={{
                 fontFamily: 'var(--font-body)',

@@ -96,6 +96,9 @@ export const colors = {
   buttonPrimaryBg: 'var(--button-primary-bg)',
   buttonPrimaryFg: 'var(--button-primary-fg)',
 
+  progressTrack: 'var(--progress-track)',
+  progressFill: 'var(--progress-fill)',
+
   focusRing: 'var(--focus-ring)',
   focusOffset: 'var(--focus-offset)',
 } as const

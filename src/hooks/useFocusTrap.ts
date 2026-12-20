@@ -22,7 +22,16 @@ interface FocusTrap {
 // Highest layer wins. For dialogs on the same layer, the latest one wins.
 const traps: FocusTrap[] = []
 
-/** Keep keyboard and programmatic focus inside an open modal and restore it on close. */
+/**
+ * Keeps keyboard and programmatic focus inside an open modal and restores it on close.
+ *
+ * @param open - Whether the focus trap is active.
+ * @param containerRef - Ref to the element that bounds tabbable focus.
+ * @param initialFocusRef - Optional element to focus when the trap opens.
+ * @param onEscape - Optional callback invoked when Escape is pressed on the top trap layer.
+ * @param layer - Stack layer used to resolve nested traps.
+ * @returns Nothing.
+ */
 export function useFocusTrap<T extends HTMLElement>(
   open: boolean,
   containerRef: RefObject<T | null>,

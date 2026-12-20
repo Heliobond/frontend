@@ -117,6 +117,30 @@ export function buildCsp(options: CspOptions): string {
   return directives.map(([name, values]) => [name, ...values].join(' ')).join('; ')
 }
 
+export interface ApiCspOptions {
+  /** Where the browser posts CSP violation reports. */
+  cspReportUri?: string
+}
+
+/**
+ * Strict Content-Security-Policy for API routes (#1199). API responses never
+ * execute inline scripts, so they get a locked-down policy via next.config.ts
+ * without requiring a per-request nonce or conflicting with src/proxy.ts.
+ */
+export function buildApiCsp(options: ApiCspOptions = {}): string {
+  const { cspReportUri = process.env.NEXT_PUBLIC_CSP_REPORT_URI } = options
+  const directives: Array<[string, string[]]> = [
+    ['default-src', ["'none'"]],
+    ['script-src', ["'self'"]],
+    ['object-src', ["'none'"]],
+    ['base-uri', ["'self'"]],
+    ['frame-ancestors', ["'none'"]],
+    ['form-action', ["'none'"]],
+  ]
+  if (cspReportUri) directives.push(['report-uri', [cspReportUri]])
+  return directives.map(([name, values]) => [name, ...values].join(' ')).join('; ')
+}
+
 /** Random per-request nonce (base64, Edge/Node compatible). */
 export function generateNonce(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16))

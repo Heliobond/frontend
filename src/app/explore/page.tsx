@@ -10,5 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ExplorePage() {
   const data = await getProjectsPaginated(1, 50).catch(() => undefined)
-  return <ExploreClient initialProjects={data?.projects} initialTotal={data?.total} />
+  return (
+    <ExploreClient
+      initialProjects={data?.projects}
+      initialTotal={data?.total}
+      initialSource={data?.source}
+    />
+  )
 }

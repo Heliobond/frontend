@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from '@/test/bun'
 import { useVault } from './useVault'
 import { notifyTransactionConfirmed } from './vaultEvents'
 import { WalletProvider } from './WalletProvider'
@@ -19,8 +19,8 @@ describe('useVault', () => {
     vi.spyOn(vault, 'fetchSharePrice').mockResolvedValue('1.0000000')
     vi.spyOn(vault, 'fetchTotalAssets').mockResolvedValue(1000000)
     Object.defineProperty(document, 'hidden', { configurable: true, value: false })
-    localStorage.setItem('hb-address', TEST_ADDRESS)
-    localStorage.removeItem('hb-wallet')
+    sessionStorage.setItem('hb-address', TEST_ADDRESS)
+    sessionStorage.removeItem('hb-wallet')
     // Mock contract ID and RPC URL
     vi.stubEnv(
       'NEXT_PUBLIC_VAULT_CONTRACT_ID',
@@ -34,6 +34,7 @@ describe('useVault', () => {
     vi.useRealTimers()
     vi.unstubAllEnvs()
     localStorage.clear()
+    sessionStorage.clear()
   })
 
   it('passes connected address and network to fetchSharePrice and fetchTotalAssets', async () => {

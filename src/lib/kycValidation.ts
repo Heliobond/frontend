@@ -180,7 +180,7 @@ const SUBDIVISION_CODES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 ])
 
 const ADDRESS_MAX_LENGTH = 200
-const ADDRESS_ALLOWED_CHARACTERS = /^[\p{L}\p{M}\p{N}\s,./#'&-]+$/u
+const ADDRESS_ALLOWED_CHARACTERS = /^[\p{L}\p{M}\p{N}\s,./#'\u2019&-]+$/u
 
 /** Addresses are validated by shape; database safety belongs to parameterized backend queries. */
 export function hasInvalidAddressCharacters(value: string): boolean {
@@ -189,6 +189,10 @@ export function hasInvalidAddressCharacters(value: string): boolean {
     /[\u0000-\u001f\u007f<>]/u.test(value) ||
     !ADDRESS_ALLOWED_CHARACTERS.test(value)
   )
+}
+
+export function isAddressStateRequired(country: string): boolean {
+  return SUBDIVISION_CODES.has(country.trim().toUpperCase())
 }
 
 /**
@@ -202,20 +206,22 @@ export function hasInvalidAddressCharacters(value: string): boolean {
  */
 export function validateAddress(values: AddressValues): AddressErrors {
   const errors: AddressErrors = {}
+  const country = values.country.trim().toUpperCase()
+  const subdivisions = SUBDIVISION_CODES.get(country)
 
   for (const field of ADDRESS_FIELDS) {
     const value = (values[field] ?? '').trim()
     if (!value) {
-      if (field !== 'apartment') errors[field] = `${field}Required`
+      if (field !== 'apartment' && (field !== 'state' || subdivisions)) {
+        errors[field] = `${field}Required`
+      }
     } else if (hasInvalidAddressCharacters(value)) {
       errors[field] = `${field}Invalid`
     }
   }
 
-  const country = values.country.trim().toUpperCase()
   const state = values.state.trim().toUpperCase()
   const zip = values.zip.trim().toUpperCase()
-  const subdivisions = SUBDIVISION_CODES.get(country)
   const postalCode = POSTAL_CODE_PATTERNS.get(country)
 
   if (!errors.state && subdivisions && !subdivisions.has(state)) errors.state = 'stateFormat'

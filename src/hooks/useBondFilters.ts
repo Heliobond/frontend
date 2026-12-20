@@ -12,9 +12,9 @@ import {
 } from '@/lib/bondUtils'
 
 /**
- * The selected bond yield range. Read through an external store so the first
- * client render already reflects the persisted value instead of being corrected
- * by an effect afterwards (#598). Changes in another tab are picked up too.
+ * Reads and updates persisted bond filter preferences via external stores.
+ *
+ * @returns Current yield/sort filters and setters for updating them.
  */
 export function useBondFilters() {
   const yieldRange = useSyncExternalStore(subscribeYieldRange, getYieldRange, getServerYieldRange)

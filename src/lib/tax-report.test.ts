@@ -1,8 +1,10 @@
 // src/lib/tax-report.test.ts
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from '@/test/bun'
 import {
   computeQuarterlyTaxReport,
+  quarterlyReportFilename,
   quarterlyReportToCsv,
+  downloadCsv,
   getQuarter,
   activityToInvestmentEvents,
   type InvestmentEvent,
@@ -21,6 +23,18 @@ describe('getQuarter', () => {
   })
   it('maps December 31 to Q4', () => {
     expect(getQuarter('2025-12-31')).toEqual({ year: 2025, quarterNumber: 4 })
+  })
+  it('rejects impossible calendar dates such as June 31 (#1132)', () => {
+    expect(getQuarter('2025-06-31')).toBeNull()
+    expect(getQuarter('2025-06-31T12:00:00Z')).toBeNull()
+  })
+  it('rejects February 29 in a non-leap year and accepts it in a leap year (#1132)', () => {
+    expect(getQuarter('2025-02-29')).toBeNull()
+    expect(getQuarter('2024-02-29')).toEqual({ year: 2024, quarterNumber: 1 })
+  })
+  it('preserves UTC quarter assignment for valid timestamps with offsets (#1132)', () => {
+    expect(getQuarter('2025-03-31T23:30:00-02:00')).toEqual({ year: 2025, quarterNumber: 2 })
+    expect(getQuarter('2025-04-01T00:30:00+02:00')).toEqual({ year: 2025, quarterNumber: 1 })
   })
 })
 
@@ -72,7 +86,9 @@ describe('computeQuarterlyTaxReport', () => {
   })
 
   it('returns an empty array for no events', () => {
-    expect(computeQuarterlyTaxReport([])).toEqual([])
+    const report = computeQuarterlyTaxReport([])
+    expect(report).toHaveLength(0)
+    expect(report.skippedCount).toBe(0)
   })
 
   it('sorts multi-year results chronologically', () => {
@@ -82,6 +98,43 @@ describe('computeQuarterlyTaxReport', () => {
     ]
     const report = computeQuarterlyTaxReport(multiYear)
     expect(report.map((l) => l.quarter)).toEqual(['2025-Q4', '2026-Q1'])
+  })
+
+  it('skips events with impossible calendar dates and excludes them from totals and CSV (#1132)', () => {
+    const report = computeQuarterlyTaxReport([
+      {
+        id: 'bad-june',
+        projectName: 'Solar Farm A',
+        date: '2025-06-31',
+        type: 'deposit',
+        amountUSD: 500,
+      },
+      {
+        id: 'bad-feb',
+        projectName: 'Solar Farm A',
+        date: '2025-02-29',
+        type: 'deposit',
+        amountUSD: 250,
+      },
+      {
+        id: 'good-leap',
+        projectName: 'Solar Farm A',
+        date: '2024-02-29',
+        type: 'deposit',
+        amountUSD: 100,
+      },
+    ])
+
+    expect(report.skippedCount).toBe(2)
+    expect(report.skippedEvents.map((e) => e.id)).toEqual(['bad-june', 'bad-feb'])
+    expect(report).toHaveLength(1)
+    expect(report[0].quarter).toBe('2024-Q1')
+    expect(report[0].totalDeposits).toBe(100)
+
+    const csv = quarterlyReportToCsv(report)
+    expect(csv).not.toContain('bad-june')
+    expect(csv).not.toContain('bad-feb')
+    expect(csv).toContain('good-leap')
   })
 })
 
@@ -170,6 +223,48 @@ describe('quarterlyReportToCsv', () => {
     ]
     const csv = quarterlyReportToCsv(computeQuarterlyTaxReport(events))
     expect(csv.split('\n')[1]).toBe('2025-Q1,Quarter Summary,0.00,100.00,0.00,-100.00,,,,,,')
+  })
+})
+
+describe('quarterlyReportFilename (#980)', () => {
+  const deposit = (id: string, date: string): InvestmentEvent => ({
+    id,
+    projectName: 'Solar Farm A',
+    date,
+    type: 'deposit',
+    amountUSD: 100,
+  })
+
+  it('labels an empty report as covering all periods', () => {
+    expect(quarterlyReportFilename(computeQuarterlyTaxReport([]))).toBe(
+      'heliobond-quarterly-tax-report-all-periods.csv',
+    )
+  })
+
+  it('uses the exported quarter year instead of the current year', () => {
+    const report = computeQuarterlyTaxReport([deposit('1', '2024-05-01')])
+
+    expect(quarterlyReportFilename(report)).toBe('heliobond-quarterly-tax-report-2024-Q2.csv')
+  })
+
+  it('identifies the start and end quarters of a same-year export', () => {
+    const report = computeQuarterlyTaxReport([
+      deposit('1', '2025-08-01'),
+      deposit('2', '2025-02-01'),
+    ])
+
+    expect(quarterlyReportFilename(report)).toBe('heliobond-quarterly-tax-report-2025-Q1-Q3.csv')
+  })
+
+  it('identifies both years of a multi-year export', () => {
+    const report = computeQuarterlyTaxReport([
+      deposit('1', '2025-02-01'),
+      deposit('2', '2024-11-01'),
+    ])
+
+    expect(quarterlyReportFilename(report)).toBe(
+      'heliobond-quarterly-tax-report-2024-Q4-to-2025-Q1.csv',
+    )
   })
 })
 
@@ -270,4 +365,187 @@ describe('activityToInvestmentEvents (#787)', () => {
   it('handles empty activity list', () => {
     expect(activityToInvestmentEvents([])).toEqual([])
   })
+
+  it('treats malformed withdrawal cost basis strings as unavailable (#1133)', () => {
+    const activityWithMalformed: (Activity & { costBasis?: string; basis?: string })[] = [
+      {
+        kind: 'Withdrawal',
+        amount: '20',
+        shares: '20 HBS',
+        when: '2025-01-01',
+        hash: '0xmalformed',
+        costBasis: '12oops34',
+      },
+      {
+        kind: 'Withdrawal',
+        amount: '$50.00',
+        shares: '50 HBS',
+        when: '2025-01-02',
+        hash: '0xmalformed-basis',
+        basis: '$12,34',
+      },
+    ]
+
+    const events = activityToInvestmentEvents(activityWithMalformed)
+    expect(events[0].costBasisUSD).toBeUndefined()
+    expect(events[0].costBasisStatus).toBe('unavailable')
+    expect(events[1].costBasisUSD).toBeUndefined()
+    expect(events[1].costBasisStatus).toBe('unavailable')
+
+    const report = computeQuarterlyTaxReport(events)
+    expect(report).toHaveLength(1)
+    expect(report[0].totalWithdrawals).toBe(70)
+    expect(report[0].hasUnavailableBasis).toBe(true)
+    expect(report[0].realizedGainUSD).toBeNull()
+
+    const csv = quarterlyReportToCsv(report)
+    expect(csv).not.toContain('NaN')
+    expect(csv).not.toContain('-1214')
+    expect(csv).toContain('2025-Q1,Quarter Summary,0.00,70.00,0.00,Unavailable,,,,,,')
+    expect(csv).toContain('withdrawal,20.00,Unavailable,2025-01-01,0xmalformed')
+  })
+
+  it('treats non-finite cost basis numbers as unavailable in converter and report builder (#1133)', () => {
+    const fromActivity = activityToInvestmentEvents([
+      {
+        kind: 'Withdrawal',
+        amount: '$100.00',
+        shares: '100 HBS',
+        when: '2025-01-10',
+        hash: '0xnan-activity',
+        costBasisUSD: Number.NaN,
+      } as Activity & { costBasisUSD?: number },
+      {
+        kind: 'Withdrawal',
+        amount: '$100.00',
+        shares: '100 HBS',
+        when: '2025-01-11',
+        hash: '0xinf-activity',
+        costBasis: Number.POSITIVE_INFINITY,
+      } as Activity & { costBasis?: number },
+    ])
+
+    expect(fromActivity[0].costBasisUSD).toBeUndefined()
+    expect(fromActivity[0].costBasisStatus).toBe('unavailable')
+    expect(fromActivity[1].costBasisUSD).toBeUndefined()
+    expect(fromActivity[1].costBasisStatus).toBe('unavailable')
+
+    const directReport = computeQuarterlyTaxReport([
+      {
+        id: 'direct-nan',
+        projectName: 'Solar Farm A',
+        date: '2025-01-15',
+        type: 'withdrawal',
+        amountUSD: 20,
+        costBasisUSD: Number.NaN,
+      },
+    ])
+
+    expect(directReport[0].totalWithdrawals).toBe(20)
+    expect(directReport[0].hasUnavailableBasis).toBe(true)
+    expect(directReport[0].realizedGainUSD).toBeNull()
+
+    const csv = quarterlyReportToCsv(directReport)
+    expect(csv).not.toContain('NaN')
+    expect(csv).toContain('2025-Q1,Quarter Summary,0.00,20.00,0.00,Unavailable,,,,,,')
+    expect(csv).toContain('withdrawal,20.00,Unavailable,2025-01-15,direct-nan')
+  })
+
+  it('preserves legitimate zero and supported currency basis formats (#1133)', () => {
+    const events = activityToInvestmentEvents([
+      {
+        kind: 'Withdrawal',
+        amount: '$100.00',
+        shares: '100 HBS',
+        when: '2025-02-01',
+        hash: '0xzero-str',
+        costBasis: '$0.00',
+      } as Activity & { costBasis?: string },
+      {
+        kind: 'Withdrawal',
+        amount: '$200.00',
+        shares: '200 HBS',
+        when: '2025-02-02',
+        hash: '0xzero-num',
+        costBasisUSD: 0,
+      } as Activity & { costBasisUSD?: number },
+      {
+        kind: 'Withdrawal',
+        amount: '$1,500.00',
+        shares: '1500 HBS',
+        when: '2025-02-03',
+        hash: '0xcurrency',
+        costBasis: '$1,250.50 USDC',
+      } as Activity & { costBasis?: string },
+    ])
+
+    expect(events[0]).toMatchObject({ costBasisUSD: 0, costBasisStatus: 'known' })
+    expect(events[1]).toMatchObject({ costBasisUSD: 0, costBasisStatus: 'known' })
+    expect(events[2]).toMatchObject({ costBasisUSD: 1250.5, costBasisStatus: 'known' })
+
+    const report = computeQuarterlyTaxReport(events)
+    expect(report[0].hasUnavailableBasis).toBe(false)
+    expect(report[0].totalWithdrawals).toBe(1800)
+    expect(report[0].realizedGainUSD).toBe(549.5)
+  })
+
+  it('marks quarter gain unavailable when a quarter mixes valid and invalid basis values (#1133)', () => {
+    const report = computeQuarterlyTaxReport([
+      {
+        id: 'valid-w',
+        projectName: 'Solar Farm A',
+        date: '2025-04-05',
+        type: 'withdrawal',
+        amountUSD: 600,
+        costBasisUSD: 500,
+        costBasisStatus: 'known',
+      },
+      {
+        id: 'invalid-w',
+        projectName: 'Solar Farm A',
+        date: '2025-04-10',
+        type: 'withdrawal',
+        amountUSD: 200,
+        costBasisUSD: Number.NaN,
+      },
+    ])
+
+    expect(report[0].totalWithdrawals).toBe(800)
+    expect(report[0].hasUnavailableBasis).toBe(true)
+    expect(report[0].realizedGainUSD).toBeNull()
+
+    const csv = quarterlyReportToCsv(report)
+    expect(csv).not.toContain('NaN')
+    expect(csv).toContain('2025-Q2,Quarter Summary,0.00,800.00,0.00,Unavailable,,,,,,')
+    expect(csv).toContain('withdrawal,600.00,500.00,2025-04-05,valid-w')
+    expect(csv).toContain('withdrawal,200.00,Unavailable,2025-04-10,invalid-w')
+  })
+})
+
+describe('downloadCsv', () => {
+  const header = 'Project\n"'
+
+  it.each([0, 1024 * 1024 - header.length - 1])(
+    'preserves the bytes of a quoted Unicode project name (prefix length %d)',
+    async (prefixLength) => {
+      const csv = `${header}${'a'.repeat(prefixLength)}🌞, ""Solar"""\n`
+      const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv')
+      const frame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1)
+      try {
+        downloadCsv('tax.csv', csv)
+        const blob = createObjectURL.mock.calls[0][0] as Blob
+        const buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result as ArrayBuffer)
+          reader.onerror = () => reject(reader.error)
+          reader.readAsArrayBuffer(blob)
+        })
+        expect(new Uint8Array(buffer)).toEqual(new TextEncoder().encode(csv))
+      } finally {
+        document.querySelector('a[download="tax.csv"]')?.remove()
+        frame.mockRestore()
+        createObjectURL.mockRestore()
+      }
+    },
+  )
 })

@@ -36,6 +36,7 @@
     "disconnectConfirmBody": "Disconnecting ends your current session. Your on-chain assets are safe on Stellar, but you will need to reconnect your wallet to access your portfolio, invest, or withdraw.",
     "disconnectCancel": "Cancel",
     "demoSession": "Demo session",
+    "activeWallet": "Active wallet",
     "brandHome": "Heliobond - home",
     "offline": "Offline",
     "offlineCached": "Offline - showing cached data",
@@ -48,7 +49,8 @@
     "skipToContent": "Skip to content",
     "openSiteMenu": "Open site menu",
     "networkPillTitle": "This build runs on the Stellar {name} — balances have no real value.",
-    "networkOnline": "Network: {name} online"
+    "networkOnline": "Network: {name} online",
+    "copiedTooltip": "Copied!"
   },
   "Components": {
     "RecurringInvestmentOptions": {
@@ -65,7 +67,13 @@
     "PortfolioPerformanceChart": {
       "title": "Portfolio performance",
       "loading": "Loading historical performance…",
+      "demoUnavailable": "Historical performance is unavailable in demo mode. Connect a live wallet to view indexed portfolio history.",
       "empty": "Historical performance will appear when indexed portfolio snapshots are available.",
+      "failed": "Could not load historical performance. Check your connection and try again.",
+      "retry": "Retry",
+      "showDataTable": "View data table",
+      "hideDataTable": "Hide data table",
+      "dateColumn": "Date",
       "portfolioValue": "Portfolio value",
       "returns": "Returns",
       "yield": "Yield",
@@ -91,7 +99,10 @@
       "kindDeposit": "Deposit",
       "kindWithdraw": "Withdraw",
       "kindClaim": "Claim",
-      "kindClaimYield": "Claim yield"
+      "kindClaimYield": "Claim yield",
+      "emptySub": "Deposits, withdrawals and claims you make will show up here.",
+      "emptyCta": "Make a deposit"
+      "loadMore": "Load {count} more"
     },
     "Toast": {
       "dismiss": "Dismiss",
@@ -100,6 +111,14 @@
       "toneSuccess": "Success",
       "toneError": "Error",
       "toneSolar": "Warning"
+    },
+    "RatingBadge": {
+      "low": "Low risk",
+      "medium": "Medium risk",
+      "high": "High risk"
+    "SectionError": {
+      "message": "{section} could not be shown right now.",
+      "retry": "Try again"
     }
   },
   "Footer": {
@@ -152,6 +171,7 @@
     "formula": "expected return = investment × (credit + green) ÷ 200",
     "rowRegistry": "ProjectRegistry",
     "rowVault": "InvestmentVault",
+    "contractNotConfigured": "Not configured for this deployment",
     "rowCadence": "Oracle update cadence",
     "rowCadenceValue": "daily",
     "rowAudit": "Independent audit",
@@ -180,11 +200,17 @@
     "keepExploring": "Keep exploring without connecting"
   },
   "Explore": {
+    "demoFallback": "Live catalog unavailable — showing bundled demo examples.",
+    "retryLiveCatalog": "Retry live catalog",
+    "retryingLiveCatalog": "Retrying…",
     "title": "Where the pool works",
     "sub": "Every project the pool funds, with oracle-verified scores. Explore freely — connecting a wallet comes later.",
     "searchLabel": "Search projects",
     "searchPlaceholder": "Search by name or location",
     "filterAll": "All",
+    "filterSolar": "Solar",
+    "filterWind": "Wind",
+    "filterHydro": "Hydro",
     "countSorted": "{count} projects",
     "cardFundedFromPool": "Funded from the pool",
     "cardVerifiedAgo": "verified {ago} ago",
@@ -223,7 +249,8 @@
     "loading": "Loading saved projects...",
     "fetchFailed": "Could not load project #{id}",
     "retryFetch": "Retry loading project #{id}",
-    "retry": "Retry"
+    "retry": "Retry",
+    "emptyCta": "Explore bonds"
   },
   "Deposit": {
     "stepAmount": "Amount",
@@ -242,7 +269,8 @@
     "capMessage": "You hold a balance of ${cap}. You can invest up to this amount today.",
     "maxChip": "Max",
     "depositMaxAvailable": "Invest max available",
-    "reasonExceeds": "Amount exceeds your balance — use Max",
+    "reasonExceeds": "Amount exceeds your balance. Lower the amount or add USDC to your wallet.",
+    "reasonBalanceBelowMinimum": "Add USDC to your wallet to meet the {min} USDC minimum.",
     "reasonMemoTooLong": "Memo exceeds 28 bytes",
     "memoLabel": "Memo",
     "memoPlaceholder": "Up to 28 bytes",
@@ -271,7 +299,7 @@
     "priceFetched": "Price fetched",
     "networkFee": "Network fee",
     "slippageTolerance": "Slippage tolerance",
-    "slippageOption": "{value, select, 0.001 {0.1%} 0.005 {0.5% (default)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0.1%} v0005 {0.5% (default)} v001 {1%} v002 {2%} other {{value}}}",
     "minShares": "Min shares: {amount} HBS",
     "rateStale": "Rate updated {seconds}s ago — may be outdated. Refresh before confirming.",
     "rateLive": "Live rate — updated {seconds}s ago at {time}",
@@ -290,7 +318,8 @@
     "amountExceedsPool": "Amount exceeds pool limit",
     "confirmedToastBody": "Successfully invested {amount} USDC in the pool.",
     "vaultPaused": "Vault paused",
-    "feeLabelEstimated": "{fee} XLM (estimated maximum)"
+    "feeLabelEstimated": "{fee} XLM (estimated maximum)",
+    "reasonInvalidAmount": "Enter a valid amount using a single decimal separator."
   },
   "Portfolio": {
     "eyebrow": "Your portfolio",
@@ -349,7 +378,9 @@
     "claimAvailableCta": "Claim available liquidity",
     "onchainReadError": "Could not read your vault position",
     "claimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active.",
-    "onchainClaimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active."
+    "onchainClaimPendingBody": "Claim submitted but waiting for on-chain confirmation. Background tracking is active.",
+    "sectionPosition": "Your on-chain position",
+    "sectionPerformanceChart": "The performance chart"
   },
   "Referral": {
     "title": "Referral program",
@@ -371,7 +402,7 @@
     "reasonMin": "Enter an amount of at least {min} USDC",
     "cancel": "Cancel",
     "pendingH1": "Processing your withdrawal",
-    "pendingSub": "Usually ~5 seconds on Stellar. tx 4d2c…9af1 ↗",
+    "pendingSub": "Usually ~5 seconds on Stellar.",
     "successH1": "Withdrawal settled",
     "successBody": "<num>${amount} USDC</num> is on its way to your wallet. Thanks for being part of the pool.",
     "transactionHashLabel": "transaction hash",
@@ -382,7 +413,7 @@
     "settledToast": "{amount} USDC is on its way to your wallet.",
     "tierLimitExceeded": "Amount exceeds maximum graduated tier limit (${limit}).",
     "slippageTolerance": "Slippage tolerance",
-    "slippageOption": "{value, select, 0.001 {0.1%} 0.005 {0.5% (default)} 0.01 {1%} 0.02 {2%} other {{value}}}",
+    "slippageOption": "{value, select, v0001 {0.1%} v0005 {0.5% (default)} v001 {1%} v002 {2%} other {{value}}}",
     "minReturn": "Min return: {amount} USDC",
     "networkFee": "Network fee: {fee}",
     "feeEstimatePending": "Estimation in progress",
@@ -402,7 +433,15 @@
     "queueLabel": "Enqueue withdrawal for ${amount}",
     "failedToastBodyGeneric": "Transaction failed — please try again.",
     "liquidWarning": "Requested amount exceeds immediately available liquid balance ({amount}). Your withdrawal will be placed in the FIFO queue and will be claimable once vault liquidity is replenished.",
-    "warningLabel": "Warning:"
+    "warningLabel": "Warning:",
+    "reasonInvalidAmount": "Enter a valid amount using a single decimal separator.",
+    "confirmH1": "Confirm your withdrawal",
+    "confirmAmount": "Amount",
+    "confirmFee": "Estimated network fee",
+    "confirmDestination": "Destination address",
+    "confirmIrreversible": "Withdrawals cannot be reversed once signed. Check the amount and address before you continue.",
+    "confirmCta": "Confirm and sign",
+    "confirmBack": "Back to amount"
   },
   "Admin": {
     "eyebrow": "Heliobond internal",
@@ -571,6 +610,8 @@
     "awaitingFunding": "awaiting funding",
     "fundingLabel": "$0 of ${goal}",
     "dashFunding": "Funding received from the pool",
+    "dashSampleBadge": "Sample data",
+    "dashSampleNotice": "Sample project preview — live creator project data is not connected yet. Figures shown below are bundled example data, not your published project.",
     "dashGoalDeployed": "{pct}% of your ${goal} goal deployed.",
     "dashOracleScores": "Oracle scores",
     "dashVerified": "verified {ago}",
@@ -630,6 +671,7 @@
     "backAriaHidden": "←",
     "backLabel": "Back to projects",
     "verifiedSince": "Verified creator · since {since}",
+    "verifiedCreator": "Verified creator",
     "verifiedMetadata": "Verified metadata",
     "metadataMismatch": "Metadata mismatch",
     "unverifiedMetadata": "Unverified metadata",
@@ -641,7 +683,8 @@
     "greenHistory": "Green score over time",
     "scoreGaugeAria": "{label}: {value} out of {max}",
     "onChainNote": "every oracle update is on-chain ↗",
-    "verifiedAgo": "verified 2h ago ↗",
+    "lastScoreObservation": "Last observation: {date}",
+    "scoreDateUnknown": "Unknown date",
     "fundingTitle": "Funding timeline",
     "fundingGoalLabel": "{raised} raised of {goal} goal",
     "contributionTitle": "This project's contribution",
@@ -656,7 +699,14 @@
     "yieldHistory": "Yield history",
     "yieldLabel": "Yield",
     "yieldHelpLabel": "About bond yield",
-    "yieldHelp": "This is the bond's current indicated yield. Tap to learn more; it is not a guaranteed return."
+    "yieldHelp": "This is the bond's current indicated yield. Tap to learn more; it is not a guaranteed return.",
+    "missingInfoNotice": "Some details for this project are not available from the registry. Only verified on-chain scores are shown.",
+    "creatorUnavailable": "Creator information unavailable",
+    "storyUnavailable": "No project story is available.",
+    "scoreHistoryUnavailable": "No on-chain score history is available for this project yet.",
+    "fundingUnavailable": "Funding information unavailable.",
+    "priceHistoryUnavailable": "No price or yield observations are available for this project.",
+    "sectionPriceHistory": "The price history chart"
   },
   "PriceHistory": {
     "title": "Bond pricing",
@@ -758,6 +808,8 @@
   "YieldAlert": {
     "modalTitle": "Set yield alert",
     "editTitle": "Edit yield alert",
+    "selectAlertLabel": "Choose an alert",
+    "newAlert": "New alert",
     "conditionLabel": "Alert when yield goes",
     "thresholdLabel": "Threshold",
     "operatorAbove": "Above",
@@ -774,7 +826,9 @@
     "updatedToastMessage": "Alert for {name} updated to {threshold}%.",
     "deletedToastTitle": "Yield alert removed",
     "triggeredToastTitle": "🔔 Yield alert triggered",
-    "triggeredToastMessage": "{name} yield is {yield}% — {direction} your {threshold}% threshold."
+    "triggeredToastMessage": "{name} yield is {yield}% — {direction} your {threshold}% threshold.",
+    "emptyTitle": "No yield alerts yet",
+    "emptySub": "Set a threshold below and we'll let you know when this bond's yield crosses it."
   },
   "ContractErrors": {
     "vault_AmountNotPositive": "Enter an amount greater than zero.",
@@ -904,6 +958,7 @@
     "errorEyebrow": "Something went wrong",
     "offlineTitle": "Lost connection to Stellar",
     "errorTitle": "An unexpected error occurred",
+    "sectionLoadFailed": "This section couldn't load. The other portfolio sections are still available.",
     "offlineBody": "The app couldn't reach the Stellar node. Check your connection or try again. You can still access cached views.",
     "errorBody": "The application hit an unexpected problem. You can try recovering, or go back to the home page.",
     "errorRef": "Error ref: {digest}",
@@ -914,9 +969,9 @@
     "vaultLimitsFailed": "Could not load vault limits",
     "usdcBalanceFailed": "Could not read USDC balance",
     "portfolioFailed": "Failed to fetch vault portfolio data",
-    "insufficientBalance": "Not enough funds — your balance is too low for this amount.",
+    "insufficientBalance": "Insufficient balance. Add funds or lower the amount.",
     "amountTooLow": "Enter an amount of at least 1 USDC.",
-    "amountExceedsBalance": "Not enough funds — try a smaller amount or use Max.",
+    "amountExceedsBalance": "Insufficient balance. Add funds or lower the amount.",
     "invalidAmount": "Please enter a valid amount.",
     "walletNotConnected": "Please connect your wallet first.",
     "timeout": "Connection timed out — please try again.",
