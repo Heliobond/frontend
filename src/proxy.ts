@@ -41,8 +41,9 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Skip static assets and prefetches: they don't render documents.
-      source: '/((?!_next/static|_next/image|favicon.ico|assets/).*)',
+      // Skip API routes (handled by next.config.ts with a strict API CSP),
+      // static assets, and prefetches: they don't render HTML documents.
+      source: '/((?!api/|_next/static|_next/image|favicon.ico|assets/).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

@@ -3,6 +3,8 @@ import PropTypes from 'prop-types'
 import { ScoreGauge } from './ScoreGauge'
 import { PinIcon } from './icons'
 import { formatMoney } from '../lib/format'
+import { RatingBadge, isRiskRating } from './RatingBadge'
+import type { RiskRating } from '../data'
 
 /**
  * Heliobond ProjectCard — a project in the living atlas. Photo, name, location,
@@ -17,10 +19,12 @@ export interface ProjectCardProps {
   location: string
   /** Optional URL or path to the project background hero image. */
   image?: string
-  /** Solar credit score rating (0-100) displayed in the credit ScoreGauge. */
+  /** Solar credit score rating (0-100); `undefined` shows as unavailable. */
   credit?: number
-  /** Environmental/green rating (0-100) displayed in the green ScoreGauge. */
+  /** Environmental/green rating (0-100); `undefined` shows as unavailable. */
   green?: number
+  /** Optional status shown on either gauge until a score is assigned. */
+  unratedScoreLabel?: string
   /** Human-readable string representing total funded amount (e.g. "$1.2M"). */
   funded?: string
   /** Label for the funding display section (e.g. "Total Funded"). */
@@ -39,14 +43,17 @@ export interface ProjectCardProps {
   fundedAmount?: number
   /** Optional control pinned to the top-right of the hero (e.g. watchlist star). */
   action?: ReactNode
+  /** Risk rating; a colour-coded badge is shown only when defined (#1206). */
+  riskRating?: RiskRating
 }
 
 export function ProjectCard({
   name,
   location,
   image,
-  credit = 0,
-  green = 0,
+  credit,
+  green,
+  unratedScoreLabel,
   funded,
   fundedLabel = '',
   verifiedAgo,
@@ -56,6 +63,7 @@ export function ProjectCard({
   fundingGoal,
   fundedAmount,
   action,
+  riskRating,
 }: ProjectCardProps) {
   const [hover, setHover] = useState(false)
   const resolvedVerifiedLabel = verifiedLabel ?? verifiedAgo
@@ -134,9 +142,27 @@ export function ProjectCard({
           {name}
         </h3>
 
+        {isRiskRating(riskRating) && (
+          <div style={{ margin: '-6px 0 14px' }}>
+            <RatingBadge rating={riskRating} />
+          </div>
+        )}
+
         <div style={{ display: 'flex', gap: 18, marginBottom: 16 }}>
-          <ScoreGauge value={credit} label="Credit" size={84} stroke={7} />
-          <ScoreGauge value={green} label="Green" size={84} stroke={7} />
+          <ScoreGauge
+            value={credit}
+            unratedLabel={unratedScoreLabel}
+            label="Credit"
+            size={84}
+            stroke={7}
+          />
+          <ScoreGauge
+            value={green}
+            unratedLabel={unratedScoreLabel}
+            label="Green"
+            size={84}
+            stroke={7}
+          />
         </div>
 
         <div
@@ -172,10 +198,15 @@ export function ProjectCard({
             {showProgress && (
               <div style={{ marginTop: 10 }}>
                 <div
+                  role="progressbar"
+                  aria-valuenow={fundedPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`${fundedPct}% of ${formatMoney(fundingGoal!)}`}
                   style={{
                     height: 6,
                     borderRadius: 'var(--radius-pill)',
-                    background: 'var(--ink-06)',
+                    background: 'var(--progress-track)',
                     border: '1px solid var(--ink-12)',
                     overflow: 'hidden',
                   }}
@@ -184,7 +215,7 @@ export function ProjectCard({
                     style={{
                       width: `${fundedPct}%`,
                       height: '100%',
-                      background: 'var(--solar)',
+                      background: 'var(--progress-fill)',
                     }}
                   />
                 </div>
@@ -225,6 +256,7 @@ ProjectCard.propTypes = {
   image: PropTypes.string,
   credit: PropTypes.number,
   green: PropTypes.number,
+  unratedScoreLabel: PropTypes.string,
   funded: PropTypes.string,
   fundedLabel: PropTypes.string,
   verifiedAgo: PropTypes.string,
@@ -234,6 +266,7 @@ ProjectCard.propTypes = {
   fundingGoal: PropTypes.number,
   fundedAmount: PropTypes.number,
   action: PropTypes.node,
+  riskRating: PropTypes.oneOf(['low', 'medium', 'high']),
 }
 
 /** Alias for ProjectCard (#309) */

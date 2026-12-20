@@ -26,21 +26,54 @@ import { getExplorerUrl } from '@/config/network'
  */
 export interface CreatorDashboardProps {
   data?: CreatorDashboardModel
+  isSample?: boolean
 }
 
-export function CreatorDashboard({ data = CREATOR_DASHBOARD }: CreatorDashboardProps) {
+export function CreatorDashboard({ data, isSample }: CreatorDashboardProps) {
   const locale = useLocale()
   const t = useTranslations('Creator')
+  const isBundledSample = isSample ?? (!data || data === CREATOR_DASHBOARD)
+  const resolvedData = data ?? CREATOR_DASHBOARD
   const fundedPct =
-    data.fundingGoal > 0 ? Math.round((data.fundingReceived / data.fundingGoal) * 100) : 0
+    resolvedData.fundingGoal > 0
+      ? Math.round((resolvedData.fundingReceived / resolvedData.fundingGoal) * 100)
+      : 0
   const fundingCaption = t('dashGoalDeployed', {
     pct: fundedPct,
-    goal: formatNumber(data.fundingGoal, { appLocale: locale }),
+    goal: formatNumber(resolvedData.fundingGoal, { appLocale: locale }),
   })
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+      {isBundledSample && (
+        <Card
+          role="status"
+          data-testid="creator-dashboard-sample-notice"
+          style={{
+            padding: '14px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+            background: 'var(--ink-04)',
+          }}
+        >
+          <Badge tone="solar">{t('dashSampleBadge')}</Badge>
+          <p
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-small)',
+              lineHeight: 1.5,
+              color: 'var(--ink-60)',
+              margin: 0,
+            }}
+          >
+            {t('dashSampleNotice')}
+          </p>
+        </Card>
+      )}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <h3
           style={{
             fontFamily: 'var(--font-display)',
@@ -51,8 +84,9 @@ export function CreatorDashboard({ data = CREATOR_DASHBOARD }: CreatorDashboardP
             letterSpacing: '-0.01em',
           }}
         >
-          {data.projectName}
+          {resolvedData.projectName}
         </h3>
+        {isBundledSample && <Badge tone="solar">{t('dashSampleBadge')}</Badge>}
         <span
           style={{
             fontFamily: 'var(--font-body)',
@@ -60,7 +94,7 @@ export function CreatorDashboard({ data = CREATOR_DASHBOARD }: CreatorDashboardP
             color: 'var(--ink-60)',
           }}
         >
-          {data.location}
+          {resolvedData.location}
         </span>
       </div>
 
@@ -76,7 +110,7 @@ export function CreatorDashboard({ data = CREATOR_DASHBOARD }: CreatorDashboardP
         <Card>
           <StatBlock
             label={t('dashFunding')}
-            value={formatMoney(data.fundingReceived, { includeSymbol: true })}
+            value={formatMoney(resolvedData.fundingReceived, { includeSymbol: true })}
             size="lg"
           />
           <div style={{ marginTop: 16 }}>
@@ -134,27 +168,27 @@ export function CreatorDashboard({ data = CREATOR_DASHBOARD }: CreatorDashboardP
                 color: 'var(--ink-40)',
               }}
             >
-              {t('dashVerified', { ago: data.verifiedAgo })}
+              {t('dashVerified', { ago: resolvedData.verifiedAgo })}
             </span>
           </div>
           <div style={{ display: 'flex', gap: 20, justifyContent: 'center', flexWrap: 'wrap' }}>
             <div style={scoreColumn}>
               <ScoreGauge
-                value={data.creditScore}
+                value={resolvedData.creditScore}
                 label={t('dashCreditLabel')}
                 size={96}
                 stroke={8}
               />
-              <Sparkline points={data.creditHistory} aria-label={t('dashCreditTrend')} />
+              <Sparkline points={resolvedData.creditHistory} aria-label={t('dashCreditTrend')} />
             </div>
             <div style={scoreColumn}>
               <ScoreGauge
-                value={data.greenScore}
+                value={resolvedData.greenScore}
                 label={t('dashGreenLabel')}
                 size={96}
                 stroke={8}
               />
-              <Sparkline points={data.greenHistory} aria-label={t('dashGreenTrend')} />
+              <Sparkline points={resolvedData.greenHistory} aria-label={t('dashGreenTrend')} />
             </div>
           </div>
         </Card>
@@ -182,7 +216,7 @@ export function CreatorDashboard({ data = CREATOR_DASHBOARD }: CreatorDashboardP
               gap: 14,
             }}
           >
-            {data.oracleFactors.map((f) => (
+            {resolvedData.oracleFactors.map((f) => (
               <li key={f.factor} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                 <Badge tone={f.metric === 'green' ? 'growth' : 'neutral'}>
                   {f.metric === 'green' ? t('dashMetricGreen') : t('dashMetricCredit')}
@@ -222,7 +256,7 @@ export function CreatorDashboard({ data = CREATOR_DASHBOARD }: CreatorDashboardP
               {t('dashUpdatesLink')}
             </span>
           </div>
-          {data.recentUpdates.map((u, i) => (
+          {resolvedData.recentUpdates.map((u, i) => (
             <UpdateRow key={u.tx} update={u} first={i === 0} />
           ))}
         </Card>

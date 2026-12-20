@@ -1,12 +1,14 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useRemoteSync } from './useRemoteSync'
+import { useState } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from '@/test/bun'
 
 let mockSession: unknown = null
 
 vi.mock('./SessionProvider', () => ({
   useOptionalSession: () => mockSession,
 }))
+
+const { useRemoteSync } = await import('./useRemoteSync')
 
 beforeEach(() => {
   mockSession = null
@@ -32,14 +34,18 @@ describe('useRemoteSync', () => {
     const authedFetch = vi.fn().mockResolvedValueOnce(['server']).mockResolvedValueOnce(undefined)
     mockSession = { isAuthenticated: true, address: 'G-ADDRESS', authedFetch }
     const apply = vi.fn()
-    renderHook(() =>
-      useRemoteSync({
+    renderHook(() => {
+      const [value, setValue] = useState(['local'])
+      return useRemoteSync({
         resource: 'watchlist',
-        value: ['local'],
-        apply,
+        value,
+        apply: (next) => {
+          apply(next)
+          setValue(next)
+        },
         merge: (local, remote) => [...new Set([...remote, ...local])],
-      }),
-    )
+      })
+    })
 
     await waitFor(() => expect(authedFetch).toHaveBeenCalledTimes(2))
     expect(authedFetch).toHaveBeenNthCalledWith(1, '/me/watchlist')
@@ -107,6 +113,77 @@ describe('useRemoteSync', () => {
     })
   })
 
+  it('retries the last failed PUT when connectivity returns without another edit', async () => {
+    vi.useFakeTimers()
+    const authedFetch = vi
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce(undefined)
+    mockSession = { isAuthenticated: true, address: 'G-ADDRESS', authedFetch }
+    const { rerender } = renderHook(
+      ({ value }) =>
+        useRemoteSync({ resource: 'watchlist', value, apply: vi.fn(), merge: (local) => local }),
+      { initialProps: { value: [] as string[] } },
+    )
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    rerender({ value: ['final'] })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+    expect(authedFetch).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(authedFetch).toHaveBeenCalledTimes(3)
+    expect(authedFetch).toHaveBeenLastCalledWith('/me/watchlist', {
+      method: 'PUT',
+      body: ['final'],
+    })
+  })
+
+  it('retries the newest local value instead of a failed older value', async () => {
+    vi.useFakeTimers()
+    const authedFetch = vi
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce(undefined)
+    mockSession = { isAuthenticated: true, address: 'G-ADDRESS', authedFetch }
+    const { rerender } = renderHook(
+      ({ value }) =>
+        useRemoteSync({ resource: 'watchlist', value, apply: vi.fn(), merge: (local) => local }),
+      { initialProps: { value: [] as string[] } },
+    )
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    rerender({ value: ['older'] })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+    rerender({ value: ['newer'] })
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(authedFetch).toHaveBeenCalledTimes(3)
+    expect(authedFetch).toHaveBeenLastCalledWith('/me/watchlist', {
+      method: 'PUT',
+      body: ['newer'],
+    })
+  })
+
   it('reports syncFailed when every pull attempt fails', async () => {
     vi.useFakeTimers()
     const authedFetch = vi.fn().mockRejectedValue(new Error('down'))
@@ -125,7 +202,7 @@ describe('useRemoteSync', () => {
   it('lands two quick edits in order, so the last edit wins', async () => {
     vi.useFakeTimers()
     const resolvers: Array<() => void> = []
-    const authedFetch = vi.fn((_path: string, init?: { method: string }) => {
+    const authedFetch = vi.fn((_path: string, init?: { method: string; body?: string[] }) => {
       if (init?.method !== 'PUT') return Promise.resolve(['start'])
       return new Promise<void>((resolve) => resolvers.push(resolve))
     })

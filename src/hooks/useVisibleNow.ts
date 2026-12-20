@@ -9,7 +9,12 @@ function readNow(unit: TimeUnit): number {
   return unit === 'seconds' ? Math.floor(now / 1000) : now
 }
 
-/** A one-second clock that pauses in hidden tabs and resynchronizes on return. */
+/**
+ * Returns a one-second clock that pauses in hidden tabs and resynchronizes on return.
+ *
+ * @param unit - Output unit for the timestamp (`milliseconds` or `seconds`).
+ * @returns The current time in the requested unit.
+ */
 export function useVisibleNow(unit: TimeUnit = 'milliseconds'): number {
   const [now, setNow] = useState(() => readNow(unit))
 
