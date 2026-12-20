@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ProjectCard, Tag, WatchlistButton, DemoDataBadge } from '../components'
@@ -49,10 +49,39 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState(false)
   const [apiError, setApiError] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
   const [searchTerm, setSearchTerm] = useState('')
+
+  useEffect(() => {
+    const focusSearchOnSlash = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.key !== '/' ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      ) {
+        return
+      }
+
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]'))
+      ) {
+        return
+      }
+
+      event.preventDefault()
+      searchInputRef.current?.focus()
+    }
+
+    document.addEventListener('keydown', focusSearchOnSlash)
+    return () => document.removeEventListener('keydown', focusSearchOnSlash)
+  }, [])
 
   useEffect(() => {
     if (initialProjects !== undefined) return
@@ -208,6 +237,7 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
       >
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input
+            ref={searchInputRef}
             type="search"
             value={searchTerm}
             onChange={(event) => {
