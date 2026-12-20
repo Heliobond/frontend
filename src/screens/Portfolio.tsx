@@ -37,6 +37,7 @@ import { OnChainPosition } from './OnChainPosition'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { getVirtualRange } from '../lib/virtualRange'
 import { PortfolioPerformanceChart } from '../components/PortfolioPerformanceChart'
+import { AssetAllocationChart } from '../components/AssetAllocationChart'
 import { StatBlockSkeleton } from '../components/Skeleton'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { SectionErrorFallback } from '../components/SectionErrorFallback'
@@ -583,9 +584,27 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
               count: you.backed,
             })}
           </p>
-          <div style={{ display: 'flex', gap: 24 }}>
-            <StatBlock label={t('projectsBacked')} value={String(you.backed)} size="sm" />
-            <StatBlock label={t('weightedGreen')} value="88" size="sm" />
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 24, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 24 }}>
+              <StatBlock label={t('projectsBacked')} value={String(you.backed)} size="sm" />
+              <StatBlock label={t('weightedGreen')} value="88" size="sm" />
+            </div>
+            {you.value > 0 && (
+              <AssetAllocationChart
+                size={120}
+                aria-label="Asset allocation: principal vs accrued yield"
+                slices={[
+                  {
+                    label: 'Principal',
+                    value: Math.max(0, you.value - (claimableYield ?? 0)),
+                  },
+                  {
+                    label: 'Accrued yield',
+                    value: claimableYield ?? 0,
+                  },
+                ].filter((s) => s.value > 0)}
+              />
+            )}
           </div>
         </Card>
 
