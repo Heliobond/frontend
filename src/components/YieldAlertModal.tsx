@@ -75,6 +75,8 @@ export function YieldAlertModal({
 
   const parsedThreshold = parseFloat(threshold)
   const isValid = !Number.isNaN(parsedThreshold) && parsedThreshold >= 0 && parsedThreshold <= 100
+  const isOutOfRange =
+    !Number.isNaN(parsedThreshold) && (parsedThreshold < 0 || parsedThreshold > 100)
 
   if (!open) return null
 
@@ -276,6 +278,8 @@ export function YieldAlertModal({
               step={0.1}
               value={threshold}
               onChange={(e) => setThreshold(e.target.value)}
+              aria-invalid={!isValid}
+              aria-describedby={isOutOfRange ? 'yield-alert-threshold-error' : undefined}
               style={{
                 flex: 1,
                 fontFamily: 'var(--font-data)',
@@ -283,7 +287,7 @@ export function YieldAlertModal({
                 fontWeight: 600,
                 color: 'var(--ink)',
                 background: 'var(--surface)',
-                border: '1px solid var(--ink-12)',
+                border: `1px solid ${isOutOfRange ? 'var(--ember)' : 'var(--ink-12)'}`,
                 borderRadius: 'var(--radius-input)',
                 padding: '10px 14px',
                 fontFeatureSettings: '"tnum" 1',
@@ -304,6 +308,21 @@ export function YieldAlertModal({
               %
             </span>
           </div>
+
+          {isOutOfRange && (
+            <p
+              id="yield-alert-threshold-error"
+              role="alert"
+              style={{
+                margin: '-8px 0 16px',
+                color: 'var(--ember)',
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--type-small)',
+              }}
+            >
+              {t('thresholdError')}
+            </p>
+          )}
 
           {/* Preview */}
           {isValid && (

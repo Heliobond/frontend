@@ -753,6 +753,7 @@
     "editTitle": "تعديل تنبيه العائد",
     "conditionLabel": "نبّهني عندما يتجاوز العائد",
     "thresholdLabel": "الحد",
+    "thresholdError": "أدخل حدًا بين 0 و100٪.",
     "operatorAbove": "أعلى من",
     "operatorBelow": "أقل من",
     "previewText": "نبّهني عندما يتجاوز عائد {name} {direction} {threshold}%",
