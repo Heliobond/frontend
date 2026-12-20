@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useVisibleNow } from '../hooks/useVisibleNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { AddressChip } from './AddressChip'
@@ -10,6 +10,7 @@ import { useTransactions, type TransactionItem } from '../wallet/TransactionsPro
 import { getExplorerTxUrl } from '../config/network'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { formatRelativeTime } from '../lib/format'
+import { useLoadMore } from '../hooks/useLoadMore'
 
 const DIALOG_LAYER = 1000
 
@@ -26,7 +27,7 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
   const { transactions, pendingCount, clearCompleted } = useTransactions()
 
   const panel = useRef<HTMLDivElement>(null)
-  const [visibleCount, setVisibleCount] = useState(TRANSACTIONS_PAGE_SIZE)
+  const { visibleCount, showMore } = useLoadMore(TRANSACTIONS_PAGE_SIZE)
   useFocusTrap(open, panel, undefined, onClose, DIALOG_LAYER)
   if (!open) return null
 
@@ -154,7 +155,7 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
               {remaining > 0 && (
                 <button
                   type="button"
-                  onClick={() => setVisibleCount((n) => n + TRANSACTIONS_PAGE_SIZE)}
+                  onClick={showMore}
                   style={{
                     alignSelf: 'center',
                     height: 40,

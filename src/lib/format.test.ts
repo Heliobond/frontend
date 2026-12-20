@@ -12,6 +12,7 @@ import {
   formatMoney,
   formatRelativeAge,
   formatSignedChange,
+  formatBasisPoints,
 } from './format'
 
 describe('formatSharePrice', () => {
@@ -154,5 +155,18 @@ describe('centralised date helpers (#1294)', () => {
   it('toIsoDate returns the UTC calendar date', () => {
     expect(toIsoDate(Date.UTC(2024, 11, 31, 23, 59))).toBe('2024-12-31')
     expect(toIsoDate(new Date('2025-01-01T00:00:00Z'))).toBe('2025-01-01')
+describe('formatBasisPoints (#1171)', () => {
+  it('converts basis points to a two-decimal percentage', () => {
+    expect(formatBasisPoints(750)).toBe('7.50 %')
+    expect(formatBasisPoints(1)).toBe('0.01 %')
+    expect(formatBasisPoints(1234)).toBe('12.34 %')
+    expect(formatBasisPoints(0)).toBe('0.00 %')
+  })
+
+  it('returns null for a missing or non-finite value', () => {
+    expect(formatBasisPoints(undefined)).toBeNull()
+    expect(formatBasisPoints(null)).toBeNull()
+    expect(formatBasisPoints(Number.NaN)).toBeNull()
+    expect(formatBasisPoints(Number.POSITIVE_INFINITY)).toBeNull()
   })
 })

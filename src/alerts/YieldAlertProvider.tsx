@@ -49,6 +49,42 @@ interface YieldAlertContextValue {
 
 const YieldAlertContext = createContext<YieldAlertContextValue | null>(null)
 
+/**
+ * Read and manage the user's yield alerts (#1298).
+ *
+ * Alerts are persisted in `localStorage` (and synced across devices once the
+ * wallet session is signed in) by {@link YieldAlertProvider}, which also evaluates them
+ * against the live project catalog every {@link ALERT_EVAL_INTERVAL_MS} while
+ * the tab is visible and shows a toast when one fires. This hook is the only
+ * way components should read or change that state.
+ *
+ * @returns An object with this shape:
+ * - `alerts: YieldAlert[]` — every saved alert, most recently added last. Each
+ *   carries `id`, `bondId`, `bondName`, `threshold` (a percentage, `5` = 5 %),
+ *   `operator` (`'above' | 'below'`), `createdAt` and, once it has fired,
+ *   `lastTriggeredAt` (ISO strings).
+ * - `count: number` — `alerts.length`, for badges.
+ * - `add(bondId, bondName, threshold, operator): YieldAlert` — creates,
+ *   persists and returns a new alert.
+ * - `remove(alertId): void` — deletes the alert with that id; unknown ids are
+ *   ignored.
+ * - `update(alertId, threshold, operator): void` — changes an existing alert's
+ *   threshold and operator, stamps `updatedAt`, and clears `lastTriggeredAt` so the
+ *   edited alert can fire again.
+ * - `getAlertsForBond(bondId): YieldAlert[]` — the alerts for one bond (empty
+ *   array when none).
+ * - `hasAlertForBond(bondId): boolean` — whether that bond has any alert.
+ *
+ * `add`, `remove` and `update` keep the same identity for the provider's
+ * lifetime; `getAlertsForBond` and `hasAlertForBond` change whenever `alerts`
+ * does.
+ *
+ * @throws {Error} When called outside a `<YieldAlertProvider>`.
+ *
+ * @example
+ * const { hasAlertForBond, add } = useYieldAlerts()
+ * if (!hasAlertForBond(bond.id)) add(bond.id, bond.name, 8, 'above')
+ */
 export function useYieldAlerts(): YieldAlertContextValue {
   const ctx = useContext(YieldAlertContext)
   if (!ctx) throw new Error('useYieldAlerts must be used within <YieldAlertProvider>')
