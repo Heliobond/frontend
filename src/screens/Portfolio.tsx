@@ -75,7 +75,6 @@ export interface PortfolioProps {
 export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: PortfolioProps) {
   const t = useTranslations('Portfolio')
   const tErrors = useTranslations('Errors')
-  const tPerformance = useTranslations('Components.PortfolioPerformanceChart')
   const locale = useLocale()
   const { connected, connect, address, sign, isDemo } = useWallet()
   const { toast } = useToast()
@@ -322,61 +321,58 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
             </div>
           </div>
 
-      {/* three always-visible figures; skeletons until the first on-chain read (#1204) */}
-      <div className="hb-figures-grid" style={{ margin: '28px 0' }}>
-        {loading && !portfolio ? (
-          [0, 1, 2].map((i) => (
-            <Card key={i} style={{ padding: 22 }}>
-              <StatBlockSkeleton delay={`${i * 0.1}s`} />
-            </Card>
-          ))
-        ) : (
-          <>
-          {/* three always-visible figures */}
+          {/* three always-visible figures; skeletons until the first on-chain read (#1204) */}
           <div className="hb-figures-grid" style={{ margin: '28px 0' }}>
-            <Card style={{ padding: 22 }}>
-              <div data-testid="portfolio-shares">
-                <StatBlock
-                  label={t('hbsHeld')}
-                  value={formatNumber(Math.floor(you.hbs), { appLocale: locale })}
-                  decimals={`.${(you.hbs % 1).toFixed(4).slice(2)}`}
-                  size="md"
-                />
-              </div>
-            </Card>
-            <Card style={{ padding: 22 }}>
-              <div data-testid="portfolio-poolshare">
-                <StatBlock
-                  label={t('poolShare')}
-                  value={formatDecimal(you.poolSharePct, 2)}
-                  unit="%"
-                  size="md"
-                />
-              </div>
-            </Card>
-            {vaultLiquidity && (
-              <Card style={{ padding: 22 }}>
-                <MemoizedLiquidityMeter
-                  liquid={vaultLiquidity.liquid}
-                  total={vaultLiquidity.total}
-                  currency="$"
-                  showExplanation={false}
-                />
-                <p
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: 'var(--type-eyebrow)',
-                    color: 'var(--ink-60)',
-                    margin: '8px 0 0',
-                  }}
-                >
-                  {t('liquidCaption')}
-                </p>
-              </Card>
+            {loading && !portfolio ? (
+              [0, 1, 2].map((i) => (
+                <Card key={i} style={{ padding: 22 }}>
+                  <StatBlockSkeleton delay={`${i * 0.1}s`} />
+                </Card>
+              ))
+            ) : (
+              <>
+                <Card style={{ padding: 22 }}>
+                  <div data-testid="portfolio-shares">
+                    <StatBlock
+                      label={t('hbsHeld')}
+                      value={formatNumber(Math.floor(you.hbs), { appLocale: locale })}
+                      decimals={`.${(you.hbs % 1).toFixed(4).slice(2)}`}
+                      size="md"
+                    />
+                  </div>
+                </Card>
+                <Card style={{ padding: 22 }}>
+                  <div data-testid="portfolio-poolshare">
+                    <StatBlock
+                      label={t('poolShare')}
+                      value={formatDecimal(you.poolSharePct, 2)}
+                      unit="%"
+                      size="md"
+                    />
+                  </div>
+                </Card>
+                {vaultLiquidity && (
+                  <Card style={{ padding: 22 }}>
+                    <MemoizedLiquidityMeter
+                      liquid={vaultLiquidity.liquid}
+                      total={vaultLiquidity.total}
+                      currency="$"
+                      showExplanation={false}
+                    />
+                    <p
+                      style={{
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 'var(--type-eyebrow)',
+                        color: 'var(--ink-60)',
+                        margin: '8px 0 0',
+                      }}
+                    >
+                      {t('liquidCaption')}
+                    </p>
+                  </Card>
+                )}
+              </>
             )}
-          </>
-        )}
-      </div>
           </div>
         </>
       </ErrorBoundary>
@@ -385,7 +381,6 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
         section="portfolio-position"
         fallback={(reset) => <SectionErrorFallback title={t('sectionPosition')} onRetry={reset} />}
       >
-      <ErrorBoundary fallback={sectionFallback(t('onchainTitle'))}>
         <OnChainPosition
           key={address}
           portfolio={portfolio}
@@ -400,7 +395,6 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
             <SectionErrorFallback title={t('sectionPerformanceChart')} onRetry={reset} />
           )}
         >
-        <ErrorBoundary fallback={sectionFallback(tPerformance('title'))}>
           <PortfolioPerformanceChart address={address} isDemo={isDemo} />
         </ErrorBoundary>
       )}
