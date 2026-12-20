@@ -172,6 +172,13 @@ describe('Explore — pagination', () => {
     expect(cards()).toHaveLength(4)
   })
 
+  it('decodes the initial search query from the URL', () => {
+    mockSearch = '?q=solar%2520%2526%2520wind'
+    render(<Explore onOpen={vi.fn()} initialProjects={makeProjects(1)} />)
+
+    expect(screen.getByRole('searchbox')).toHaveValue('solar & wind')
+  })
+
   it('fetches a second page when hasMore is true and reaches all projects beyond 50', async () => {
     const user = userEvent.setup()
     const allProjects = makeProjects(60)

@@ -52,7 +52,9 @@ export function Explore({ onOpen, initialProjects, initialTotal }: ExploreProps)
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
-  const [searchTerm, setSearchTerm] = useState('')
+  const [searchTerm, setSearchTerm] = useState(
+    decodeURIComponent(searchParams.get('q') ?? ''),
+  )
 
   useEffect(() => {
     if (initialProjects !== undefined) return
