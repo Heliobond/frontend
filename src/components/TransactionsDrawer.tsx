@@ -9,6 +9,7 @@ import { StatusBadge } from './StatusBadge'
 import { useTransactions, type TransactionItem } from '../wallet/TransactionsProvider'
 import { getExplorerTxUrl } from '../config/network'
 import { useFocusTrap } from '../hooks/useFocusTrap'
+import { formatRelativeTime } from '../lib/format'
 import { useLoadMore } from '../hooks/useLoadMore'
 
 const DIALOG_LAYER = 1000
@@ -212,7 +213,7 @@ function TransactionRow({ item }: { item: TransactionItem }) {
   const t = useTranslations('Components.TransactionsDrawer')
   const locale = useLocale()
   const now = useVisibleNow('seconds')
-  const timeAgo = formatTimeAgo(item.submittedAt, locale, now)
+  const timeAgo = formatRelativeTime(item.submittedAt, locale, now)
 
   return (
     <div
@@ -295,14 +296,4 @@ function TransactionRow({ item }: { item: TransactionItem }) {
       )}
     </div>
   )
-}
-
-function formatTimeAgo(timestamp: number, locale: string, now: number): string {
-  const seconds = Math.floor((now - timestamp) / 1000)
-  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'always', style: 'short' })
-  if (seconds < 60) return formatter.format(-Math.max(1, seconds), 'second')
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return formatter.format(-minutes, 'minute')
-  const hours = Math.floor(minutes / 60)
-  return formatter.format(-hours, 'hour')
 }
