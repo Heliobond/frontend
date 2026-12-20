@@ -29,6 +29,14 @@ once it cuts its first tagged release (it currently ships continuously from
 
 ### Added
 
+- Coupon rate row on bond cards, shown as a two-decimal percentage converted from the contract's basis points (`750` → `7.50 %`) via `formatBasisPoints` (#1171).
+- Risk rating badge (low / medium / high) on bond cards when the registry supplies a rating (#1206).
+- "Sort by" on Explore (Newest, Highest yield, Closing soon, Most funded), kept in the URL as `?sort=` (#1208).
+- A confirmation step before an irreversible withdraw, showing the amount, estimated network fee and destination (#1209).
+- "Load more" pagination in the transactions drawer (#1207).
+- Section-level error fallbacks with "Try again" for the portfolio position, performance chart and price history, so one failing section no longer blanks the page (#1215, #1246).
+- An architecture diagram of the data-fetching layer in `ARCHITECTURE.md` (#1299).
+- JSDoc for the `useYieldAlerts` hook describing its return shape (#1298), and for the other exported hooks in `src/hooks/` (#1230).
 - Full Right-to-Left (RTL) language support for Arabic with CSS logical properties, locale selection dropdown, and `dir="rtl"` attribute handling (#458).
 - Creator space page shell internationalization with dynamic translation catalogs (#45).
 - Bond watchlist — save bonds of interest without investing, reach them from the
@@ -46,6 +54,10 @@ once it cuts its first tagged release (it currently ships continuously from
 
 ### Changed
 
+- Explore search ignores accents, so `ria de vigo` matches `Ría de Vigo` (#1146).
+- Wallet address and wallet ID are kept in `sessionStorage` instead of `localStorage` (#1243).
+- Deposit and withdraw fetch a fresh Horizon base fee before building the transaction (#1243).
+- Primary Deposit and Withdraw buttons share one size, and the funding progress bar uses theme tokens (#1201, #1202).
 - Webfonts (Cabinet Grotesk, Hanken Grotesk, Spline Sans Mono) are now
   self-hosted through `next/font` instead of loading from the Fontshare and
   Google CDNs via render-blocking CSS imports (#387).
@@ -61,6 +73,26 @@ once it cuts its first tagged release (it currently ships continuously from
 
 ### Fixed
 
+- Fixed the locale files failing to parse after overlapping merges, which broke every translated screen and the unit test suite.
+- Yield alerts are evaluated against the live project catalog, including projects missing from the demo fixtures (#1139).
+- Backend project pages no longer show bundled fixture details (#1137).
+- A new yield alert can be created when one already exists, and the above/below choice is exposed to assistive tech (#1238).
+- Focus moves to the step heading on deposit/withdraw step changes, and returns to the list after removing a watchlist item (#1237, #1238).
+- Localized decimal separators and Arabic-Indic digits are accepted in money inputs (#1066, #1237).
+- Slippage options in Deposit and Withdraw each show a distinct percentage, and the Withdraw pending state no longer shows a placeholder transaction ID (#1237).
+- Project detail back arrows mirror in RTL, and the Explore empty state is announced to screen readers (#1239).
+- The mobile site menu is visible again at 680px and below (#1148).
+- The landing hero no longer scrolls horizontally on phones, and the Arabic funding caption reads as one sentence (#1149, #1155).
+- Stale portfolio performance retries no longer overwrite a newly connected wallet's chart (#1141).
+- Oracle drafts edited during a pending submission are no longer cleared when the earlier submission succeeds (#1008).
+- KYC addresses accept the typographic apostrophe (`’`) (#967).
+- The demo wallet stays connected for the visit when browser storage is blocked (#1126).
+- Pending claims removed in another tab disappear from an open Portfolio (#1124).
+- Quarterly tax report filenames name the periods they cover instead of the current year (#980).
+- Large tax CSV exports keep Unicode project names; expired or malformed pending deposits are dropped; pasting over selected digits keeps the rest of the amount (#1122).
+- Unrated builder preview scores are labelled pending, and an assigned score of zero is kept (#1121).
+- Deposit presets and Max stay within the balance and transaction limits (#1120).
+- The portfolio activity feed reads the correct backend endpoint (#1062).
 - Fixed a link to a section of a gated page (`/portfolio#section`) returning to the top of the page after connecting a wallet; the fragment is now carried through the connect detour (#1058).
 - Fixed the landing verification panel showing placeholder strings as the registry and vault addresses; it now shows the configured contract IDs in full, or says the deployment isn't configured (#1069).
 - Fixed small price moves on the project detail screen showing as `+0`/`-0`; the latest price and change now use the same two-decimal precision and unit as the price chart (#1070).
@@ -91,4 +123,6 @@ once it cuts its first tagged release (it currently ships continuously from
 
 ### Security
 
+- Strict Content-Security-Policy on API routes, and Markdown project descriptions are sanitized with an explicit allowlist (#1199, #1200).
+- `/api/portfolio` requires and verifies the signed-in session's JWT and returns 403 when the address does not match (#1243).
 - Patched high-severity advisories in `axios`, `next` and several transitive packages, and added install-time checks: a dependency review on pull requests, a fail-closed `bun audit` gate and a lockfile lint in CI, and a bun-only install policy with a 3-day release-age cooldown (#917, #918, #919).
