@@ -180,6 +180,63 @@ export function formatDateTime(value: DateInput, locale?: string): string {
 }
 
 /**
+ * Formats a month and year, e.g. `Dec 2024` for `en-US` (#1294). Defaults to
+ * UTC so an observation stamped at midnight UTC lands in the same month for
+ * every viewer.
+ */
+export function formatMonthYear(value: DateInput, locale?: string, timeZone = 'UTC'): string {
+  return new Intl.DateTimeFormat(locale ?? FALLBACK_LOCALE, {
+    year: 'numeric',
+    month: 'short',
+    timeZone,
+  }).format(toDate(value))
+}
+
+/**
+ * Formats a long-form date with a 24-hour time, e.g. `August 29, 2026 at 00:10`
+ * for `en` (#1294). Pass `timeZone` to pin the output to one zone (the
+ * password-reset email uses `UTC`); omitted, the runtime zone is used.
+ */
+export function formatLongDateTime(value: DateInput, locale?: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(locale ?? FALLBACK_LOCALE, {
+    ...(timeZone ? { timeZone } : {}),
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(toDate(value))
+}
+
+/**
+ * Formats the time elapsed since `timestamp` (ms) as localized relative text,
+ * e.g. `5 min. ago` for `en` (#1294). Uses seconds below a minute (never 0),
+ * minutes below an hour, and hours after that.
+ */
+export function formatRelativeTime(
+  timestamp: number,
+  locale?: string,
+  now: number = Date.now(),
+): string {
+  const seconds = Math.floor((now - timestamp) / 1000)
+  const formatter = new Intl.RelativeTimeFormat(locale ?? FALLBACK_LOCALE, {
+    numeric: 'always',
+    style: 'short',
+  })
+  if (seconds < 60) return formatter.format(-Math.max(1, seconds), 'second')
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return formatter.format(-minutes, 'minute')
+  const hours = Math.floor(minutes / 60)
+  return formatter.format(-hours, 'hour')
+}
+
+/** Calendar date in UTC as an ISO `YYYY-MM-DD` string, e.g. for chart keys (#1294). */
+export function toIsoDate(value: DateInput): string {
+  return toDate(value).toISOString().slice(0, 10)
+}
+
+/**
  * Formats a timestamp into a compact relative age string (e.g. "1m", "2h", "5d", "3mo", "1y").
  * Accepts timestamps in milliseconds (or seconds if < 1e10). Returns empty string if invalid.
  */

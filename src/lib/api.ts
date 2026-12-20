@@ -16,6 +16,7 @@ import {
 } from '../wallet/registry'
 import { ApiError } from './error'
 import { loginBiometric } from './webauthn'
+import { toIsoDate } from './format'
 export { ApiError } from './error'
 export type { MetadataVerificationStatus } from '../wallet/registry'
 import {
@@ -290,7 +291,7 @@ export async function getScoreHistory(projectId: number): Promise<ScoreObservati
       const d = new Date(today)
       d.setDate(d.getDate() - i)
       return {
-        date: d.toISOString().split('T')[0],
+        date: toIsoDate(d),
         credit: Math.round(50 + ((i * 7 + projectId * 11) % 40)),
         green: Math.round(55 + ((i * 5 + projectId * 13) % 40)),
       }

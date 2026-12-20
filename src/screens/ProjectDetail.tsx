@@ -21,7 +21,13 @@ const Sparkline = memo(SparklineUnmemoized)
 import { formatScore } from '../lib/score'
 import { renderSanitizedProjectDescription } from '../lib/sanitizeHtml'
 import { getEffectiveYield } from '../lib/yieldAlerts'
-import { formatDecimal, formatMoney, formatSignedChange, PRICE_DECIMALS } from '../lib/format'
+import {
+  formatDecimal,
+  formatMoney,
+  formatMonthYear,
+  formatSignedChange,
+  PRICE_DECIMALS,
+} from '../lib/format'
 import { parseErrorCode } from '../lib/errorMessages'
 import { translateContractError } from '../lib/contractErrors'
 import { getExplorerUrl, isTransactionHash } from '../config/network'
@@ -847,14 +853,9 @@ const ScoreColumn = memo(function ScoreColumn({
   const t = useTranslations('ProjectDetail')
   const locale = useLocale()
   const values = useMemo(() => history.map((point) => point.value), [history])
-  const month = new Intl.DateTimeFormat(locale, {
-    year: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
   const observationDate = (point?: ScorePoint) =>
     point?.observedAt != null
-      ? month.format(point.observedAt)
+      ? formatMonthYear(point.observedAt, locale)
       : ((!live ? point?.date : undefined) ?? t('scoreDateUnknown'))
   const latest = t('lastScoreObservation', { date: observationDate(history.at(-1)) })
 

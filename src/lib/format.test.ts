@@ -1,6 +1,10 @@
 import { describe, it, expect } from '@/test/bun'
 import {
   formatDate,
+  formatLongDateTime,
+  formatMonthYear,
+  formatRelativeTime,
+  toIsoDate,
   formatDateTime,
   formatTime,
   formatSharePrice,
@@ -125,5 +129,30 @@ describe('formatSignedChange (#1070)', () => {
 
   it('accepts a different precision', () => {
     expect(formatSignedChange(1, 1.5, 1)).toBe('+0.5')
+  })
+})
+
+describe('centralised date helpers (#1294)', () => {
+  it('formatMonthYear renders month and year in UTC', () => {
+    expect(formatMonthYear(Date.UTC(2024, 11, 31, 23, 30), 'en-US')).toBe('Dec 2024')
+    expect(formatMonthYear(Date.UTC(2025, 0, 1, 0, 30), 'en-US')).toBe('Jan 2025')
+  })
+
+  it('formatLongDateTime renders a long date with 24-hour time in the given zone', () => {
+    const date = new Date(Date.UTC(2026, 7, 29, 0, 10))
+    expect(formatLongDateTime(date, 'en', 'UTC')).toBe('August 29, 2026 at 00:10')
+    expect(formatLongDateTime(date, 'fr', 'UTC')).toBe('29 août 2026 à 00:10')
+  })
+
+  it('formatRelativeTime picks seconds, minutes or hours', () => {
+    const now = 10_000_000
+    expect(formatRelativeTime(now, 'en', now)).toBe('1 sec. ago')
+    expect(formatRelativeTime(now - 5 * 60_000, 'en', now)).toBe('5 min. ago')
+    expect(formatRelativeTime(now - 3 * 3_600_000, 'en', now)).toBe('3 hr. ago')
+  })
+
+  it('toIsoDate returns the UTC calendar date', () => {
+    expect(toIsoDate(Date.UTC(2024, 11, 31, 23, 59))).toBe('2024-12-31')
+    expect(toIsoDate(new Date('2025-01-01T00:00:00Z'))).toBe('2025-01-01')
   })
 })
