@@ -10,6 +10,7 @@ import { selectProjects } from '../state/selectors'
 import { getProjectsPaginated, type ProjectSource } from '../lib/api'
 import { searchBondsByName } from '../lib/bondUtils'
 import { formatRelativeAge } from '../lib/format'
+import { useLoadMore } from '../hooks/useLoadMore'
 import { parseProjectSort, sortProjects, type ProjectSort } from '../lib/projectSort'
 
 /**
@@ -60,6 +61,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const filter = parseProjectTypeFilter(searchParams.get('type'))
   const sort = parseProjectSort(searchParams.get('sort'))
   const [searchTerm, setSearchTerm] = useState('')
+  const { visibleCount, showMore, reset: resetVisible } = useLoadMore(PAGE_SIZE)
 
   const loadInitialCatalog = useCallback((isCurrent: () => boolean = () => true) => {
     return getProjectsPaginated(1, 50)
@@ -100,7 +102,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   }, [initialProjects, loadInitialCatalog])
 
   const setFilterAndUrl = (next: ProjectType | 'All') => {
-    setVisibleCount(PAGE_SIZE)
+    resetVisible()
     setLoadMoreError(false)
     const params = new URLSearchParams(searchParams?.toString() ?? '')
     if (next === 'All') {
@@ -113,7 +115,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   }
 
   const setSortAndUrl = (next: ProjectSort) => {
-    setVisibleCount(PAGE_SIZE)
+    resetVisible()
     const params = new URLSearchParams(searchParams?.toString() ?? '')
     if (next === 'newest') {
       params.delete('sort')
@@ -128,7 +130,6 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const isDefaultView = filter === 'All' && !query
   const filteredByType = filter === 'All' ? projects : projects.filter((p) => p.type === filter)
   const shown = sortProjects(searchBondsByName(filteredByType, searchTerm), sort)
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const paged = shown.slice(0, visibleCount)
   const totalCount = isDefaultView ? Math.max(total, projects.length) : shown.length
   const remaining = isDefaultView
@@ -141,8 +142,8 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const nextChunk = Math.min(PAGE_SIZE, remaining > 0 ? remaining : PAGE_SIZE)
 
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE)
-  }, [filter, searchTerm, sort])
+    resetVisible()
+  }, [filter, searchTerm, sort, resetVisible])
 
   const handleLoadMore = async () => {
     const shouldFetch =
@@ -164,14 +165,14 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
         setPage(nextPage)
         setHasMore(res.hasMore)
         setTotal(res.total)
-        setVisibleCount((v) => v + PAGE_SIZE)
+        showMore()
       } catch {
         setLoadMoreError(true)
       } finally {
         setLoadingMore(false)
       }
     } else {
-      setVisibleCount((v) => v + PAGE_SIZE)
+      showMore()
     }
   }
 

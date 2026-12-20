@@ -3,11 +3,27 @@
 import { useTranslations } from 'next-intl'
 import type { RiskRating } from '../data'
 
-/** Green, amber and red tones for low, medium and high risk (#1206). */
+/**
+ * Green, amber and red tones for low, medium and high risk (#1206). Values are
+ * design tokens from `styles/tokens/colors.css` so the badge follows the theme
+ * (#1292).
+ */
 export const RATING_TONES: Record<RiskRating, { bg: string; color: string; border: string }> = {
-  low: { bg: 'rgba(34, 197, 94, 0.15)', color: '#166534', border: 'rgba(34, 197, 94, 0.45)' },
-  medium: { bg: 'rgba(234, 179, 8, 0.18)', color: '#854d0e', border: 'rgba(234, 179, 8, 0.5)' },
-  high: { bg: 'rgba(239, 68, 68, 0.15)', color: '#991b1b', border: 'rgba(239, 68, 68, 0.45)' },
+  low: {
+    bg: 'var(--rating-low-bg)',
+    color: 'var(--rating-low-fg)',
+    border: 'var(--rating-low-border)',
+  },
+  medium: {
+    bg: 'var(--rating-medium-bg)',
+    color: 'var(--rating-medium-fg)',
+    border: 'var(--rating-medium-border)',
+  },
+  high: {
+    bg: 'var(--rating-high-bg)',
+    color: 'var(--rating-high-fg)',
+    border: 'var(--rating-high-border)',
+  },
 }
 
 export function isRiskRating(value: unknown): value is RiskRating {
