@@ -7,7 +7,7 @@ import { BellIcon, BellActiveIcon } from './icons'
 import { useToast } from './Toast'
 import { YieldAlertModal } from './YieldAlertModal'
 import { useYieldAlerts } from '../alerts/YieldAlertProvider'
-import { type AlertOperator } from '../lib/yieldAlerts'
+import { isValidAlertThreshold, type AlertOperator } from '../lib/yieldAlerts'
 import { formatDecimal } from '../lib/format'
 
 /** Sentinel used when the editor is creating a new threshold. */
@@ -54,6 +54,8 @@ export function YieldAlertButton({
   }
 
   const handleSave = (threshold: number, operator: AlertOperator) => {
+    // Same rule the form uses; never persist an out-of-range threshold.
+    if (!isValidAlertThreshold(threshold)) return
     if (selectedAlert) {
       update(selectedAlert.id, threshold, operator)
       toast({
