@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import PropTypes from 'prop-types'
 import { ScoreGauge } from './ScoreGauge'
 import { PinIcon } from './icons'
-import { formatMoney } from '../lib/format'
+import { formatBasisPoints, formatMoney } from '../lib/format'
 import { RatingBadge, isRiskRating } from './RatingBadge'
 import type { RiskRating } from '../data'
 
@@ -45,6 +45,13 @@ export interface ProjectCardProps {
   action?: ReactNode
   /** Risk rating; a colour-coded badge is shown only when defined (#1206). */
   riskRating?: RiskRating
+  /**
+   * Coupon rate as stored by the contract, in basis points (`750` = 7.50 %).
+   * Shown as a percentage with two decimals; omitted when undefined (#1171).
+   */
+  couponRateBps?: number
+  /** Label for the coupon rate row; defaults to "Coupon". */
+  couponLabel?: string
 }
 
 export function ProjectCard({
@@ -64,8 +71,11 @@ export function ProjectCard({
   fundedAmount,
   action,
   riskRating,
+  couponRateBps,
+  couponLabel = 'Coupon',
 }: ProjectCardProps) {
   const [hover, setHover] = useState(false)
+  const couponRate = formatBasisPoints(couponRateBps)
   const resolvedVerifiedLabel = verifiedLabel ?? verifiedAgo
   const showProgress =
     typeof fundedAmount === 'number' && typeof fundingGoal === 'number' && fundingGoal > 0
@@ -164,6 +174,32 @@ export function ProjectCard({
             stroke={7}
           />
         </div>
+
+        {couponRate && (
+          <div
+            data-testid="bond-card-coupon"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+              marginBottom: 14,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-caption)',
+              color: 'var(--ink-60)',
+            }}
+          >
+            <span>{couponLabel}</span>
+            <span
+              style={{
+                fontFamily: 'var(--font-data)',
+                fontWeight: 'var(--font-weight-semibold)',
+                color: 'var(--ink)',
+              }}
+            >
+              {couponRate}
+            </span>
+          </div>
+        )}
 
         <div
           style={{
@@ -267,6 +303,8 @@ ProjectCard.propTypes = {
   fundedAmount: PropTypes.number,
   action: PropTypes.node,
   riskRating: PropTypes.oneOf(['low', 'medium', 'high']),
+  couponRateBps: PropTypes.number,
+  couponLabel: PropTypes.string,
 }
 
 /** Alias for ProjectCard (#309) */

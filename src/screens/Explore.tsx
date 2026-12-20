@@ -462,6 +462,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
                       fundingGoal={p.fundingGoal}
                       fundedAmount={p.fundedAmount}
                       riskRating={p.riskRating}
+                      couponRateBps={p.couponRateBps}
                       action={<WatchlistButton bondId={p.id} bondName={p.name} />}
                     />
                   )
