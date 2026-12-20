@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ProjectCard, Tag, WatchlistButton, DemoDataBadge } from '../components'
 import { ProjectCardSkeleton } from '../components/Skeleton'
@@ -39,6 +39,7 @@ const PAGE_SIZE = 12
 
 export function Explore({ onOpen, initialProjects, initialTotal, initialSource }: ExploreProps) {
   const t = useTranslations('Explore')
+  const locale = useLocale()
   const router = useRouter()
   const searchParams = useSearchParams()
   const [projects, setProjects] = useState<Project[]>(initialProjects ?? [])
@@ -444,7 +445,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
               ? Array.from({ length: 6 }, (_, i) => <ProjectCardSkeleton key={i} />)
               : paged.map((p) => {
                   const verifiedAge =
-                    typeof p.lastVerifiedAt === 'number' ? formatRelativeAge(p.lastVerifiedAt) : ''
+                    typeof p.lastVerifiedAt === 'number' ? formatRelativeAge(p.lastVerifiedAt, Date.now(), locale) : ''
                   const verifiedLabel = verifiedAge
                     ? t('cardVerifiedAgo', { ago: verifiedAge })
                     : undefined

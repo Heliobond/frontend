@@ -18,9 +18,17 @@ export function roundToCents(value: number): number {
  * Formats a number to a fixed number of decimals, rounding once with
  * {@link roundToDecimals} first so every caller displays the same rounded
  * value instead of re-rounding raw floating-point results independently (#369).
+ * Pass `appLocale` to use locale-aware decimal and grouping separators (#1184).
  */
-export function formatDecimal(value: number, decimals: number): string {
-  return roundToDecimals(value, decimals).toFixed(decimals)
+export function formatDecimal(value: number, decimals: number, appLocale?: string): string {
+  const rounded = roundToDecimals(value, decimals)
+  if (appLocale) {
+    return new Intl.NumberFormat(getLocaleCode(appLocale), {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(rounded)
+  }
+  return rounded.toFixed(decimals)
 }
 
 /** Decimal places shown for bond prices (% of par), on the detail screen and its chart alike. */
@@ -180,27 +188,33 @@ export function formatDateTime(value: DateInput, locale?: string): string {
 }
 
 /**
- * Formats a timestamp into a compact relative age string (e.g. "1m", "2h", "5d", "3mo", "1y").
- * Accepts timestamps in milliseconds (or seconds if < 1e10). Returns empty string if invalid.
+ * Formats a timestamp into a compact relative age string using locale-aware
+ * Intl.RelativeTimeFormat (#1183). Accepts timestamps in milliseconds (or seconds if
+ * < 1e10). Returns empty string if invalid.
  */
-export function formatRelativeAge(timestamp?: number | null, now: number = Date.now()): string {
+export function formatRelativeAge(
+  timestamp?: number | null,
+  now: number = Date.now(),
+  locale?: string,
+): string {
   if (typeof timestamp !== 'number' || !Number.isFinite(timestamp) || timestamp <= 0) {
     return ''
   }
   const ms = timestamp < 10_000_000_000 ? timestamp * 1000 : timestamp
   const diffMs = Math.max(0, now - ms)
   const seconds = Math.floor(diffMs / 1000)
-  if (seconds < 60) return '1m'
+  const rtf = new Intl.RelativeTimeFormat(locale ?? FALLBACK_LOCALE, { numeric: 'always', style: 'short' })
+  if (seconds < 60) return rtf.format(-Math.max(1, seconds), 'second')
   const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `${minutes}m`
+  if (minutes < 60) return rtf.format(-minutes, 'minute')
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h`
+  if (hours < 24) return rtf.format(-hours, 'hour')
   const days = Math.floor(hours / 24)
-  if (days < 30) return `${days}d`
+  if (days < 30) return rtf.format(-days, 'day')
   const months = Math.floor(days / 30)
-  if (months < 12) return `${months}mo`
+  if (months < 12) return rtf.format(-months, 'month')
   const years = Math.floor(days / 365)
-  return `${years}y`
+  return rtf.format(-years, 'year')
 }
 
 const ARABIC_INDIC_DIGITS: Record<string, string> = {
