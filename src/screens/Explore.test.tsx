@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from '@/test/bun'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@/test/render'
 import userEvent from '@testing-library/user-event'
 
 const mockReplace = vi.fn()
@@ -275,6 +276,24 @@ describe('Explore — pagination', () => {
     expect(
       screen.queryByRole('button', { name: 'Search remaining projects' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('focuses the search field with / without hijacking typing in editable fields', () => {
+    render(<Explore onOpen={vi.fn()} initialProjects={makeProjects(5)} />)
+    const search = screen.getByRole('searchbox')
+
+    fireEvent.keyDown(document, { key: '/' })
+    expect(search).toHaveFocus()
+
+    const otherInput = document.createElement('input')
+    document.body.append(otherInput)
+    otherInput.focus()
+    const slashEvent = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+    otherInput.dispatchEvent(slashEvent)
+
+    expect(slashEvent.defaultPrevented).toBe(false)
+    expect(otherInput).toHaveFocus()
+    otherInput.remove()
   })
 
   it('displays actual verification age on project cards and omits label when timestamp is missing (#1005)', async () => {

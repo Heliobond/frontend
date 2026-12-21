@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ProjectCard, Tag, WatchlistButton, DemoDataBadge } from '../components'
@@ -54,8 +54,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState(false)
   const [apiError, setApiError] = useState(false)
-  const [retryingLive, setRetryingLive] = useState(false)
-  const [dataSource, setDataSource] = useState<ProjectSource | undefined>(initialSource)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
@@ -63,8 +62,37 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const [searchTerm, setSearchTerm] = useState('')
   const { visibleCount, showMore, reset: resetVisible } = useLoadMore(PAGE_SIZE)
 
-  const loadInitialCatalog = useCallback((isCurrent: () => boolean = () => true) => {
-    return getProjectsPaginated(1, 50)
+  useEffect(() => {
+    const focusSearchOnSlash = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.key !== '/' ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      ) {
+        return
+      }
+
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]'))
+      ) {
+        return
+      }
+
+      event.preventDefault()
+      searchInputRef.current?.focus()
+    }
+
+    document.addEventListener('keydown', focusSearchOnSlash)
+    return () => document.removeEventListener('keydown', focusSearchOnSlash)
+  }, [])
+
+  useEffect(() => {
+    if (initialProjects !== undefined) return
+    getProjectsPaginated(1, 50)
       .then((res) => {
         if (!isCurrent()) return
         setProjects(res.projects)
@@ -275,6 +303,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
       >
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input
+            ref={searchInputRef}
             type="search"
             value={searchTerm}
             onChange={(event) => {
