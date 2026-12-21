@@ -30,6 +30,27 @@ export interface YieldAlert {
   updatedAt?: string
 }
 
+/** Inclusive bounds for an alert threshold, in percent (#1293). */
+export const MIN_ALERT_THRESHOLD = 0
+export const MAX_ALERT_THRESHOLD = 100
+
+/**
+ * Shared validation for the alert creation form (#1293). A threshold is valid
+ * when it is a finite percentage within [MIN_ALERT_THRESHOLD, MAX_ALERT_THRESHOLD].
+ */
+export function isValidAlertThreshold(value: number): boolean {
+  return Number.isFinite(value) && value >= MIN_ALERT_THRESHOLD && value <= MAX_ALERT_THRESHOLD
+}
+
+/**
+ * Parse the raw threshold input. Returns the number when it passes
+ * `isValidAlertThreshold`, otherwise `null`.
+ */
+export function parseAlertThreshold(raw: string): number | null {
+  const parsed = parseFloat(raw)
+  return isValidAlertThreshold(parsed) ? parsed : null
+}
+
 export interface TriggeredAlert {
   alert: YieldAlert
   currentYield: number

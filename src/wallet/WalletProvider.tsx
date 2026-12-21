@@ -288,7 +288,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setConnectionError(
         error instanceof Error && error.message === 'timeout'
           ? 'Connection timed out — please check your network and try again.'
-          : 'Could not connect to wallet — please try again.',
+          : error instanceof Error && /lock/i.test(error.message)
+            ? 'Please unlock your Freighter wallet and try again.'
+            : 'Could not connect to wallet — please try again.',
       )
     } finally {
       clearTimeout(timer)
