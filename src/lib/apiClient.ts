@@ -10,7 +10,7 @@
  * See `API_REFERENCE.md` for the endpoints and the auth model.
  */
 
-import { ApiError } from './error'
+import { ApiError, normalizeApiError } from './error'
 import { reportError } from './errorReporting'
 import { toIsoDate } from './format'
 
@@ -83,6 +83,26 @@ function normalizeHeaders(init?: HeadersInit): Record<string, string> {
   return Object.fromEntries(new Headers(init).entries())
 }
 
+async function apiErrorFromResponse(response: Response): Promise<ApiError> {
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch {
+    payload = undefined
+  }
+
+  const normalized = normalizeApiError(payload)
+  const status = response.status
+  return new ApiError({
+    status,
+    code: normalized.code === 'unknown_error' ? `HTTP_${status}` : normalized.code,
+    message: normalized.message === 'unknown_error' ? `HTTP ${status}` : normalized.message,
+    details: normalized.details,
+    retryable: normalized.retryable,
+    cause: normalized.cause,
+  })
+}
+
 /**
  * Performs a `GET` against a versioned endpoint and parses the JSON body.
  *
@@ -110,13 +130,7 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
       ...(isServer ? { next: { revalidate: 60 } } : {}),
     })
     if (!response.ok) {
-      // Carry the status on the error so callers can branch on it (404 → null)
-      // without re-parsing the message.
-      throw new ApiError({
-        status: response.status,
-        code: `HTTP_${response.status}`,
-        message: `HTTP ${response.status}`,
-      })
+      throw await apiErrorFromResponse(response)
     }
     return (await response.json()) as T
   } catch (error) {
