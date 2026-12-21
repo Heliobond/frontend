@@ -452,7 +452,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
                   cursor: loadingMore ? 'wait' : 'pointer',
                 }}
               >
-                {t(mode === 'more' ? 'loadMoreMode' : 'paginationMode')}
+                {mode === 'more' ? t('loadMoreMode') : t('paginationMode')}
               </button>
             ))}
           </div>
