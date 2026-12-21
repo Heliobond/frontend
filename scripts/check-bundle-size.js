@@ -17,6 +17,7 @@
  *   - Other routes:     180 KB default
  *
  * Framework bundle (shared):  ~150 KB gzipped
+ * Main bundle budget (shared chunks): 250 KB gzipped
  *
  * These budgets reflect the current state with optimizations.
  * Update when making significant dependency or lazy-loading changes.
@@ -27,6 +28,7 @@ const path = require('path')
 const zlib = require('zlib')
 
 // Per-route budgets in KB (gzipped)
+const MAIN_BUNDLE_BUDGET_KB = 250
 const ROUTE_BUDGETS = {
   '/': 350, // Landing with React Three Fiber
   '/explore': 220,
@@ -152,7 +154,12 @@ try {
     frameworkSize += getGzipSize(chunk)
   }
 
-  console.log(`\n  Framework chunks: ${formatBytes(frameworkSize)} KB gzipped`)
+  const mainBundleBudgetBytes = MAIN_BUNDLE_BUDGET_KB * 1024
+  let failed = frameworkSize > mainBundleBudgetBytes
+  const mainBundleStatus = failed ? '❌' : '✅'
+  console.log(
+    `\n  ${mainBundleStatus} Main bundle:     ${formatBytes(frameworkSize)} KB / ${MAIN_BUNDLE_BUDGET_KB} KB gzipped`,
+  )
   console.log(
     `  Total chunks:     ${allChunks.length} (${frameworkChunks.length} framework + ${appChunks.length} app)`,
   )
@@ -176,7 +183,6 @@ try {
 
   const commonRoutes = ['/', '/explore', '/deposit', '/withdraw', '/portfolio']
   const routes = []
-  let failed = false
 
   for (const route of commonRoutes) {
     // Estimate route-specific chunks by name matching
@@ -224,7 +230,7 @@ try {
   console.log('═'.repeat(70))
 
   if (failed) {
-    console.log('\n❌ FAILED: One or more routes exceed their budget.')
+    console.log('\n❌ FAILED: The main bundle or one or more routes exceed their budget.')
     console.log('\nTo fix:')
     console.log('  1. Check for duplicate dependencies in package.json')
     console.log('  2. Use dynamic imports for heavy components')
