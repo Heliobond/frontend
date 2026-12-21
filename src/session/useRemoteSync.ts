@@ -111,10 +111,7 @@ export function useRemoteSync<T>({
       writeQueue.current = write.catch(() => undefined)
       void write.catch(() => {
         if (pendingPut.current?.revision !== revision) return
-        if (
-          putRetryTimer.current !== null ||
-          putRetryCount.current >= PUT_RETRY_DELAYS_MS.length
-        )
+        if (putRetryTimer.current !== null || putRetryCount.current >= PUT_RETRY_DELAYS_MS.length)
           return
         const retryDelay = PUT_RETRY_DELAYS_MS[putRetryCount.current++]
         putRetryTimer.current = setTimeout(() => {

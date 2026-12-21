@@ -260,7 +260,10 @@ describe('signed transactions', () => {
       contract: CONTRACT_ID,
       method: 'deposit',
       argTypes: ['scvI128', 'scvI128'],
-      args: [1_255_000_000n, BigInt(Math.floor((125.5 / vault.SHARE_PRICE) * 0.995 * STELLAR_PRECISION))],
+      args: [
+        1_255_000_000n,
+        BigInt(Math.floor((125.5 / vault.SHARE_PRICE) * 0.995 * STELLAR_PRECISION)),
+      ],
     })
     // The simulated transaction is what gets signed and submitted.
     expect(sign).toHaveBeenCalledWith(simulatedTx().toXDR())
@@ -370,7 +373,10 @@ describe('signed transactions', () => {
         0,
         new xdr.ContractEventV0({
           topics: [nativeToScVal('withdraw_queued', { type: 'symbol' })],
-          data: nativeToScVal({ shares_burned: BigInt(STELLAR_PRECISION), usdc_owed: 5_000_000_000n }),
+          data: nativeToScVal({
+            shares_burned: BigInt(STELLAR_PRECISION),
+            usdc_owed: 5_000_000_000n,
+          }),
         }),
       ),
     })

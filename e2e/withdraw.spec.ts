@@ -2,12 +2,18 @@ import { test, expect } from '@playwright/test'
 import { seedDemoWallet } from './wallet-fixtures'
 
 test.describe('Withdraw flow — demo mode smoke test', () => {
-  test('walks amount → pending → success', async ({ page }) => {
+  test('walks amount → confirmation → pending → success', async ({ page }) => {
     await seedDemoWallet(page)
     await page.goto('/withdraw')
 
     await expect(page.getByRole('heading', { name: 'Withdraw from the pool' })).toBeVisible()
     await page.getByRole('textbox', { name: 'Amount' }).fill('150')
+    await page.getByRole('button', { name: /withdraw \$150/i }).click()
+    const confirmation = page.getByTestId('withdraw-confirm')
+    await expect(
+      confirmation.getByRole('heading', { name: 'Confirm your withdrawal' }),
+    ).toBeVisible()
+    await expect(confirmation).toContainText('150.00 USDC')
     await Promise.all([
       expect(
         page
@@ -15,7 +21,7 @@ test.describe('Withdraw flow — demo mode smoke test', () => {
           .getByRole('status')
           .filter({ hasText: 'Processing your withdrawal' }),
       ).toBeVisible(),
-      page.getByRole('button', { name: /withdraw \$150/i }).click(),
+      confirmation.getByRole('button', { name: 'Confirm and sign' }).click(),
     ])
     await expect(page.getByRole('heading', { name: 'Withdrawal settled' })).toBeVisible({
       timeout: 15_000,

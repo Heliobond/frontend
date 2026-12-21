@@ -6,13 +6,10 @@ const SECRET = 'portfolio-jwt-secret'
 const ADDRESS = 'GABC'
 
 function jwt(address = ADDRESS): string {
-  const encode = (value: object) =>
-    Buffer.from(JSON.stringify(value)).toString('base64url')
+  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
   const header = encode({ alg: 'HS256', typ: 'JWT' })
   const payload = encode({ address, exp: Math.floor(Date.now() / 1000) + 3600 })
-  const signature = createHmac('sha256', SECRET)
-    .update(`${header}.${payload}`)
-    .digest('base64url')
+  const signature = createHmac('sha256', SECRET).update(`${header}.${payload}`).digest('base64url')
   return `${header}.${payload}.${signature}`
 }
 

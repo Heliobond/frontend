@@ -329,7 +329,8 @@ export function buildFundProjectArgs(
   amount: number | bigint,
 ): [xdr.ScVal, xdr.ScVal] {
   validateProjectId(projectId)
-  const scaledAmount = typeof amount === 'bigint' ? amount : BigInt(Math.round(amount * STELLAR_PRECISION))
+  const scaledAmount =
+    typeof amount === 'bigint' ? amount : BigInt(Math.round(amount * STELLAR_PRECISION))
   return [nativeToScVal(projectId, { type: 'u32' }), nativeToScVal(scaledAmount, { type: 'i128' })]
 }
 
