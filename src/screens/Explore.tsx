@@ -60,6 +60,9 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
+  const [searchTerm, setSearchTerm] = useState(
+    decodeURIComponent(searchParams.get('q') ?? ''),
+  )
   const sort = parseProjectSort(searchParams.get('sort'))
   const [searchTerm, setSearchTerm] = useState('')
   const queryKey = `${filter}:${searchTerm}`
