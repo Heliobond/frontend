@@ -85,6 +85,29 @@ describe('usePortfolio (#821)', () => {
     expect(result.current.portfolio).toBeNull()
   })
 
+  it('reports a portfolio error and settles loading when the initial response fails', async () => {
+    vi.mocked(vault.fetchPortfolio).mockRejectedValue(new Error('HTTP 503'))
+
+    const { result } = renderHook(() => usePortfolio())
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.error).toBe('portfolioFailed')
+    expect(result.current.portfolio).toBeNull()
+  })
+
+  it('keeps the on-chain portfolio available when the activity response fails', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.test')
+    vi.mocked(vault.fetchPortfolio).mockResolvedValue(position(5))
+    vi.mocked(apiFetch).mockRejectedValue(new Error('HTTP 502'))
+
+    const { result } = renderHook(() => usePortfolio())
+    await waitFor(() => expect(apiFetch).toHaveBeenCalledWith(`/portfolio/${A}/activity`))
+
+    expect(result.current.loading).toBe(false)
+    expect(result.current.portfolio?.usdcValue).toBe(5)
+    expect(result.current.error).toBeNull()
+  })
+
   it.each([0, null])('uses dedicated yield %s when available', async (dedicated) => {
     vi.mocked(vault.fetchPortfolio).mockResolvedValue({ ...position(111), claimableYield: 12 })
     if (dedicated === null) {
