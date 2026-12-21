@@ -1,11 +1,16 @@
 {
   "Common": {
+    "demoData": "Demo data",
+    "creditScore": "Credit",
+    "greenScore": "Green",
+    "fundingProgress": "{percent} of {goal}",
     "copyAddress": "Copy {label}",
     "copied": "Copied",
     "viewInvestment": "View your investment",
     "viewOnExplorer": "View {label} on Stellar Expert"
   },
   "Nav": {
+    "menuLabel": "Menu",
     "explore": "Explore",
     "how": "How it works",
     "learn": "Learn",
@@ -220,6 +225,11 @@
     "loadMore": "Show {count} more",
     "searchMore": "Search remaining projects",
     "showingCount": "Showing {shown} of {total} projects",
+    "sortLabel": "Sort by",
+    "sortNewest": "Newest",
+    "sortYield": "Highest yield",
+    "sortClosing": "Closing soon",
+    "sortFunded": "Most funded",
     "filterLoadedNotice": "Covering the {loaded} projects loaded so far",
     "viewModeLabel": "Project list view",
     "loadMoreMode": "Show more",

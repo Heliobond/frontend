@@ -206,7 +206,18 @@
   padding: 8px 12px;
 }
 
+.hb-menu-anchor {
+  position: relative;
+}
+
+.hb-menu-anchor > [role='menu'] {
+  top: 48px;
+}
+
 .hb-mobile-menu-panel {
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   position: absolute;
   top: 60px;
   inset-inline: 16px;
@@ -221,7 +232,19 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Anchor either dropdown to the action row so RTL and wallet controls fit. */
+.hb-mobile-menu-actions .hb-menu-anchor {
+  position: static;
+}
+
+.hb-mobile-menu-actions [role='menu'] {
+  top: 100%;
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+}
+
 .hb-mobile-menu-actions {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;

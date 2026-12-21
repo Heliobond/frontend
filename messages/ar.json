@@ -1,5 +1,9 @@
 {
   "Common": {
+    "demoData": "بيانات تجريبية",
+    "creditScore": "الائتمان",
+    "greenScore": "البيئة",
+    "fundingProgress": "{percent} من {goal}",
     "copyAddress": "نسخ {label}",
     "copied": "تم النسخ",
     "viewInvestment": "عرض استثمارك",
@@ -13,6 +17,7 @@
     "yourReferralLink": "رابط الإحالة الخاص بك"
   },
   "Nav": {
+    "menuLabel": "القائمة",
     "explore": "استكشاف",
     "how": "كيف يعمل",
     "learn": "تعلم",
@@ -227,6 +232,11 @@
     "loadMore": "عرض {count} المزيد",
     "searchMore": "ابحث في المشاريع المتبقية",
     "showingCount": "عرض {shown} من {total} مشاريع",
+    "sortLabel": "ترتيب حسب",
+    "sortNewest": "الأحدث",
+    "sortYield": "الأعلى عائدًا",
+    "sortClosing": "تُغلق قريبًا",
+    "sortFunded": "الأكثر تمويلًا",
     "filterLoadedNotice": "تغطي المشاريع {loaded} التي تم تحميلها حتى الآن",
     "viewModeLabel": "عرض قائمة المشاريع",
     "loadMoreMode": "عرض المزيد",

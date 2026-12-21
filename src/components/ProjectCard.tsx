@@ -1,8 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import PropTypes from 'prop-types'
 import { ScoreGauge } from './ScoreGauge'
 import { PinIcon } from './icons'
-import { formatBasisPoints, formatMoney } from '../lib/format'
+import { formatBasisPoints, formatMoney, getLocaleCode } from '../lib/format'
 import { RatingBadge, isRiskRating } from './RatingBadge'
 import type { RiskRating } from '../data'
 
@@ -74,6 +75,8 @@ export function ProjectCard({
   couponRateBps,
   couponLabel = 'Coupon',
 }: ProjectCardProps) {
+  const t = useTranslations('Common')
+  const locale = useLocale()
   const [hover, setHover] = useState(false)
   const couponRate = formatBasisPoints(couponRateBps)
   const resolvedVerifiedLabel = verifiedLabel ?? verifiedAgo
@@ -81,15 +84,21 @@ export function ProjectCard({
     typeof fundedAmount === 'number' && typeof fundingGoal === 'number' && fundingGoal > 0
   const fundedPct = showProgress ? Math.min(100, Math.round((fundedAmount / fundingGoal) * 100)) : 0
 
+  const progressLabel = showProgress
+    ? t('fundingProgress', {
+        percent: new Intl.NumberFormat(getLocaleCode(locale), { style: 'percent' }).format(
+          fundedPct / 100,
+        ),
+        goal: formatMoney(fundingGoal, { appLocale: locale }),
+      })
+    : undefined
+
   return (
     <article
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      onClick={onOpen}
-      tabIndex={onOpen ? 0 : undefined}
-      role={onOpen ? 'button' : undefined}
-      onKeyDown={onOpen ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } : undefined}
       style={{
+        position: 'relative',
         background: 'var(--surface)',
         border: '1px solid var(--ink-12)',
         borderRadius: 'var(--radius-card)',
@@ -103,6 +112,23 @@ export function ProjectCard({
         ...style,
       }}
     >
+      {onOpen && (
+        <button
+          type="button"
+          aria-label={name}
+          onClick={onOpen}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 1,
+            border: 0,
+            borderRadius: 'inherit',
+            background: 'transparent',
+            cursor: 'pointer',
+            outlineOffset: -4,
+          }}
+        />
+      )}
       <div
         style={{
           height: 168,
@@ -129,7 +155,9 @@ export function ProjectCard({
           />
         )}
         {action && (
-          <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 1 }}>{action}</div>
+          <div style={{ position: 'absolute', top: 12, insetInlineEnd: 12, zIndex: 2 }}>
+            {action}
+          </div>
         )}
         <span
           style={{
@@ -181,14 +209,14 @@ export function ProjectCard({
           <ScoreGauge
             value={credit}
             unratedLabel={unratedScoreLabel}
-            label="Credit"
+            label={t('creditScore')}
             size={84}
             stroke={7}
           />
           <ScoreGauge
             value={green}
             unratedLabel={unratedScoreLabel}
-            label="Green"
+            label={t('greenScore')}
             size={84}
             stroke={7}
           />
@@ -257,7 +285,7 @@ export function ProjectCard({
                   aria-valuenow={fundedPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-label={`${fundedPct}% of ${formatMoney(fundingGoal!)}`}
+                  aria-label={progressLabel}
                   style={{
                     height: 6,
                     borderRadius: 'var(--radius-pill)',
@@ -282,7 +310,7 @@ export function ProjectCard({
                     marginTop: 4,
                   }}
                 >
-                  {fundedPct}% of {formatMoney(fundingGoal!)}
+                  {progressLabel}
                 </div>
               </div>
             )}

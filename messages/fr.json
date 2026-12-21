@@ -1,11 +1,16 @@
 {
   "Common": {
+    "demoData": "Données de démonstration",
+    "creditScore": "Crédit",
+    "greenScore": "Écologie",
+    "fundingProgress": "{percent} sur {goal}",
     "copyAddress": "Copier {label}",
     "copied": "Copié",
     "viewInvestment": "Voir votre investissement",
     "viewOnExplorer": "Voir {label} sur Stellar Expert"
   },
   "Nav": {
+    "menuLabel": "Navigation",
     "explore": "Explorer",
     "how": "Comment ça marche",
     "learn": "Comprendre",
@@ -220,6 +225,11 @@
     "loadMore": "Afficher {count} de plus",
     "searchMore": "Rechercher dans les projets restants",
     "showingCount": "{shown} projets sur {total} affichés",
+    "sortLabel": "Trier par",
+    "sortNewest": "Plus récents",
+    "sortYield": "Rendement le plus élevé",
+    "sortClosing": "Bientôt clôturés",
+    "sortFunded": "Les plus financés",
     "filterLoadedNotice": "Couvre les {loaded} projets chargés jusqu'à présent",
     "viewModeLabel": "Affichage des projets",
     "loadMoreMode": "Afficher plus",

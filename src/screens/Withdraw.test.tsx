@@ -143,6 +143,7 @@ await vi.mockModule(import.meta.resolve('../components'), async () => {
             'Max',
           ),
       ),
+    PRIMARY_CTA_SIZE: (await import('../components/Button')).PRIMARY_CTA_SIZE,
     Button: ({
       children,
       disabled,

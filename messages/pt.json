@@ -1,11 +1,16 @@
 {
   "Common": {
+    "demoData": "Dados de demonstração",
+    "creditScore": "Crédito",
+    "greenScore": "Verde",
+    "fundingProgress": "{percent} de {goal}",
     "copied": "Copiado para a área de transferência",
     "copyAddress": "Copiar {label}",
     "viewInvestment": "Ver seu investimento",
     "viewOnExplorer": "Ver {label} no Stellar Expert"
   },
   "Nav": {
+    "menuLabel": "Navegação",
     "explore": "Explorar",
     "portfolio": "Portfólio",
     "watchlist": "Favoritos",
@@ -209,7 +214,7 @@
     "sub": "Todos os projetos que o pool financia, com notas verificadas pelo oráculo. Explore livremente — conectar a carteira vem depois.",
     "searchLabel": "Buscar projetos",
     "filterAll": "Todos",
-    "filterSolar": "Solar",
+    "filterSolar": "Energia solar",
     "filterWind": "Eólica",
     "filterHydro": "Hidráulica",
     "countSorted": "{count} projetos",
@@ -220,6 +225,11 @@
     "loadMore": "Mostrar mais {count}",
     "searchMore": "Buscar nos projetos restantes",
     "showingCount": "Mostrando {shown} de {total} projetos",
+    "sortLabel": "Ordenar por",
+    "sortNewest": "Mais recentes",
+    "sortYield": "Maior rendimento",
+    "sortClosing": "Encerrando em breve",
+    "sortFunded": "Mais financiados",
     "filterLoadedNotice": "Cobrindo os {loaded} projetos carregados até agora",
     "viewModeLabel": "Visualização dos projetos",
     "loadMoreMode": "Mostrar mais",

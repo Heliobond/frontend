@@ -37,9 +37,9 @@ describe('i18n English fallback', () => {
     expect(warn).toHaveBeenCalled()
   })
 
-  it('returns the dotted path only when English has no copy either', () => {
+  it('returns empty text when English has no copy either', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    expect(getMessageFallback({ namespace: 'Nope', key: 'missing' })).toBe('Nope.missing')
-    expect(getMessageFallback({ key: 'alsoMissing' })).toBe('alsoMissing')
+    expect(getMessageFallback({ namespace: 'Nope', key: 'missing' })).toBe('')
+    expect(getMessageFallback({ key: 'alsoMissing' })).toBe('')
   })
 })
