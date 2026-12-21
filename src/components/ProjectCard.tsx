@@ -104,11 +104,27 @@ export function ProjectCard({
         style={{
           height: 168,
           background: image
-            ? `center/cover no-repeat url(${image})`
+            ? undefined
             : 'radial-gradient(120% 120% at 70% 10%, var(--solar-24), var(--ink-06))',
           position: 'relative',
+          overflow: 'hidden',
         }}
       >
+        {image && (
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          />
+        )}
         {action && (
           <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 1 }}>{action}</div>
         )}

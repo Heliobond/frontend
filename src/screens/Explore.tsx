@@ -1,5 +1,6 @@
 'use client'
 
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
@@ -172,8 +173,18 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
     router.replace(queryStr ? `/explore?${queryStr}` : '/explore', { scroll: false })
   }
 
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const query = searchTerm.trim().toLowerCase()
   const isDefaultView = filter === 'All' && !query
+  const filteredByType = useMemo(
+    () => (filter === 'All' ? projects : projects.filter((p) => p.type === filter)),
+    [filter, projects],
+  )
+  const shown = useMemo(
+    () => sortProjects(searchBondsByName(filteredByType, searchTerm), sort),
+    [filteredByType, searchTerm, sort],
+  )
+  const paged = useMemo(() => shown.slice(0, visibleCount), [shown, visibleCount])
   const filteredByType = filter === 'All' ? projects : projects.filter((p) => p.type === filter)
   const shown = sortProjects(searchBondsByName(filteredByType, searchTerm), sort)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)

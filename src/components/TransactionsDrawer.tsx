@@ -1,5 +1,7 @@
 'use client'
 
+import { useRef, useState } from 'react'
+import { getVirtualRange } from '../lib/virtualRange'
 import { useRef } from 'react'
 import { useVisibleNow } from '../hooks/useVisibleNow'
 import { useLocale, useTranslations } from 'next-intl'
@@ -17,6 +19,9 @@ const DIALOG_LAYER = 1000
 /** Rows rendered per page; "Load more" reveals the next page (#1207). */
 export const TRANSACTIONS_PAGE_SIZE = 20
 
+/** Estimated row height (px) used by the virtual list; includes the 16 px gap. */
+const ROW_HEIGHT_EST = 128
+
 export interface TransactionsDrawerProps {
   open: boolean
   onClose: () => void
@@ -27,12 +32,25 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
   const { transactions, pendingCount, clearCompleted } = useTransactions()
 
   const panel = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [scrollTop, setScrollTop] = useState(0)
+  const [viewportHeight, setViewportHeight] = useState(600)
   const { visibleCount, showMore } = useLoadMore(TRANSACTIONS_PAGE_SIZE)
   useFocusTrap(open, panel, undefined, onClose, DIALOG_LAYER)
   if (!open) return null
 
-  const visible = transactions.slice(0, visibleCount)
-  const remaining = transactions.length - visible.length
+  const handleScroll = () => {
+    const el = scrollRef.current
+    if (!el) return
+    setScrollTop(el.scrollTop)
+    setViewportHeight(el.clientHeight)
+  }
+
+  const virtualRange =
+    transactions.length > 0
+      ? getVirtualRange(transactions.length, scrollTop, viewportHeight, ROW_HEIGHT_EST, 3)
+      : null
+  const visible = virtualRange ? transactions.slice(virtualRange.start, virtualRange.end) : []
 
   return (
     <div
@@ -130,6 +148,8 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
 
         {/* Content List */}
         <div
+          ref={scrollRef}
+          onScroll={handleScroll}
           style={{
             flex: 1,
             overflowY: 'auto',
@@ -147,11 +167,16 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
               description={t('emptySub')}
               action={{ label: t('emptyCta'), href: '/deposit', onClick: onClose }}
             />
-          ) : (
+          ) : virtualRange ? (
             <>
+              {virtualRange.topPadding > 0 && (
+                <div style={{ height: virtualRange.topPadding, flexShrink: 0 }} />
+              )}
               {visible.map((tx) => (
                 <TransactionRow key={tx.hash} item={tx} />
               ))}
+              {virtualRange.bottomPadding > 0 && (
+                <div style={{ height: virtualRange.bottomPadding, flexShrink: 0 }} />
               {remaining > 0 && (
                 <button
                   type="button"
@@ -174,7 +199,7 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
                 </button>
               )}
             </>
-          )}
+          ) : null}
         </div>
 
         {/* Footer */}
