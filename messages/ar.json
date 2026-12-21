@@ -228,11 +228,14 @@
     "searchMore": "ابحث في المشاريع المتبقية",
     "showingCount": "عرض {shown} من {total} مشاريع",
     "filterLoadedNotice": "تغطي المشاريع {loaded} التي تم تحميلها حتى الآن",
-    "sortLabel": "ترتيب حسب",
-    "sortNewest": "الأحدث",
-    "sortYield": "الأعلى عائدًا",
-    "sortClosing": "تُغلق قريبًا",
-    "sortFunded": "الأكثر تمويلًا"
+    "viewModeLabel": "عرض قائمة المشاريع",
+    "loadMoreMode": "عرض المزيد",
+    "paginationMode": "الصفحات",
+    "paginationLabel": "صفحات المشاريع",
+    "previousPage": "السابق",
+    "nextPage": "التالي",
+    "pageNumber": "الصفحة {page}",
+    "showingRange": "عرض {start}–{end} من {total} مشاريع"
   },
   "Watchlist": {
     "title": "قائمة المتابعة الخاصة بك",

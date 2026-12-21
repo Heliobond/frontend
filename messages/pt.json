@@ -221,11 +221,14 @@
     "searchMore": "Buscar nos projetos restantes",
     "showingCount": "Mostrando {shown} de {total} projetos",
     "filterLoadedNotice": "Cobrindo os {loaded} projetos carregados até agora",
-    "sortLabel": "Ordenar por",
-    "sortNewest": "Mais recentes",
-    "sortYield": "Maior rendimento",
-    "sortClosing": "Encerrando em breve",
-    "sortFunded": "Mais financiados"
+    "viewModeLabel": "Visualização dos projetos",
+    "loadMoreMode": "Mostrar mais",
+    "paginationMode": "Páginas",
+    "paginationLabel": "Páginas de projetos",
+    "previousPage": "Anterior",
+    "nextPage": "Próxima",
+    "pageNumber": "Página {page}",
+    "showingRange": "Mostrando {start}–{end} de {total} projetos"
   },
   "Watchlist": {
     "title": "Projetos Salvos",
