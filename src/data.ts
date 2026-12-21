@@ -52,6 +52,11 @@ export interface Project {
   priceHistory: PricePoint[]
   /** Optional risk rating from the registry; omitted when not yet assessed. */
   riskRating?: RiskRating
+  /**
+   * Coupon rate in basis points, as the contract stores it (`750` = 7.50 %).
+   * Optional until a data source supplies it; format with `formatBasisPoints`.
+   */
+  couponRateBps?: number
 }
 
 export interface Activity {

@@ -101,7 +101,7 @@
       "kindClaim": "Reclamar",
       "kindClaimYield": "Reclamar rendimiento",
       "emptySub": "Aquí aparecerán tus depósitos, retiros y reclamaciones.",
-      "emptyCta": "Hacer un depósito"
+      "emptyCta": "Hacer un depósito",
       "loadMore": "Cargar {count} más"
     },
     "Toast": {
@@ -116,6 +116,7 @@
       "low": "Riesgo bajo",
       "medium": "Riesgo medio",
       "high": "Riesgo alto"
+    },
     "SectionError": {
       "message": "No se pudo mostrar {section} en este momento.",
       "retry": "Reintentar"
@@ -220,11 +221,14 @@
     "searchMore": "Buscar en los proyectos restantes",
     "showingCount": "Mostrando {shown} de {total} proyectos",
     "filterLoadedNotice": "Cubriendo los {loaded} proyectos cargados hasta ahora",
-    "sortLabel": "Ordenar por",
-    "sortNewest": "Más recientes",
-    "sortYield": "Mayor rendimiento",
-    "sortClosing": "Cierran pronto",
-    "sortFunded": "Más financiados"
+    "viewModeLabel": "Vista de proyectos",
+    "loadMoreMode": "Mostrar más",
+    "paginationMode": "Páginas",
+    "paginationLabel": "Páginas de proyectos",
+    "previousPage": "Anterior",
+    "nextPage": "Siguiente",
+    "pageNumber": "Página {page}",
+    "showingRange": "Mostrando {start}–{end} de {total} proyectos"
   },
   "Watchlist": {
     "title": "Tu lista de seguimiento",
@@ -802,6 +806,7 @@
     "newAlert": "Nueva alerta",
     "conditionLabel": "Avisar cuando la rentabilidad vaya",
     "thresholdLabel": "Umbral",
+    "thresholdError": "Introduce un umbral entre 0 y 100%.",
     "operatorAbove": "por encima de",
     "operatorBelow": "por debajo de",
     "previewText": "Avísame cuando la rentabilidad de {name} esté {direction} {threshold}%",

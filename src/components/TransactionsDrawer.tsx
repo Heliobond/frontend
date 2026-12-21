@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { getVirtualRange } from '../lib/virtualRange'
+import { useRef } from 'react'
 import { useVisibleNow } from '../hooks/useVisibleNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { AddressChip } from './AddressChip'
@@ -10,6 +11,8 @@ import { StatusBadge } from './StatusBadge'
 import { useTransactions, type TransactionItem } from '../wallet/TransactionsProvider'
 import { getExplorerTxUrl } from '../config/network'
 import { useFocusTrap } from '../hooks/useFocusTrap'
+import { formatRelativeTime } from '../lib/format'
+import { useLoadMore } from '../hooks/useLoadMore'
 
 const DIALOG_LAYER = 1000
 
@@ -32,6 +35,7 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrollTop, setScrollTop] = useState(0)
   const [viewportHeight, setViewportHeight] = useState(600)
+  const { visibleCount, showMore } = useLoadMore(TRANSACTIONS_PAGE_SIZE)
   useFocusTrap(open, panel, undefined, onClose, DIALOG_LAYER)
   if (!open) return null
 
@@ -173,6 +177,26 @@ export function TransactionsDrawer({ open, onClose }: TransactionsDrawerProps) {
               ))}
               {virtualRange.bottomPadding > 0 && (
                 <div style={{ height: virtualRange.bottomPadding, flexShrink: 0 }} />
+              {remaining > 0 && (
+                <button
+                  type="button"
+                  onClick={showMore}
+                  style={{
+                    alignSelf: 'center',
+                    height: 40,
+                    padding: '0 20px',
+                    borderRadius: 'var(--radius-pill)',
+                    border: '1px solid var(--ink-12)',
+                    background: 'var(--surface)',
+                    color: 'var(--ink)',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'var(--type-small)',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t('loadMore', { count: Math.min(remaining, TRANSACTIONS_PAGE_SIZE) })}
+                </button>
               )}
             </>
           ) : null}
@@ -214,7 +238,7 @@ function TransactionRow({ item }: { item: TransactionItem }) {
   const t = useTranslations('Components.TransactionsDrawer')
   const locale = useLocale()
   const now = useVisibleNow('seconds')
-  const timeAgo = formatTimeAgo(item.submittedAt, locale, now)
+  const timeAgo = formatRelativeTime(item.submittedAt, locale, now)
 
   return (
     <div
@@ -297,14 +321,4 @@ function TransactionRow({ item }: { item: TransactionItem }) {
       )}
     </div>
   )
-}
-
-function formatTimeAgo(timestamp: number, locale: string, now: number): string {
-  const seconds = Math.floor((now - timestamp) / 1000)
-  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'always', style: 'short' })
-  if (seconds < 60) return formatter.format(-Math.max(1, seconds), 'second')
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return formatter.format(-minutes, 'minute')
-  const hours = Math.floor(minutes / 60)
-  return formatter.format(-hours, 'hour')
 }
