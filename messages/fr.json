@@ -806,6 +806,7 @@
     "newAlert": "Nouvelle alerte",
     "conditionLabel": "Alerter quand le rendement va",
     "thresholdLabel": "Seuil",
+    "thresholdError": "Saisissez un seuil entre 0 et 100 %.",
     "operatorAbove": "au-dessus de",
     "operatorBelow": "en dessous de",
     "previewText": "Prévenez-moi quand le rendement de {name} va {direction} {threshold} %",

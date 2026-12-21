@@ -806,6 +806,7 @@
     "newAlert": "Novo alerta",
     "conditionLabel": "Alertar quando o rendimento for",
     "thresholdLabel": "Limite",
+    "thresholdError": "Insira um limite entre 0 e 100%.",
     "operatorAbove": "acima de",
     "operatorBelow": "abaixo de",
     "previewText": "Avise-me quando o rendimento de {name} for {direction} {threshold}%",

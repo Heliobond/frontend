@@ -813,6 +813,7 @@
     "newAlert": "New alert",
     "conditionLabel": "Alert when yield goes",
     "thresholdLabel": "Threshold",
+    "thresholdError": "Enter a threshold between 0 and 100%.",
     "operatorAbove": "Above",
     "operatorBelow": "Below",
     "previewText": "Alert me when {name} yield goes {direction} {threshold}%",

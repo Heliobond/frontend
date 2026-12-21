@@ -92,6 +92,10 @@ export function YieldAlertModal({
   const validThreshold = parseAlertThreshold(threshold)
   const isValid = validThreshold !== null
 
+  const parsedThreshold = parseFloat(threshold)
+  const isValid = !Number.isNaN(parsedThreshold) && parsedThreshold >= 0 && parsedThreshold <= 100
+  const isOutOfRange =
+    !Number.isNaN(parsedThreshold) && (parsedThreshold < 0 || parsedThreshold > 100)
   const handleSave = useCallback(() => {
     if (validThreshold === null) return
     onSave(validThreshold, operator)
@@ -259,16 +263,49 @@ export function YieldAlertModal({
             </div>
           )}
 
-          {/* Body */}
-          <div style={{ padding: '16px 24px 24px' }}>
-            {/* Bond name + current yield */}
-            <div
+          {/* Threshold input */}
+          <label
+            htmlFor="yield-alert-threshold"
+            style={{
+              display: 'block',
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-eyebrow)',
+              fontWeight: 600,
+              color: 'var(--ink-60)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              marginBottom: 8,
+            }}
+          >
+            {t('thresholdLabel')}
+          </label>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              marginBottom: 16,
+            }}
+          >
+            <input
+              ref={firstInputRef}
+              id="yield-alert-threshold"
+              type="number"
+              min={0}
+              max={100}
+              step={0.1}
+              value={threshold}
+              onChange={(e) => setThreshold(e.target.value)}
+              aria-invalid={!isValid}
+              aria-describedby={isOutOfRange ? 'yield-alert-threshold-error' : undefined}
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                padding: '12px 16px',
-                background: 'var(--ink-06)',
+                flex: 1,
+                fontFamily: 'var(--font-data)',
+                fontSize: 'var(--type-body-lg)',
+                fontWeight: 600,
+                color: 'var(--ink)',
+                background: 'var(--surface)',
+                border: `1px solid ${isOutOfRange ? 'var(--ember)' : 'var(--ink-12)'}`,
                 borderRadius: 'var(--radius-input)',
                 marginBottom: 20,
               }}
@@ -309,8 +346,27 @@ export function YieldAlertModal({
                 marginBottom: 8,
               }}
             >
-              {t('conditionLabel')}
-            </label>
+              %
+            </span>
+          </div>
+
+          {isOutOfRange && (
+            <p
+              id="yield-alert-threshold-error"
+              role="alert"
+              style={{
+                margin: '-8px 0 16px',
+                color: 'var(--ember)',
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--type-small)',
+              }}
+            >
+              {t('thresholdError')}
+            </p>
+          )}
+
+          {/* Preview */}
+          {isValid && (
             <div
               role="radiogroup"
               aria-label={t('conditionLabel')}

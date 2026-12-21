@@ -806,6 +806,7 @@
     "newAlert": "Nueva alerta",
     "conditionLabel": "Avisar cuando la rentabilidad vaya",
     "thresholdLabel": "Umbral",
+    "thresholdError": "Introduce un umbral entre 0 y 100%.",
     "operatorAbove": "por encima de",
     "operatorBelow": "por debajo de",
     "previewText": "Avísame cuando la rentabilidad de {name} esté {direction} {threshold}%",
