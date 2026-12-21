@@ -1,41 +1,92 @@
-# Heliobond — investor app
+# Heliobond frontend
 
-> Sunlight made financial. The investor frontend for **Heliobond**, a green-bond
-> pool on Stellar that opens green investing to everyone — from a €5 first-timer
-> to a €5M institution.
+Heliobond is a web app for a pooled green-bond vault on Stellar. Investors
+deposit USDC into the pool and can explore the projects it funds. Choosing a
+project opens its details. Deposits go to the pool as a whole.
 
-A faithful, production-grade implementation of the **Heliobond Design System**
-handoff. The investor click-through —
+![Heliobond landing page in light mode showing the investment options, solar visualization and pool metrics](docs/landing-page.png)
 
+The app also includes a creator workspace and an admin console for registry,
+oracle and vault operations. See the [route guide](#routes),
+[architecture](ARCHITECTURE.md) and [security guide](SECURITY.md).
+
+## Run
+
+Use Node.js 22 or newer ([.nvmrc](.nvmrc) selects 22) and
+[Bun](https://bun.sh) 1.4.5, the version pinned in [package.json](package.json).
+From the repository root, run these commands in a fresh checkout.
+
+```bash
+bun install --frozen-lockfile
+bun run dev
 ```
-landing → connect → explore → project detail → deposit → portfolio → withdraw
+
+Open [Explore](http://localhost:3000/explore) to browse the bundled catalog.
+For a simulated investment, open [Connect](http://localhost:3000/connect),
+choose **Try the demo**, then visit [Deposit](http://localhost:3000/deposit).
+Check the position in [Portfolio](http://localhost:3000/portfolio) and try
+[Withdraw](http://localhost:3000/withdraw). Review the amount, estimated fee
+and destination before choosing **Confirm and sign**.
+
+The demo needs no wallet extension, API credentials or `.env.local`. Leave
+backend URLs, keys and contract IDs unset for this walkthrough. The sample
+environment points to a local backend. See [Local environment](#local-environment)
+before copying it.
+
+## Verify changes
+
+```bash
+bun run typecheck
+bun run lint
+bun run format:check
+node scripts/check-unused-keys.mjs
+bun run test
 ```
 
-— plus the **creator space**, the internal **admin / oracle console**, real
-**Stellar wallet** connection, a first-class **dark theme**, **five-language**
-i18n, and the live WebGL **Helio**. It honours the brand's _warm · lucid · alive_
-brief: a two-color world (deep-pine ink on morning-air canvas) plus one solar
-accent, Cabinet Grotesk / Hanken Grotesk / Spline Sans Mono type.
+Use `bun run test:coverage` to run the unit suite with the
+[CI coverage thresholds](docs/COVERAGE_POLICY.md). For a production smoke test,
+stop the development server, run `bun run build`, then `bun run start`.
 
-[ARCHITECTURE.md](ARCHITECTURE.md) maps every surface to the Soroban contracts
-it touches, and [SECURITY.md](SECURITY.md) covers CSP, telemetry and sign-in.
+### Browser tests
+
+Install Chromium once with `bunx playwright install chromium`. Stop any app
+already running on port 3000 so Playwright can start its own development
+server with the test wallet enabled.
+
+```bash
+bun run test:e2e --project=chromium
+bunx playwright test --project=chromium e2e/mobile-navigation.spec.ts
+bun run test:e2e:production
+```
+
+The second command runs just the mobile suite, including Arabic RTL, dark
+mode and the watchlist-to-alert flow. The production command checks security
+headers on port 3200. For the separate on-chain journey, follow the
+[local network setup](CONTRIBUTING.md#local-devnet-setup) before
+running `bun run test:e2e:chain`.
+
+### Reproduce the CI browser run
+
+These commands use a dedicated test build on port 3001. Stop any local
+backend using that port first. Never deploy this build. Rebuild without the
+test-wallet flag for deployment.
+
+```bash
+NEXT_PUBLIC_E2E_TEST_WALLET=true bun run build
+E2E_PRODUCTION_SERVER=true bunx playwright test --project=chromium --fully-parallel --workers=2
+```
 
 ## Stack
 
-- **Next.js 16 (App Router) + React 19 + TypeScript** (strict). Each screen is a
-  real route → per-route code splitting, real URLs, SSR-ready shells.
-- **bun** package manager / runner.
-- **@creit.tech/stellar-wallets-kit** — multi-wallet connection (Freighter, xBull,
-  Albedo, Lobstr, Hana, WalletConnect) on testnet.
-- **three + @react-three/fiber + @react-three/drei** — the live Helio (WebGL/R3F).
-- **next-intl** — English, French, Spanish, Arabic (RTL) and Portuguese, selected
-  by cookie rather than a `[locale]` URL segment, so routes are unchanged.
-- Design tokens are plain CSS custom properties (verbatim from the handoff);
-  components reference them via `var(--token)`, so light/dark is a pure token swap. See the [Design Tokens & Brand Guide](src/styles/tokens/README.md) for details.
+- Next.js 16 App Router, React 19 and strict TypeScript
+- Bun for package installation, scripts and unit tests
+- Stellar Wallets Kit for wallet connections and the Stellar SDK for Soroban
+- Three.js, React Three Fiber and Drei for the Helio visualization
+- next-intl for English, French, Spanish, Arabic (RTL) and Portuguese
 
 ## Design Tokens Quick Reference
 
-The app’s source of truth is the CSS token layer in `src/styles/tokens/`:
+The shared CSS variables live in `src/styles/tokens/`.
 
 - Colors: `--ink`, `--canvas`, `--surface`, `--solar`, `--growth`, `--ember`, plus the semantic text / border aliases.
 - Typography: `--font-display`, `--font-body`, `--font-data`, and the type ladder (`--type-display-xl`, `--type-h3`, `--type-body`, `--type-small`, etc.).
@@ -45,6 +96,10 @@ The app’s source of truth is the CSS token layer in `src/styles/tokens/`:
 For the full token table and rules, see [src/styles/tokens/README.md](src/styles/tokens/README.md).
 
 ## Preview gallery
+
+The SVGs below illustrate the landing, deposit and admin screens. The
+[mobile screenshots](docs/mobile-qa) show the Arabic yield alert dialog in
+light and dark mode.
 
 <p align="center">
   <img src="public/screenshots/landing-light.svg" alt="Landing page in light mode" width="420" height="280" />
@@ -61,72 +116,45 @@ For the full token table and rules, see [src/styles/tokens/README.md](src/styles
   <img src="public/screenshots/admin-dark.svg" alt="Admin console in dark mode" width="420" height="280" />
 </p>
 
-## Run
-
-Prerequisites: [**bun**](https://bun.sh) **1.4.5** (the package manager / runner) and Node 22+ (see `.nvmrc`).
-
-```bash
-bun install
-bun run dev        # http://localhost:3000 (Turbopack)
-bun run build      # next build
-bun run start      # serve the production build
-bun run typecheck  # tsc --noEmit
-```
-
 ## Local environment
 
-Copy `.env.example` to `.env.local` before running against a backend or Soroban
-vault:
+For backend or contract development, start with the settings you need from
+[.env.example](.env.example). If you have no local file yet, copy the template.
 
 ```bash
-cp .env.example .env.local
+cp -n .env.example .env.local
 ```
 
-The app runs without a `.env.local` file and falls back to bundled demo data. Set
-only the values needed for the mode you are testing.
-
-| Variable                           | Required? | Default / fallback                          | Purpose                                                                                                              |
-| ---------------------------------- | --------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_API_URL`              | No        | Demo fixture data                           | Backend API base URL, for example `http://localhost:3001`.                                                           |
-| `NEXT_PUBLIC_STELLAR_NETWORK`      | No        | `testnet`                                   | Stellar network for wallet and Soroban helpers. Accepted values: `testnet` or `public`; any other value is rejected. |
-| `NEXT_PUBLIC_VAULT_CONTRACT_ID`    | No        | Demo vault mode                             | Soroban vault contract ID for live vault reads and transactions.                                                     |
-| `NEXT_PUBLIC_REGISTRY_CONTRACT_ID` | No        | Fixtures for the project list               | Soroban `ProjectRegistry` ID, for live project and score-history reads.                                              |
-| `NEXT_PUBLIC_ADMIN_ADDRESS`        | No        | Deployer address of the configured contract | Address allowed to use the admin / oracle console.                                                                   |
-| `NEXT_PUBLIC_SOROBAN_RPC_URL`      | No        | Network-specific Stellar RPC URL            | Override the Soroban RPC endpoint.                                                                                   |
-| `NEXT_PUBLIC_HORIZON_URL`          | No        | Network-specific Horizon URL                | Override the Horizon endpoint used for transaction account loading.                                                  |
-
-The app uses demo fixtures when no backend URL or API key is configured. Every
-other variable, with its scope and production requirements, is listed under
-[Deployment environment variables](#deployment-environment-variables); see also
-`.env.example` and [SECURITY.md](SECURITY.md). For backend configuration, see the backend
-repository's `.env.example`.
+- **Backend** — The template sets both API URLs to `http://localhost:3001`.
+  Set `HELIOBOND_API_URL` and the server-only `HELIOBOND_API_KEY` for
+  authenticated backend calls. Set `NEXT_PUBLIC_API_URL` for browser-facing
+  endpoints. To return to fixtures, remove both URLs and the key, and unset
+  the registry ID.
+- **Stellar** — The default network is `testnet`. Set
+  `NEXT_PUBLIC_REGISTRY_CONTRACT_ID` for the project registry. For the vault,
+  configure `NEXT_PUBLIC_VAULT_CONTRACT_ID` and `NEXT_PUBLIC_USDC_SAC_ID`.
+  Use contract IDs, wallet, RPC and Horizon endpoints for the same network.
+- **Secrets** — Keep credentials in server-only variables. Restart the dev
+  server after editing local settings. Rebuild deployed clients after changing
+  public variables.
 
 ## What runs where
 
-New contributors get this wrong most often, so it is worth being explicit. Every
-data path in the app falls back rather than failing, and the fallback is visible
-in the UI as a "Demo data" badge.
+A demo project list does not tell you whether vault transactions are simulated.
+Check the configuration for each feature before signing.
 
-- **On-chain, no env var needed:** wallet connection and message signing
-  (Stellar Wallets Kit), network and Horizon health checks.
-- **On-chain when the contract ID is set:** vault reads
-  (`share_price`, `total_assets`, `get_portfolio`) and signed writes (`deposit`,
-  `withdraw`, `claim`, `claim_yield`) in `src/wallet/vault.ts`; project and
-  score-history reads in `src/wallet/registry.ts`; oracle writes (`fund_project`,
-  `update_impact_score`, `set_whitelist`, `pause`) in `src/wallet/admin.ts`.
-  Unset, those return deterministic fixture data instead.
-- **Backend, when `NEXT_PUBLIC_API_URL` is set:** project reads, investment
-  writes, biometric login, price history.
-- **Fixture / demo data:** everything in `src/data.ts` and `src/data/` — the pool
-  totals, the project list, creator records, and the admin registry table. The
-  creator application form and the oracle forms keep their own state client-side
-  rather than persisting.
-- **Frontend-only:** i18n, tax reports, watchlist (localStorage), the WebGL
-  Helio, the session-timeout warning, and the CSP / security headers.
+| Feature                     | Behavior                                                                                                                                                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Explore and project details | [Project API](src/lib/api.ts) checks the configured registry first. Without a registry, it uses the configured backend or bundled examples. Explore can show demo data with a retry action after a failed load. Missing detail sections can be marked unavailable. |
+| Wallet and vault            | [WalletProvider](src/wallet/WalletProvider.tsx) handles wallet connections. [Vault helpers](src/wallet/vault.ts) simulate deposits and withdrawals without a vault contract ID. Live transactions require a configured contract and wallet signature.              |
+| Backend                     | The browser uses the same-origin [backend proxy](src/app/api/backend) for protected API requests. The proxy attaches the server-side key.                                                                                                                          |
+| Creator and admin           | The creator application tracks submission locally. [Project publishing](src/screens/creator/ProjectBuilder.tsx) can submit a registry transaction. [Admin helpers](src/wallet/admin.ts) handle privileged operations.                                              |
+| Watchlist and yield alerts  | Both use local storage and support [remote sync](src/session/useRemoteSync.ts) for signed-in sessions.                                                                                                                                                             |
+| Tax reports                 | [TaxReports](src/screens/TaxReports.tsx) builds quarterly reports from portfolio activity for connected wallets and uses sample events in demo or disconnected mode. CSV generation runs in the browser.                                                           |
 
 ## Deployment environment variables
 
-Every variable the app reads at build or run time. `NEXT_PUBLIC_*` values are
+`NEXT_PUBLIC_*` values are
 **inlined into the client bundle at build time**: changing one needs a rebuild,
 and none of them may hold a secret. Server-only variables are read at runtime
 by route handlers and the `/api/backend` proxy and never reach the browser.
@@ -135,17 +163,17 @@ Before a mainnet release, also work through
 
 **Network and contracts**
 
-| Variable                                 | Scope  | Production                     | Notes                                                                                                                            |
-| ---------------------------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_STELLAR_NETWORK`            | Client | Required (`public` on mainnet) | `testnet` (default) or `public`. Selects the default RPC, Horizon and passphrase.                                                |
-| `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` | Client | Leave unset                    | Overrides the network passphrase. Setting the mainnet passphrase also switches the app into mainnet mode.                        |
-| `NEXT_PUBLIC_SOROBAN_RPC_URL`            | Client | Recommended                    | Soroban RPC endpoint. Defaults to the public endpoint for the selected network.                                                  |
-| `NEXT_PUBLIC_HORIZON_URL`                | Client | Recommended                    | Horizon endpoint. Defaults to the public endpoint for the selected network.                                                      |
-| `NEXT_PUBLIC_VAULT_CONTRACT_ID`          | Client | Required for live vault        | `InvestmentVault` contract. Unset, vault reads and writes run in demo mode.                                                      |
-| `NEXT_PUBLIC_REGISTRY_CONTRACT_ID`       | Client | **Required on mainnet**        | `ProjectRegistry` contract. Unset on testnet, project reads fall back to fixtures; unset on mainnet, project detail reads throw. |
-| `NEXT_PUBLIC_USDC_SAC_ID`                | Client | Required for live vault        | USDC Stellar Asset Contract, used for wallet balances and deposit allowances.                                                    |
-| `NEXT_PUBLIC_ADMIN_ADDRESS`              | Client | Optional                       | Address allowed into the admin / oracle console. Defaults to the contract deployer.                                              |
-| `NEXT_PUBLIC_IPFS_GATEWAY_URL`           | Client | Optional                       | HTTPS gateway for `ipfs:` metadata URIs. Defaults to `https://ipfs.io/ipfs/`.                                                    |
+| Variable                                 | Scope  | Production                     | Notes                                                                                                                                        |
+| ---------------------------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_STELLAR_NETWORK`            | Client | Required (`public` on mainnet) | `testnet` (default) or `public`. Selects the default RPC, Horizon and passphrase.                                                            |
+| `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` | Client | Leave unset                    | Overrides the network passphrase. Setting the mainnet passphrase also switches the app into mainnet mode.                                    |
+| `NEXT_PUBLIC_SOROBAN_RPC_URL`            | Client | Recommended                    | Soroban RPC endpoint. Defaults to the public endpoint for the selected network.                                                              |
+| `NEXT_PUBLIC_HORIZON_URL`                | Client | Recommended                    | Horizon endpoint. Defaults to the public endpoint for the selected network.                                                                  |
+| `NEXT_PUBLIC_VAULT_CONTRACT_ID`          | Client | Required for live vault        | `InvestmentVault` contract. Unset, vault reads and writes run in demo mode.                                                                  |
+| `NEXT_PUBLIC_REGISTRY_CONTRACT_ID`       | Client | **Required on mainnet**        | `ProjectRegistry` contract. Registry helpers require an ID on mainnet. Without a registry, the project API can use the backend.              |
+| `NEXT_PUBLIC_USDC_SAC_ID`                | Client | Required for live vault        | USDC Stellar Asset Contract, used for wallet balances and deposit allowances.                                                                |
+| `NEXT_PUBLIC_ADMIN_ADDRESS`              | Client | Optional                       | Comma-separated addresses for admin UI access. Otherwise the app checks contract roles or the demo account when no contracts are configured. |
+| `NEXT_PUBLIC_IPFS_GATEWAY_URL`           | Client | Optional                       | HTTPS gateway for `ipfs:` metadata URIs. Defaults to `https://ipfs.io/ipfs/`.                                                                |
 
 **Backend and auth**
 
@@ -187,10 +215,8 @@ Before a mainnet release, also work through
 
 Investor-facing copy says "bond", and the code models each bond as a
 **project** funded by the pool. The shapes live in `src/data.ts` (`Project`)
-and `src/data/projectDetails.ts` (`ProjectDetail`). The same shapes are filled
-from the on-chain `ProjectRegistry` (`src/wallet/registry.ts`), the backend
-(`mapBackendProject` in `src/lib/api.ts`), or the bundled fixtures, so
-components never branch on the source.
+and `src/data/projectDetails.ts` (`ProjectDetail`). The registry client, backend adapter and bundled fixtures share these
+shapes. The UI uses the source to label demo data.
 
 **`Project`**: one row in the bond list and on cards.
 
@@ -208,6 +234,7 @@ components never branch on the source.
 | `fundingGoal`    | `number`                            | Stated funding target. `0` means unknown, and the UI then shows no percentage.                             |
 | `status`         | `'open' \| 'upcoming' \| 'funded'`? | Whether the bond can take funding now. When absent, `getBondStatus()` derives it from the funding numbers. |
 | `priceHistory`   | `PricePoint[]`                      | Price/yield observations for trend charts, oldest first.                                                   |
+| `couponRateBps`  | `number?`                           | Coupon rate in basis points. For example, 750 represents 7.50%.                                            |
 | `riskRating`     | `'low' \| 'medium' \| 'high'`?      | Registry risk rating. Omitted until assessed.                                                              |
 
 **`PricePoint`**: `date` (ISO `YYYY-MM-DD`), `price` (percentage of par,
@@ -242,67 +269,47 @@ opaque provider codes such as `ERR_008` in [ERROR_CODES.md](ERROR_CODES.md).
 
 ## Routes
 
-| Route                                                       | What it is                                                | Indexable? |
-| ----------------------------------------------------------- | --------------------------------------------------------- | ---------- |
-| `/`                                                         | Landing hero and the "how it works" walkthrough           | yes        |
-| `/explore`                                                  | Bond list with filters and search                         | yes        |
-| `/project/[id]`                                             | Per-bond detail, scores and funding timeline              | yes        |
-| `/creator`                                                  | Whitelist application, project builder, creator dashboard | yes        |
-| `/learn`, `/verify`, `/risk`                                | Explainer and trust / disclosure pages                    | yes        |
-| `/connect`                                                  | Wallet connection (or a demo session)                     | no         |
-| `/portfolio`, `/portfolio/tax-reports`                      | Position, returns, tax reports                            | no         |
-| `/deposit`, `/withdraw`                                     | Invest and redeem                                         | no         |
-| `/watchlist`                                                | Per-user saved bonds                                      | no         |
-| `/admin`                                                    | Internal vault / oracle console                           | no         |
-| `/(dev)/contrast-test`, `/(dev)/learn/password-reset-email` | Internal tooling, 404 in production builds                | no         |
+| Route                                           | What it is                                                | Indexable? |
+| ----------------------------------------------- | --------------------------------------------------------- | ---------- |
+| `/`                                             | Landing hero and the "how it works" walkthrough           | yes        |
+| `/explore`                                      | Search, filter, sort and paginate projects                | yes        |
+| `/project/[id]`                                 | Per-bond detail, scores and funding timeline              | yes        |
+| `/creator`                                      | Whitelist application, project builder, creator dashboard | yes        |
+| `/learn`, `/verify`, `/risk`                    | Explainer and trust / disclosure pages                    | yes        |
+| `/connect`                                      | Wallet connection (or a demo session)                     | no         |
+| `/portfolio`, `/portfolio/tax-reports`          | Position, returns, tax reports                            | no         |
+| `/deposit`, `/withdraw`                         | Invest and redeem                                         | no         |
+| `/watchlist`                                    | Per-user saved bonds                                      | no         |
+| `/admin`                                        | Internal vault / oracle console                           | no         |
+| `/contrast-test`, `/learn/password-reset-email` | Internal tools, disabled by default in production         | no         |
 
-Metadata for all of them lives in one table, `src/lib/routeMetadata.ts`, which
-also drives `robots.ts` and `sitemap.ts` — so a route can't be `noindex` in its
-`<head>` while still being crawlable. See [ARCHITECTURE.md](ARCHITECTURE.md) for
-what each surface reads and writes.
+[Route metadata](src/lib/routeMetadata.ts) lists static public and private
+pages. [Project pages](src/app/project/[id]/page.tsx) generate metadata per ID.
+The `(dev)` folder is a route group and does not appear in URLs. See
+[dev route settings](src/lib/devRoutes.ts) for preview overrides.
 
 ## Features
 
-- **Wallet wiring** — `src/wallet/WalletProvider.tsx` connects a real Stellar
-  wallet via the kit's modal and shows the live address; `connectDemo()` provides
-  a placeholder session so the click-through works without an extension installed.
-  Deposit, withdraw, claim and claim-yield flow through `src/wallet/vault.ts`,
-  which builds, signs and submits real Soroban transactions when
-  `NEXT_PUBLIC_VAULT_CONTRACT_ID` is set, and returns simulated results
-  otherwise. See [What runs where](#what-runs-where).
-- **Dark theme ("After Sunset")** — `src/theme/` provides a no-flash toggle
-  (render-blocking bootstrap script + `data-theme` swap), persisted, defaulting to
-  the OS preference. Toggle in the top bar.
-- **i18n (5 locales)** — `src/i18n/` + `messages/{ar,en,es,fr,pt}.json`, kept in
-  leaf-key parity by `src/__tests__/catalog-parity.test.ts`. The shell, the
-  investor screens, the creator space and the route metadata are translated;
-  the language switcher sets a cookie and refreshes. See
-  [Adding a locale](CONTRIBUTING.md#adding-a-locale) before contributing a new
-  catalog. Design-system primitives and the tax-report screen still ship
-  English (i18n-ready).
-- **Project detail** (`/project/[id]`) — hero, verified-creator badge, two large
-  sun-arc scores with on-chain score-history sparklines, funding timeline, the
-  expandable return formula, and honest pooled-model framing.
-- **Creator space** (`/creator`) — whitelist application with a status tracker, a
-  project builder with a live `ProjectCard` preview, and a creator dashboard that
-  makes the oracle's scoring legible.
-- **Admin / oracle console** (`/admin`, linked from the footer) — a denser
-  internal surface: vault stats, a sortable project registry with inline score
-  editing, oracle "push score / fund project" forms, and whitelist management.
-- **Live Helio** — `src/brand/HelioWebGL.tsx`, a soft luminous R3F orb that
-  breathes, leans toward the cursor, and carries a per-project mote corona.
-  `src/brand/LiveHelio.tsx` swaps in the static SVG `<Helio>` under SSR, no-WebGL,
-  or `prefers-reduced-motion`. Used at the landing hero; the smaller portfolio /
-  deposit orbs stay static by design.
-- **Watchlist, tax reports and yield alerts** — per-user surfaces backed by
-  `localStorage` (`src/watchlist/`, `src/lib/tax-report.ts`, `src/alerts/`), so
-  they work with no backend.
-- **Wallet-signature sign-in** — SEP-53 / SEP-10 sessions with a short-lived JWT
-  held in memory and an HttpOnly refresh cookie, plus a preemptive inactivity
-  warning. See [docs/AUTH.md](docs/AUTH.md).
-- **Telemetry you control** — client error reports and web-vitals are opt-in from
-  a consent banner, with a privacy control in the footer and no addresses, hashes
-  or emails in any payload. See [SECURITY.md](SECURITY.md).
+- **Preferences** — Open the top bar or mobile menu to switch language or
+  choose light, dark or system theme. The theme persists in local storage.
+  The `NEXT_LOCALE` cookie selects the language without changing the URL.
+  See [Adding a locale](CONTRIBUTING.md#adding-a-locale) for catalog checks.
+- **Project discovery** — Search and filter the catalog, compare project
+  scores and review funding history. Save a project with the watchlist star
+  or open the project to set a yield alert. The star and project button
+  work independently with touch or keyboard.
+- **Reporting** — Export quarterly activity from Portfolio. The tax-report
+  screen uses the `TaxReports` translation catalog. Project names and
+  descriptions can remain in the language supplied by the data source.
+- **Creator and admin tools** — Preview a project before publishing it,
+  review registry entries and manage scores and whitelist access. See
+  [What runs where](#what-runs-where) for persistence and data sources.
+- **Wallet sessions** — The app supports wallet-signature sign-in and warns
+  before an idle session expires. See [Authentication](docs/AUTH.md).
+- **Privacy** — Use the consent banner or footer to manage optional client
+  error reports and web vitals. See [Security](SECURITY.md).
+- **Reduced motion** — [LiveHelio](src/brand/LiveHelio.tsx) uses a static
+  illustration when reduced motion is requested or WebGL is unavailable.
 
 ## Structure
 
@@ -326,31 +333,15 @@ src/
   watchlist/, alerts/      localStorage-backed user state + alerts
   config/, state/          network config, flat read-only selectors
   data.ts, data/           typed fixture pool / project / creator / admin data
-  styles/                  tokens (verbatim) + responsive app-shell layer
+  styles/                  design tokens and responsive app shell
   test/, __tests__/        shared render helper + cross-cutting tests
 messages/                  ar.json, en.json, es.json, fr.json, pt.json
 e2e/                       Playwright journeys (deposit, watchlist, headers)
 e2e/chain/                 local-network investor journey against real contracts
-scripts/                   bundle-size and type-coverage checks used in CI
+scripts/                   bundle, coverage, catalog and dependency checks
 public/assets/             analemma marks, wordmark, favicon
 ```
 
-Run the suites with `bun run test` (unit + jsdom), `bun run test:e2e` and
-`bun run test:e2e:chain`.
-
-## Not in scope (yet)
-
-- **Persisting creator and oracle mutations.** The application, project-builder
-  and score-editing forms keep their state client-side; only the contract calls
-  in `src/wallet/admin.ts` and the registry writes are wired to chain.
-- **Full i18n coverage.** Design-system primitives and the tax-report screen are
-  still English; the pattern and catalogs are in place to extend.
-- **Backend-owned data.** Funded totals, score history and investment records
-  come from fixtures unless a registry contract or backend is configured.
-- **Mainnet hardening.** See [docs/MAINNET_CHECKLIST.md](docs/MAINNET_CHECKLIST.md)
-  for what has to be true before a production build points at the public network.
-
----
-
-Implemented from the _Heliobond Design System_ handoff bundle exported from
-Claude Design. The reference bundle lives under `.design-handoff/` (gitignored).
+For contribution guidelines and review requirements, see
+[CONTRIBUTING.md](CONTRIBUTING.md). Before deploying to the public Stellar
+network, follow the [mainnet checklist](docs/MAINNET_CHECKLIST.md).
