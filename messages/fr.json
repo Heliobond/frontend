@@ -101,7 +101,7 @@
       "kindClaim": "Réclamation",
       "kindClaimYield": "Réclamation du rendement",
       "emptySub": "Vos dépôts, retraits et réclamations apparaîtront ici.",
-      "emptyCta": "Faire un dépôt"
+      "emptyCta": "Faire un dépôt",
       "loadMore": "Charger {count} de plus"
     },
     "Toast": {
@@ -116,6 +116,7 @@
       "low": "Risque faible",
       "medium": "Risque moyen",
       "high": "Risque élevé"
+    },
     "SectionError": {
       "message": "{section} ne peut pas être affiché pour le moment.",
       "retry": "Réessayer"
@@ -220,11 +221,14 @@
     "searchMore": "Rechercher dans les projets restants",
     "showingCount": "{shown} projets sur {total} affichés",
     "filterLoadedNotice": "Couvre les {loaded} projets chargés jusqu'à présent",
-    "sortLabel": "Trier par",
-    "sortNewest": "Plus récents",
-    "sortYield": "Rendement le plus élevé",
-    "sortClosing": "Bientôt clôturés",
-    "sortFunded": "Les plus financés"
+    "viewModeLabel": "Affichage des projets",
+    "loadMoreMode": "Afficher plus",
+    "paginationMode": "Pages de résultats",
+    "paginationLabel": "Pages de projets",
+    "previousPage": "Précédent",
+    "nextPage": "Suivant",
+    "pageNumber": "Page n° {page}",
+    "showingRange": "Affichage de {start} à {end} sur {total} projets"
   },
   "Watchlist": {
     "title": "Votre liste de suivi",
@@ -802,6 +806,7 @@
     "newAlert": "Nouvelle alerte",
     "conditionLabel": "Alerter quand le rendement va",
     "thresholdLabel": "Seuil",
+    "thresholdError": "Saisissez un seuil entre 0 et 100 %.",
     "operatorAbove": "au-dessus de",
     "operatorBelow": "en dessous de",
     "previewText": "Prévenez-moi quand le rendement de {name} va {direction} {threshold} %",

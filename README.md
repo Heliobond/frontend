@@ -95,10 +95,10 @@ only the values needed for the mode you are testing.
 | `NEXT_PUBLIC_SOROBAN_RPC_URL`      | No        | Network-specific Stellar RPC URL            | Override the Soroban RPC endpoint.                                                                                   |
 | `NEXT_PUBLIC_HORIZON_URL`          | No        | Network-specific Horizon URL                | Override the Horizon endpoint used for transaction account loading.                                                  |
 
-The app uses demo fixtures when no backend URL or API key is configured. The
-remaining variables (CSP mode, telemetry sink, auth URL, release tag,
-source maps, dev routes) are documented inline in `.env.example` and
-[SECURITY.md](SECURITY.md). For backend configuration, see the backend
+The app uses demo fixtures when no backend URL or API key is configured. Every
+other variable, with its scope and production requirements, is listed under
+[Deployment environment variables](#deployment-environment-variables); see also
+`.env.example` and [SECURITY.md](SECURITY.md). For backend configuration, see the backend
 repository's `.env.example`.
 
 ## What runs where
@@ -123,6 +123,116 @@ in the UI as a "Demo data" badge.
   rather than persisting.
 - **Frontend-only:** i18n, tax reports, watchlist (localStorage), the WebGL
   Helio, the session-timeout warning, and the CSP / security headers.
+
+## Deployment environment variables
+
+Every variable the app reads at build or run time. `NEXT_PUBLIC_*` values are
+**inlined into the client bundle at build time**: changing one needs a rebuild,
+and none of them may hold a secret. Server-only variables are read at runtime
+by route handlers and the `/api/backend` proxy and never reach the browser.
+Before a mainnet release, also work through
+[docs/MAINNET_CHECKLIST.md](docs/MAINNET_CHECKLIST.md).
+
+**Network and contracts**
+
+| Variable                                 | Scope  | Production                     | Notes                                                                                                                            |
+| ---------------------------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_STELLAR_NETWORK`            | Client | Required (`public` on mainnet) | `testnet` (default) or `public`. Selects the default RPC, Horizon and passphrase.                                                |
+| `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` | Client | Leave unset                    | Overrides the network passphrase. Setting the mainnet passphrase also switches the app into mainnet mode.                        |
+| `NEXT_PUBLIC_SOROBAN_RPC_URL`            | Client | Recommended                    | Soroban RPC endpoint. Defaults to the public endpoint for the selected network.                                                  |
+| `NEXT_PUBLIC_HORIZON_URL`                | Client | Recommended                    | Horizon endpoint. Defaults to the public endpoint for the selected network.                                                      |
+| `NEXT_PUBLIC_VAULT_CONTRACT_ID`          | Client | Required for live vault        | `InvestmentVault` contract. Unset, vault reads and writes run in demo mode.                                                      |
+| `NEXT_PUBLIC_REGISTRY_CONTRACT_ID`       | Client | **Required on mainnet**        | `ProjectRegistry` contract. Unset on testnet, project reads fall back to fixtures; unset on mainnet, project detail reads throw. |
+| `NEXT_PUBLIC_USDC_SAC_ID`                | Client | Required for live vault        | USDC Stellar Asset Contract, used for wallet balances and deposit allowances.                                                    |
+| `NEXT_PUBLIC_ADMIN_ADDRESS`              | Client | Optional                       | Address allowed into the admin / oracle console. Defaults to the contract deployer.                                              |
+| `NEXT_PUBLIC_IPFS_GATEWAY_URL`           | Client | Optional                       | HTTPS gateway for `ipfs:` metadata URIs. Defaults to `https://ipfs.io/ipfs/`.                                                    |
+
+**Backend and auth**
+
+| Variable                    | Scope       | Production                  | Notes                                                                                                                                                                          |
+| --------------------------- | ----------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `HELIOBOND_API_URL`         | Server only | Required for live data      | Backend base URL used by the server and the `/api/backend` proxy. Falls back to `NEXT_PUBLIC_API_URL`. With no backend URL and no `HELIOBOND_API_KEY`, the app uses demo data. |
+| `HELIOBOND_API_KEY`         | Server only | Required for live data      | Secret API key for `/v1` endpoints. Never put it in a `NEXT_PUBLIC_*` variable.                                                                                                |
+| `HELIOBOND_AUTH_JWT_SECRET` | Server only | Required for portfolio auth | HS256 secret that verifies portfolio session tokens. `HELIOBOND_JWT_SECRET` is still read as a legacy fallback.                                                                |
+| `NEXT_PUBLIC_API_URL`       | Client      | Required for live data      | Public backend URL the browser uses for the auth endpoints.                                                                                                                    |
+| `NEXT_PUBLIC_AUTH_URL`      | Client      | Optional                    | Base URL of the wallet-signature sign-in endpoints. Defaults to `NEXT_PUBLIC_API_URL`.                                                                                         |
+| `NEXT_PUBLIC_WS_URL`        | Client      | Optional                    | WebSocket URL for live vault events. It is also added to the CSP `connect-src`.                                                                                                |
+
+**URLs, security and observability**
+
+| Variable                       | Scope        | Production  | Notes                                                                                                                                                                |
+| ------------------------------ | ------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`         | Client       | Recommended | Canonical origin for metadata, Open Graph images, sitemaps and emails. Defaults to `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`, then `http://localhost:3000`. |
+| `NEXT_PUBLIC_APP_URL`          | Client       | Optional    | Origin used in referral links. Defaults to `https://heliobond.fi`.                                                                                                   |
+| `NEXT_PUBLIC_SUPPORT_URL`      | Client       | Optional    | `mailto:` or `https://` support link in the footer. Unset, the link is hidden.                                                                                       |
+| `CSP_MODE`                     | Build/server | Leave unset | Production enforces CSP by default. `report-only` opts out temporarily during a monitored rollout.                                                                   |
+| `NEXT_PUBLIC_CSP_REPORT_URI`   | Client       | Optional    | Receives CSP violation reports. Needed to collect anything when `CSP_MODE=report-only`.                                                                              |
+| `NEXT_PUBLIC_ERROR_REPORT_URL` | Client       | Optional    | Sink for client errors and web vitals. Unset, remote reporting is disabled.                                                                                          |
+| `NEXT_PUBLIC_RELEASE`          | Client       | Optional    | Release tag attached to error reports.                                                                                                                               |
+| `SOURCE_MAPS`                  | Build        | Optional    | `true` publishes browser source maps for the error sink.                                                                                                             |
+
+**Feature flags and testing (leave unset in production)**
+
+| Variable                        | Scope  | Notes                                                                          |
+| ------------------------------- | ------ | ------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_ENABLE_REFERRALS`  | Client | `true` shows the referral program in the portfolio view.                       |
+| `NEXT_PUBLIC_ENABLE_DEV_ROUTES` | Client | `true` serves the `(dev)` route group, e.g. on a preview deployment.           |
+| `NEXT_PUBLIC_E2E_TEST_WALLET`   | Client | `true` loads the keypair test wallet for Playwright. Never on mainnet.         |
+| `E2E_*`, `CI`                   | Tests  | Playwright configuration only. See `.env.example` and `playwright*.config.ts`. |
+
+**Set by the platform (do not set by hand):** `NODE_ENV`, plus Vercel's
+`VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL`, which the site-URL fallback uses.
+
+## Bond data model
+
+Investor-facing copy says "bond", and the code models each bond as a
+**project** funded by the pool. The shapes live in `src/data.ts` (`Project`)
+and `src/data/projectDetails.ts` (`ProjectDetail`). The same shapes are filled
+from the on-chain `ProjectRegistry` (`src/wallet/registry.ts`), the backend
+(`mapBackendProject` in `src/lib/api.ts`), or the bundled fixtures, so
+components never branch on the source.
+
+**`Project`**: one row in the bond list and on cards.
+
+| Field            | Type                                | Meaning                                                                                                    |
+| ---------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`             | `number`                            | Registry project id; the key for detail, history and watchlist lookups.                                    |
+| `name`           | `string`                            | Display name. Backend-only rows without a fixture show `Bond Project #<id>`.                               |
+| `location`       | `string`                            | Human-readable site location.                                                                              |
+| `type`           | `'Solar' \| 'Wind' \| 'Hydro'`      | Generation technology.                                                                                     |
+| `credit`         | `number?` (0–100)                   | Oracle-verified **Credit Quality**. `undefined` until scored; an unscored bond must never show a default.  |
+| `green`          | `number?` (0–100)                   | Oracle-verified **Green Impact**. `undefined` until scored.                                                |
+| `lastVerifiedAt` | `number?` (ms since epoch)          | Time of the last confirmed oracle score update.                                                            |
+| `funded`         | `string`                            | Capital deployed from the pool, pre-formatted for display (e.g. `$1,200,000`).                             |
+| `fundedAmount`   | `number`                            | The same figure as a number, for progress bars and sorting.                                                |
+| `fundingGoal`    | `number`                            | Stated funding target. `0` means unknown, and the UI then shows no percentage.                             |
+| `status`         | `'open' \| 'upcoming' \| 'funded'`? | Whether the bond can take funding now. When absent, `getBondStatus()` derives it from the funding numbers. |
+| `priceHistory`   | `PricePoint[]`                      | Price/yield observations for trend charts, oldest first.                                                   |
+| `riskRating`     | `'low' \| 'medium' \| 'high'`?      | Registry risk rating. Omitted until assessed.                                                              |
+
+**`PricePoint`**: `date` (ISO `YYYY-MM-DD`), `price` (percentage of par,
+e.g. `102.5`), `yield` (yield to maturity in percent, e.g. `6.8`). Detail
+records also carry `hash`, the oracle transaction that anchors the point.
+
+**`ProjectDetail`**: the extra data for the bond detail screen.
+
+| Field                                         | Meaning                                                                                                                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `story`                                       | Two or three plain sentences about the project.                                                                                                                                                               |
+| `creator`                                     | `{ name, verified, since? }`: the project creator. `since` is shown only when a source supplies it.                                                                                                           |
+| `scoreHistory`                                | `{ credit: ScorePoint[], green: ScorePoint[] }`: oracle score updates. Each point has a `value`, its tx `hash`, and either `observedAt` (ms, or `null` if unknown) or a fixture `date`.                       |
+| `fundingTimeline`                             | `FundingEvent[]` (`date`, `label`, `amount`, `hash`): capital drawn from the pool, most recent last.                                                                                                          |
+| `fundedAmount`, `fundingGoal`, `priceHistory` | Same meaning as on `Project`.                                                                                                                                                                                 |
+| `heroGradient`                                | CSS gradient used as the hero image placeholder.                                                                                                                                                              |
+| `missingSections`                             | Sections the source could not supply (`story`, `creator`, `scoreHistory`, `fundingTimeline`, `priceHistory`). The UI shows an explicit "information unavailable" state for them instead of inventing content. |
+
+**Backend mapping.** `GET /v1/projects` rows (`BackendProject` in
+`src/lib/apiClient.ts`) carry `credit_quality` → `credit`, `green_impact` →
+`green`, and `risk_rating` → `riskRating` (any value other than
+`low`/`medium`/`high` is dropped). The backend also reports telemetry
+(`power_output_kw`, `efficiency_pct`, `forest_density_pct`, `ndvi_score`) that
+the `Project` shape does not carry. Score history comes from
+`GET /v1/projects/:id/history` as dated `{ date, credit, green }` observations.
 
 ## Error codes
 

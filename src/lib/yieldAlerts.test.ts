@@ -12,6 +12,8 @@ import {
   evaluateAlerts,
   generateAlertId,
   isValidAlert,
+  isValidAlertThreshold,
+  parseAlertThreshold,
   mergeAlerts,
   type YieldAlert,
   YIELD_ALERTS_STORAGE_KEY,
@@ -527,5 +529,28 @@ describe('yieldAlerts', () => {
       expect(id.length).toBeGreaterThan(0)
       expect(/^[a-z0-9]+$/.test(id)).toBe(true)
     })
+  })
+})
+
+describe('alert threshold validation (#1293)', () => {
+  it('accepts thresholds within 0–100 inclusive', () => {
+    expect(isValidAlertThreshold(0)).toBe(true)
+    expect(isValidAlertThreshold(5.5)).toBe(true)
+    expect(isValidAlertThreshold(100)).toBe(true)
+  })
+
+  it('rejects out-of-range and non-finite thresholds', () => {
+    expect(isValidAlertThreshold(-0.1)).toBe(false)
+    expect(isValidAlertThreshold(100.1)).toBe(false)
+    expect(isValidAlertThreshold(Number.NaN)).toBe(false)
+    expect(isValidAlertThreshold(Number.POSITIVE_INFINITY)).toBe(false)
+  })
+
+  it('parses raw input to a number or null', () => {
+    expect(parseAlertThreshold('7.5')).toBe(7.5)
+    expect(parseAlertThreshold('')).toBeNull()
+    expect(parseAlertThreshold('abc')).toBeNull()
+    expect(parseAlertThreshold('101')).toBeNull()
+    expect(parseAlertThreshold('-1')).toBeNull()
   })
 })

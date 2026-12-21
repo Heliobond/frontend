@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, type MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { IconButton, type IconButtonSize } from './IconButton'
 import { BellIcon, BellActiveIcon } from './icons'
 import { useToast } from './Toast'
 import { YieldAlertModal } from './YieldAlertModal'
 import { useYieldAlerts } from '../alerts/YieldAlertProvider'
-import { type AlertOperator } from '../lib/yieldAlerts'
+import { isValidAlertThreshold, type AlertOperator } from '../lib/yieldAlerts'
 import { formatDecimal } from '../lib/format'
 
 /** Sentinel used when the editor is creating a new threshold. */
@@ -40,6 +40,7 @@ export function YieldAlertButton({
   const { toast } = useToast()
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedAlertId, setSelectedAlertId] = useState<string>(NEW_ALERT)
+  const triggerRef = useRef<HTMLElement | null>(null)
   const hasAlert = hasAlertForBond(bondId)
   const existing = getAlertsForBond(bondId)
   // Resolve against the live list so a removed alert cannot leave a dangling
@@ -49,11 +50,14 @@ export function YieldAlertButton({
   const onClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation()
     e.preventDefault()
+    triggerRef.current = e.currentTarget
     setSelectedAlertId(existing[0]?.id ?? NEW_ALERT)
     setModalOpen(true)
   }
 
   const handleSave = (threshold: number, operator: AlertOperator) => {
+    // Same rule the form uses; never persist an out-of-range threshold.
+    if (!isValidAlertThreshold(threshold)) return
     if (selectedAlert) {
       update(selectedAlert.id, threshold, operator)
       toast({
@@ -76,6 +80,7 @@ export function YieldAlertButton({
       })
     }
     setModalOpen(false)
+    triggerRef.current?.focus()
   }
 
   const handleDelete = () => {
@@ -88,6 +93,7 @@ export function YieldAlertButton({
       })
     }
     setModalOpen(false)
+    triggerRef.current?.focus()
   }
 
   return (
@@ -118,7 +124,7 @@ export function YieldAlertButton({
         editing={Boolean(selectedAlert)}
         onSave={handleSave}
         onDelete={handleDelete}
-        onClose={() => setModalOpen(false)}
+        onClose={() => { setModalOpen(false); triggerRef.current?.focus() }}
       />
     </>
   )

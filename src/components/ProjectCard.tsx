@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import PropTypes from 'prop-types'
 import { ScoreGauge } from './ScoreGauge'
 import { PinIcon } from './icons'
-import { formatMoney } from '../lib/format'
+import { formatBasisPoints, formatMoney } from '../lib/format'
 import { RatingBadge, isRiskRating } from './RatingBadge'
 import type { RiskRating } from '../data'
 
@@ -45,6 +45,13 @@ export interface ProjectCardProps {
   action?: ReactNode
   /** Risk rating; a colour-coded badge is shown only when defined (#1206). */
   riskRating?: RiskRating
+  /**
+   * Coupon rate as stored by the contract, in basis points (`750` = 7.50 %).
+   * Shown as a percentage with two decimals; omitted when undefined (#1171).
+   */
+  couponRateBps?: number
+  /** Label for the coupon rate row; defaults to "Coupon". */
+  couponLabel?: string
 }
 
 export function ProjectCard({
@@ -64,8 +71,11 @@ export function ProjectCard({
   fundedAmount,
   action,
   riskRating,
+  couponRateBps,
+  couponLabel = 'Coupon',
 }: ProjectCardProps) {
   const [hover, setHover] = useState(false)
+  const couponRate = formatBasisPoints(couponRateBps)
   const resolvedVerifiedLabel = verifiedLabel ?? verifiedAgo
   const showProgress =
     typeof fundedAmount === 'number' && typeof fundingGoal === 'number' && fundingGoal > 0
@@ -76,6 +86,9 @@ export function ProjectCard({
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onClick={onOpen}
+      tabIndex={onOpen ? 0 : undefined}
+      role={onOpen ? 'button' : undefined}
+      onKeyDown={onOpen ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } : undefined}
       style={{
         background: 'var(--surface)',
         border: '1px solid var(--ink-12)',
@@ -94,11 +107,27 @@ export function ProjectCard({
         style={{
           height: 168,
           background: image
-            ? `center/cover no-repeat url(${image})`
+            ? undefined
             : 'radial-gradient(120% 120% at 70% 10%, var(--solar-24), var(--ink-06))',
           position: 'relative',
+          overflow: 'hidden',
         }}
       >
+        {image && (
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          />
+        )}
         {action && (
           <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 1 }}>{action}</div>
         )}
@@ -164,6 +193,32 @@ export function ProjectCard({
             stroke={7}
           />
         </div>
+
+        {couponRate && (
+          <div
+            data-testid="bond-card-coupon"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+              marginBottom: 14,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--type-caption)',
+              color: 'var(--ink-60)',
+            }}
+          >
+            <span>{couponLabel}</span>
+            <span
+              style={{
+                fontFamily: 'var(--font-data)',
+                fontWeight: 'var(--font-weight-semibold)',
+                color: 'var(--ink)',
+              }}
+            >
+              {couponRate}
+            </span>
+          </div>
+        )}
 
         <div
           style={{
@@ -267,6 +322,8 @@ ProjectCard.propTypes = {
   fundedAmount: PropTypes.number,
   action: PropTypes.node,
   riskRating: PropTypes.oneOf(['low', 'medium', 'high']),
+  couponRateBps: PropTypes.number,
+  couponLabel: PropTypes.string,
 }
 
 /** Alias for ProjectCard (#309) */

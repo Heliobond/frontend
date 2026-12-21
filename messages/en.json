@@ -101,7 +101,7 @@
       "kindClaim": "Claim",
       "kindClaimYield": "Claim yield",
       "emptySub": "Deposits, withdrawals and claims you make will show up here.",
-      "emptyCta": "Make a deposit"
+      "emptyCta": "Make a deposit",
       "loadMore": "Load {count} more"
     },
     "Toast": {
@@ -116,6 +116,7 @@
       "low": "Low risk",
       "medium": "Medium risk",
       "high": "High risk"
+    },
     "SectionError": {
       "message": "{section} could not be shown right now.",
       "retry": "Try again"
@@ -220,11 +221,14 @@
     "searchMore": "Search remaining projects",
     "showingCount": "Showing {shown} of {total} projects",
     "filterLoadedNotice": "Covering the {loaded} projects loaded so far",
-    "sortLabel": "Sort by",
-    "sortNewest": "Newest",
-    "sortYield": "Highest yield",
-    "sortClosing": "Closing soon",
-    "sortFunded": "Most funded"
+    "viewModeLabel": "Project list view",
+    "loadMoreMode": "Show more",
+    "paginationMode": "Pages",
+    "paginationLabel": "Project pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageNumber": "Page {page}",
+    "showingRange": "Showing {start}–{end} of {total} projects"
   },
   "Watchlist": {
     "title": "Your watchlist",
@@ -809,6 +813,7 @@
     "newAlert": "New alert",
     "conditionLabel": "Alert when yield goes",
     "thresholdLabel": "Threshold",
+    "thresholdError": "Enter a threshold between 0 and 100%.",
     "operatorAbove": "Above",
     "operatorBelow": "Below",
     "previewText": "Alert me when {name} yield goes {direction} {threshold}%",

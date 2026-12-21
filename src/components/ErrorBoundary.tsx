@@ -75,7 +75,6 @@ export class ErrorBoundary extends React.Component<Props, State> {
       if (typeof fallback === 'function') return fallback(this.reset)
       if (fallback !== undefined) return fallback
       return <div>Something went wrong. Please try again.</div>
-      return this.props.fallback ?? <div>Something went wrong. Please try again.</div>
     }
 
     return (

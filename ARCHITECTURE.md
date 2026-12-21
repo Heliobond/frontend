@@ -213,16 +213,16 @@ a background poller — lives in a plain module and is read through
 Copying state in an effect causes a cascading render, and the value is wrong for
 the whole first paint.
 
-| Module                          | Holds                                 | Consumer                  |
-| ------------------------------- | ------------------------------------- | ------------------------- |
-| `wallet/session.ts`             | session-only address and wallet id; local network | `WalletProvider` |
-| `wallet/transactions.ts`        | pending transaction list              | `TransactionsProvider`    |
-| `lib/yieldAlerts.ts`            | saved yield alerts                    | `YieldAlertProvider`      |
-| `lib/bondUtils.ts`              | bond yield-range filter               | `useBondFilters`          |
-| `hooks/useHorizonHealth.tsx`    | Horizon reachability                  | `OfflineBanner`, `TopBar` |
-| `alerts/YieldAlertProvider.tsx` | yield alert store (external)          | `YieldAlertProvider`      |
-| `app/error.tsx`                 | error boundary store                  | `ErrorBoundary`           |
-| `wallet/WalletProvider.tsx`     | wallet session store                  | `WalletProvider`          |
+| Module                          | Holds                                             | Consumer                  |
+| ------------------------------- | ------------------------------------------------- | ------------------------- |
+| `wallet/session.ts`             | session-only address and wallet id; local network | `WalletProvider`          |
+| `wallet/transactions.ts`        | pending transaction list                          | `TransactionsProvider`    |
+| `lib/yieldAlerts.ts`            | saved yield alerts                                | `YieldAlertProvider`      |
+| `lib/bondUtils.ts`              | bond yield-range filter                           | `useBondFilters`          |
+| `hooks/useHorizonHealth.tsx`    | Horizon reachability                              | `OfflineBanner`, `TopBar` |
+| `alerts/YieldAlertProvider.tsx` | yield alert store (external)                      | `YieldAlertProvider`      |
+| `app/error.tsx`                 | error boundary store                              | `ErrorBoundary`           |
+| `wallet/WalletProvider.tsx`     | wallet session store                              | `WalletProvider`          |
 
 ### Wallet vs sign-in session
 
@@ -351,3 +351,83 @@ Catalog parity across the five locales is enforced by
 `src/__tests__/catalog-parity.test.ts`, and unused keys are gated by
 `scripts/check-unused-keys.mjs`. ICU plurals and arguments are required so a
 key's shape matches across locales.
+
+---
+
+## 7. Data-Fetching Layer
+
+Every screen reads bond data through one module, [`src/lib/api.ts`](src/lib/api.ts).
+Each project read (`getProjectsPaginated`, `getProjects`, `getProject`) chooses
+**one** source per call, in a fixed order, and tags
+the result with a `ProjectSource` (`'registry' | 'backend' | 'demo'`) so the UI
+can show the "Demo data" badge only on fixture data (`shouldShowDemoBadge`).
+
+```mermaid
+flowchart TD
+    subgraph UI["Screens & hooks"]
+        Explore["Explore / sitemap / explore page<br/>getProjectsPaginated()"]
+        Detail["Project detail<br/>getProject() · getScoreHistory()"]
+        Alerts["YieldAlertProvider<br/>getProjects() every 60 s"]
+        Portfolio["usePortfolio()"]
+    end
+
+    API["src/lib/api.ts<br/>source selection"]
+    Explore --> API
+    Detail --> API
+    Alerts --> API
+
+    subgraph OnChain["On-chain (Soroban RPC)"]
+        Registry["src/wallet/registry.ts<br/>simulate get_projects_page / get_project<br/>5 s timeout · in-memory TTL cache"]
+        Vault["src/wallet/vault.ts<br/>total_assets · get_portfolio · claimable_yield"]
+    end
+
+    subgraph Backend["Heliobond backend (/v1)"]
+        Client["src/lib/apiClient.ts<br/>apiGet() · 8 s timeout · ApiError"]
+        Proxy["/api/backend/[...path]<br/>adds X-API-Key server-side"]
+        PortfolioRoute["/api/portfolio"]
+        Server[("Heliobond/backend")]
+        Client -->|"browser"| Proxy --> Server
+        Client -->|"server components"| Server
+        PortfolioRoute --> Server
+    end
+
+    Fixtures["src/state/selectors.ts<br/>→ src/data.ts, src/data/* fixtures"]
+
+    API -->|"1 · NEXT_PUBLIC_REGISTRY_CONTRACT_ID set"| Registry
+    API -->|"2 · no backend configured (demo mode)"| Fixtures
+    API -->|"3 · otherwise"| Client
+    Registry -.->|"read fails off mainnet"| Fixtures
+
+    Portfolio -->|"vault reads"| Vault
+    Portfolio -->|"activity feed · fetchBackendPortfolio()"| PortfolioRoute
+    Portfolio -.->|"demo wallet"| Fixtures
+
+    Vault -.->|"re-read on"| Refresh["useVaultRefresh()<br/>vault events · confirmed txs"]
+```
+
+**How to read it**
+
+- **Source order.** The registry contract wins when its ID is configured; demo
+  fixtures are used only when no backend is configured at all
+  (`isBackendConfigured()` is false); otherwise the backend is called. Sources
+  are never mixed within one response, except that backend rows are merged over
+  the matching fixture via `mapBackendProject(raw, fallback)` for fields the
+  backend does not send.
+- **Secrets stay server-side.** The browser never calls the backend origin
+  directly; `buildApiUrl()` routes it through the same-origin proxy, which
+  attaches the API key (#588). Server components call the backend directly.
+- **Failure handling.** A failed backend read rejects with an `ApiError` (see
+  [`ERROR_CODES.md`](ERROR_CODES.md)) rather than substituting fixture data.
+  A failed registry read is reported and, **off mainnet only**, falls back to
+  the fixtures (still tagged `'registry'`); on mainnet, or for a programming
+  error, it throws. Score history (`getScoreHistory`) skips the registry: it
+  reads the backend, or generates a deterministic mock in demo mode.
+- **Caching and polling.** Registry reads are memoised for
+  `defaultPollingConfig.dedupingIntervalMs` ([`src/lib/polling.ts`](src/lib/polling.ts)).
+  The admin console clears that cache after a write (`clearRegistryCache`).
+  Vault, balance and portfolio figures are re-read when `useVaultRefresh` sees
+  a vault event or a confirmed transaction; yield alerts re-fetch the catalog
+  every 60 s while the tab is visible; Horizon health is polled separately by
+  `useHorizonHealth`.
+- **Endpoint reference.** Request and response shapes for every backend path
+  are in [`API_REFERENCE.md`](API_REFERENCE.md).
