@@ -95,27 +95,6 @@ The shared CSS variables live in `src/styles/tokens/`.
 
 For the full token table and rules, see [src/styles/tokens/README.md](src/styles/tokens/README.md).
 
-## Preview gallery
-
-The SVGs below illustrate the landing, deposit and admin screens. The
-[mobile screenshots](docs/mobile-qa) show the Arabic yield alert dialog in
-light and dark mode.
-
-<p align="center">
-  <img src="public/screenshots/landing-light.svg" alt="Landing page in light mode" width="420" height="280" />
-  <img src="public/screenshots/landing-dark.svg" alt="Landing page in dark mode" width="420" height="280" />
-</p>
-
-<p align="center">
-  <img src="public/screenshots/deposit-light.svg" alt="Deposit flow in light mode" width="420" height="280" />
-  <img src="public/screenshots/deposit-dark.svg" alt="Deposit flow in dark mode" width="420" height="280" />
-</p>
-
-<p align="center">
-  <img src="public/screenshots/admin-light.svg" alt="Admin console in light mode" width="420" height="280" />
-  <img src="public/screenshots/admin-dark.svg" alt="Admin console in dark mode" width="420" height="280" />
-</p>
-
 ## Local environment
 
 For backend or contract development, start with the settings you need from

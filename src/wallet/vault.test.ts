@@ -1,5 +1,5 @@
-import { describe, it, expect } from '@/test/bun'
-import { vault, SHARE_PRICE } from './vault'
+import { describe, it, expect, vi } from '@/test/bun'
+import { vault, SHARE_PRICE, SIMULATED_DEPOSIT_DELAY_MS } from './vault'
 
 describe('Vault math functions', () => {
   describe('convertToShares', () => {
@@ -199,8 +199,10 @@ describe('Vault math functions', () => {
       const { submitDeposit } = await import('./vault')
       const validMemo = 'deposit-valid'
 
-      const hash = await submitDeposit(100, testAddress, mockSign, undefined, undefined, validMemo)
-      expect(hash).toBeDefined()
+      vi.useFakeTimers()
+      const submission = submitDeposit(100, testAddress, mockSign, undefined, undefined, validMemo)
+      await vi.advanceTimersByTimeAsync(SIMULATED_DEPOSIT_DELAY_MS)
+      await expect(submission).resolves.toBeDefined()
     })
 
     it('rejects submitWithdraw when memo exceeds 28 bytes', async () => {
@@ -223,10 +225,12 @@ describe('Vault math functions', () => {
 
     it('accepts submitPayment with valid memo', async () => {
       const { submitPayment } = await import('./vault')
-      const hash = await submitPayment(50, testAddress, testAddress, mockSign, {
+      vi.useFakeTimers()
+      const submission = submitPayment(50, testAddress, testAddress, mockSign, {
         memo: 'valid-memo',
       })
-      expect(hash).toBeDefined()
+      await vi.advanceTimersByTimeAsync(SIMULATED_DEPOSIT_DELAY_MS)
+      await expect(submission).resolves.toBeDefined()
     })
 
     it('rejects submitPayment when destination address has typos (56 chars, starts with G)', async () => {

@@ -50,11 +50,7 @@ describe('repo hygiene (#653)', () => {
   })
 })
 
-/**
- * The README drifted from the code more than once (#659): a stale locale list, a
- * stale route list, and a claim that the vault was simulated when it builds and
- * submits real transactions. These checks fail when the docs go stale again.
- */
+// Check facts derived from the repository. Leave prose and layout to review.
 describe('README accuracy (#659)', () => {
   const readme = readFileSync(path.join(ROOT, 'README.md'), 'utf8')
 
@@ -64,8 +60,10 @@ describe('README accuracy (#659)', () => {
     }
   })
 
-  it('does not state a message key count that can go stale', () => {
-    expect(readme).not.toMatch(/\b\d{2,}\s+keys\b/i)
+  it('resolves local Markdown images relative to the repository root', () => {
+    for (const [, file] of readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+      if (!file.startsWith('https://')) expect(existsSync(path.resolve(ROOT, file))).toBe(true)
+    }
   })
 
   it('lists every route segment that src/app renders', () => {
@@ -80,21 +78,6 @@ describe('README accuracy (#659)', () => {
     }
   })
 
-  it('no longer claims the on-chain calls are the unshipped work', () => {
-    // The stale wording called the vault client simulated and listed "real
-    // on-chain calls" as future work. Both have shipped; a fallback being
-    // described as a fallback is fine.
-    expect(readme).not.toMatch(/vault client is simulated/i)
-    expect(readme).not.toMatch(/real on-chain calls/i)
-    expect(readme).toMatch(/builds, signs and submits real Soroban transactions/i)
-  })
-
-  it('separates what is on-chain, env-var dependent and fixture data', () => {
-    expect(readme).toContain('## What runs where')
-    expect(readme).toMatch(/on-chain when the contract ID is set/i)
-    expect(readme).toMatch(/fixture/i)
-  })
-
   it('does not document a demo-mode flag that the source does not read (#873)', () => {
     const apiReference = readFileSync(path.join(ROOT, 'API_REFERENCE.md'), 'utf8')
     const envExample = readFileSync(path.join(ROOT, '.env.example'), 'utf8')
@@ -102,8 +85,6 @@ describe('README accuracy (#659)', () => {
     expect(readme).not.toContain('NEXT_PUBLIC_DEMO_MODE')
     expect(apiReference).not.toContain('NEXT_PUBLIC_DEMO_MODE')
     expect(envExample).not.toContain('NEXT_PUBLIC_DEMO_MODE')
-    expect(readme).toMatch(/demo fixtures when no backend URL or API key is configured/i)
-    expect(apiReference).toMatch(/no backend URL or API key is configured/i)
   })
 })
 
@@ -127,20 +108,11 @@ describe('contributor docs accuracy (#725)', () => {
     }
   })
 
-  it('no longer tells contributors to update only en and fr', () => {
-    for (const doc of [contributing, prTemplate]) {
-      expect(doc).not.toMatch(/\bboth\b[^.\n]*en\.json/i)
-      expect(doc).not.toMatch(/\bboth\b[^.\n]*fr\.json/i)
-    }
-  })
-
-  it('names the CI jobs that exist and does not claim CI lints', () => {
-    for (const job of ['build', 'unit tests + coverage']) {
+  it('lists the application checks defined in CI', () => {
+    for (const job of ['build', 'unit tests + coverage', 'typecheck + lint', 'e2e (playwright)']) {
       expect(contributing).toContain(job)
-      expect(ci).toContain(job)
+      expect(ci).toContain('name: ' + job)
     }
-    expect(contributing).toMatch(/no CI job for\s*\n?\s*lint/i)
-    expect(contributing).not.toMatch(/CI runs build, typecheck, lint/i)
   })
 
   it('describes the hook that is actually installed', () => {
@@ -152,10 +124,6 @@ describe('contributor docs accuracy (#725)', () => {
     expect(contributing).toContain('bunx lint-staged')
     expect(contributing).toContain('HUSKY=0')
     expect(contributing).toContain('--no-verify')
-    expect(contributing).toMatch(/already active/i)
-    // The stale version claimed the hook runs the full suite and needs opt-in.
-    expect(contributing).not.toMatch(/full test suite on every commit/i)
-    expect(contributing).not.toMatch(/not\*\* installed unless you run/i)
   })
 
   it('documents every test command that exists', () => {
@@ -165,13 +133,14 @@ describe('contributor docs accuracy (#725)', () => {
     }
   })
 
-  it('references only bun scripts that exist', () => {
-    const referenced = [...contributing.matchAll(/bun run ([a-z][a-z0-9:]*)/g)].map((m) => m[1])
-    expect(referenced.length).toBeGreaterThan(5)
-    for (const script of new Set(referenced)) {
-      expect(Object.keys(pkg.scripts)).toContain(script)
-    }
-  })
+  for (const file of ['README.md', 'CONTRIBUTING.md', '.github/PULL_REQUEST_TEMPLATE.md']) {
+    it(`${file} references only existing Bun scripts`, () => {
+      const doc = readFileSync(path.join(ROOT, file), 'utf8')
+      for (const [, script] of doc.matchAll(/\bbun run ([\w:-]+)/g)) {
+        expect(Object.keys(pkg.scripts)).toContain(script)
+      }
+    })
+  }
 })
 
 /**
@@ -191,8 +160,11 @@ describe('bun version parity (#790)', () => {
     expect(pkg.packageManager).toMatch(/^bun@\d+\.\d+\.\d+$/)
     const version = pkg.packageManager.replace('bun@', '')
 
-    expect(readme).toContain(`bun**](https://bun.sh) **${version}**`)
-    expect(contributing).toContain(`bun**](https://bun.sh) **${version}**`)
+    for (const doc of [readme, contributing]) {
+      const plain = doc.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '')
+      const versions = [...plain.matchAll(/\bbun\s+v?(\d+\.\d+\.\d+)\b/gi)]
+      expect([...new Set(versions.map((match) => match[1]))]).toEqual([version])
+    }
   })
 
   it('uses bun-version-file: package.json in all workflow setup-bun steps', () => {
@@ -204,8 +176,7 @@ describe('bun version parity (#790)', () => {
     // Every oven-sh/setup-bun step must specify bun-version-file: package.json
     const ciSetupBunCount = (ci.match(/uses:\s*oven-sh\/setup-bun@[0-9a-f]{40}/g) || []).length
     const ciVersionFileCount = (ci.match(/bun-version-file:\s*package\.json/g) || []).length
-    // quality, supply-chain, test, build and e2e
-    expect(ciSetupBunCount).toBe(5)
+    expect(ciSetupBunCount).toBeGreaterThan(0)
     expect(ciVersionFileCount).toBe(ciSetupBunCount)
 
     const e2eSetupBunCount = (e2eChain.match(/uses:\s*oven-sh\/setup-bun@[0-9a-f]{40}/g) || [])

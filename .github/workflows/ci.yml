@@ -1,21 +1,8 @@
 name: CI
 
-# typecheck, lint, unit tests, build and e2e run on every push to main and on
-# every pull request (#596). Each job is independent so a failure names the
-# thing that broke, and all of them are expected to be set as required status
-# checks on main.
-#
-# Actions are pinned to full commit SHAs (#916); the trailing comment records
-# the release the SHA corresponds to and the github-actions Dependabot entry
-# keeps both in step.
-#
-# On pull requests the `changes` job reads the changed-file list and skips the
-# jobs a change cannot affect (docs-only PRs skip tests, build and e2e; test-only
-# PRs skip build and e2e). Skipping is done per job with `if:`, never with
-# workflow-level `paths:`, because a skipped job still satisfies a required
-# status check and a skipped workflow leaves it pending forever. `typecheck +
-# lint` (which also checks formatting) and `hidden-content check` always run.
-# Pushes to main run everything, and so does any failure to list the files.
+# Keep job names available for required checks. Main and unknown diffs run
+# everything. Only change detection runs alongside the trusted Wave scanner.
+# Every job that runs repository code or installs packages waits for that scan.
 
 on:
   push:
@@ -42,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          fetch-depth: 0
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Scan tracked files for Wave indicators
@@ -60,59 +47,54 @@ jobs:
           python3 -I "$scanner"
 
   changes:
-    needs: wave-security
     name: changed files
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
       contents: read
-      pull-requests: read
     outputs:
+      docs: ${{ steps.filter.outputs.docs }}
       test: ${{ steps.filter.outputs.test }}
       app: ${{ steps.filter.outputs.app }}
+      browser: ${{ steps.filter.outputs.browser }}
       deps: ${{ steps.filter.outputs.deps }}
     steps:
+      # The PR merge commit has the base snapshot as its first parent.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
       - name: Decide which jobs this change needs
         id: filter
         env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        shell: bash
         run: |
-          set -u
-          all() { echo "test=true" >> "$GITHUB_OUTPUT"; echo "app=true" >> "$GITHUB_OUTPUT"; echo "deps=true" >> "$GITHUB_OUTPUT"; exit 0; }
-          [ "$EVENT" = "pull_request" ] || all
-
-          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)') || all
-          [ -n "$files" ] || all
-          [ "$(echo "$files" | wc -l)" -lt 3000 ] || all
-          echo "$files"
-
-          # Files nothing in the app, tests or build reads, except README.md,
-          # CONTRIBUTING.md and the PR template, which repo-hygiene tests read
-          # (so they run the unit tests, but not build or e2e).
-          docs='^(docs/.*|LICENSE|\.github/(ISSUE_TEMPLATE/.*|CODEOWNERS|dependabot\.yml)|.*\.md)$'
-          read_by_tests='^(README\.md|CONTRIBUTING\.md|\.github/PULL_REQUEST_TEMPLATE\.md)$'
-          # Files that only unit tests or other workflows exercise, not the app or its build.
-          no_app='(\.test\.[cm]?[jt]sx?$|^scripts/(audit-|lockfile-|require-bun|check-hidden|check-supply)|^\.github/workflows/(deploy|dependency-review|socket|scorecard|supply-chain|auto-review|e2e-chain)\.yml$)'
-          deps='^(package\.json|bun\.lock|bunfig\.toml|\.github/workflows/ci\.yml|scripts/(audit-|lockfile-|require-bun).*)$'
-
-          t=false; a=false; d=false
-          while IFS= read -r f; do
-            if echo "$f" | grep -Eq "$read_by_tests"; then t=true; continue; fi
-            if echo "$f" | grep -Eq "$docs"; then continue; fi
-            t=true
-            echo "$f" | grep -Eq "$no_app" || a=true
-            echo "$f" | grep -Eq "$deps" && d=true
-          done <<< "$files"
-          echo "test=$t" >> "$GITHUB_OUTPUT"
-          echo "app=$a" >> "$GITHUB_OUTPUT"
-          echo "deps=$d" >> "$GITHUB_OUTPUT"
-          echo "test=$t app=$a deps=$d"
+          # A local NUL-delimited diff handles large PRs, newlines and both
+          # sides of a rename. Never execute scripts from this checkout.
+          files="$RUNNER_TEMP/changed-files"
+          docs=false test=true app=true browser=true deps=true
+          if [[ -n "$BASE" ]] && git diff --no-renames --name-only -z "$BASE" HEAD -- > "$files" && [[ -s "$files" ]]; then
+            docs=true test=false app=false browser=false deps=false
+            while IFS= read -r -d '' file; do
+              case "$file" in
+                *.md|LICENSE|docs/*.png|docs/*.jpg|docs/*.webp) continue ;;
+                package.json|bun.lock|bunfig.toml|.github/workflows/ci.yml|scripts/audit-*|scripts/lockfile-*|scripts/require-bun*) deps=true ;;
+              esac
+              docs=false
+              case "$file" in
+                e2e/*|playwright.config.ts) browser=true ;;
+                *.test.ts|*.test.tsx|*.test.js|*.test.jsx|*.test.mjs|scripts/check-hidden*|scripts/check-supply*) test=true ;;
+                *) test=true app=true browser=true ;;
+              esac
+            done < "$files"
+          fi
+          printf '%s\n' "docs=$docs" "test=$test" "app=$app" "browser=$browser" "deps=$deps" | tee -a "$GITHUB_OUTPUT"
 
   quality:
-    needs: wave-security
+    needs: [wave-security, changes]
     name: typecheck + lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -141,10 +123,16 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Check documentation and repository metadata
+        if: needs.changes.outputs.test != 'true'
+        run: bun test src/__tests__/repoHygiene.test.ts src/__tests__/contributingCoverage.test.ts
+
       - name: Test the Wave scanner
+        if: needs.changes.outputs.docs != 'true'
         run: python3 -I scripts/test_check_wave.py
 
       - name: Run typecheck and lint in parallel
+        if: needs.changes.outputs.docs != 'true'
         run: |
           bun run typecheck &
           typecheck_pid=$!
@@ -156,10 +144,16 @@ jobs:
           exit "$status"
 
       - name: Check formatting
+        if: needs.changes.outputs.docs != 'true'
         run: bun run format:check
+
+      - name: Check Markdown formatting
+        if: needs.changes.outputs.docs == 'true'
+        run: bunx prettier --check '**/*.md'
 
       # Fails on catalog keys never referenced in source; warns on dynamic keys.
       - name: Unused i18n key check
+        if: needs.changes.outputs.docs != 'true'
         run: node scripts/check-unused-keys.mjs
 
   # Scans every tracked text file for hidden payloads: tab-padded lines,
@@ -186,7 +180,7 @@ jobs:
 
   supply-chain:
     name: lockfile lint + audit gate
-    needs: changes
+    needs: [wave-security, changes]
     if: needs.changes.outputs.deps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -205,6 +199,13 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      - name: Cache downloaded packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ hashFiles('package.json') }}
+          restore-keys: bun-${{ runner.os }}-
+
       # Asserts every dependency resolves from the npm registry with an
       # integrity hash, and that no npm/yarn/pnpm lockfile is committed.
       - name: Lockfile lint
@@ -221,7 +222,7 @@ jobs:
 
   test:
     name: unit tests + coverage
-    needs: changes
+    needs: [wave-security, changes]
     if: needs.changes.outputs.test == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -264,7 +265,7 @@ jobs:
 
   build:
     name: build
-    needs: changes
+    needs: [wave-security, changes]
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -328,8 +329,8 @@ jobs:
 
   e2e:
     name: e2e (playwright)
-    needs: changes
-    if: needs.changes.outputs.app == 'true'
+    needs: [wave-security, changes]
+    if: needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
