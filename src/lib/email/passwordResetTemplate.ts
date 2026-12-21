@@ -6,6 +6,8 @@
  * with strict XSS escaping, protocol sanitization, and localized relative/absolute expiration notices.
  */
 
+import { formatLongDateTime } from '../format'
+
 export type SupportedLocale = 'en' | 'fr'
 
 export interface PasswordResetEmailOptions {
@@ -131,16 +133,7 @@ export function formatTtlDuration(minutes: number, locale: SupportedLocale = 'en
  * day the token actually expires.
  */
 export function formatUtcTime(date: Date, locale: SupportedLocale = 'en'): string {
-  const dateTime = new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(date)
-  return `${dateTime} UTC`
+  return `${formatLongDateTime(date, locale, 'UTC')} UTC`
 }
 
 /**

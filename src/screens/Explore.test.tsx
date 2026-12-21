@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from '@/test/bun'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@/test/render'
 import userEvent from '@testing-library/user-event'
 
 const mockReplace = vi.fn()
@@ -94,6 +95,38 @@ describe('Explore — pagination', () => {
     expect(cards()[24]).toHaveTextContent('Project 25')
   })
 
+  it('switches to numbered pagination and displays only the selected page', async () => {
+    const user = userEvent.setup()
+    mockPaginated(makeProjects(40))
+    render(<Explore onOpen={vi.fn()} />)
+    await waitFor(() => expect(cards()).toHaveLength(12))
+
+    await user.click(screen.getByRole('button', { name: 'Pages' }))
+    await user.click(screen.getByRole('button', { name: 'Page 2' }))
+
+    await waitFor(() => expect(cards()).toHaveLength(12))
+    expect(cards()[0]).toHaveTextContent('Project 13')
+    expect(cards()[11]).toHaveTextContent('Project 24')
+    expect(screen.getByText('Showing 13–24 of 40 projects')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('fetches additional API data when numbered navigation reaches beyond loaded projects', async () => {
+    const user = userEvent.setup()
+    const allProjects = makeProjects(60)
+    mockPaginated(allProjects)
+    render(<Explore onOpen={vi.fn()} />)
+    await waitFor(() => expect(cards()).toHaveLength(12))
+
+    await user.click(screen.getByRole('button', { name: 'Pages' }))
+    await user.click(screen.getByRole('button', { name: 'Page 5' }))
+
+    await waitFor(() => expect(cards()).toHaveLength(12))
+    expect(cards()[0]).toHaveTextContent('Project 49')
+    expect(cards()[11]).toHaveTextContent('Project 60')
+    expect(mockGetProjectsPaginated).toHaveBeenCalledWith(2, 50)
+  })
+
   it('offers only the remainder on the final page, then stops', async () => {
     const user = userEvent.setup()
     mockPaginated(makeProjects(28))
@@ -108,14 +141,14 @@ describe('Explore — pagination', () => {
     await waitFor(() => expect(cards().length).toBe(28))
 
     // Nothing left to load — the control retires rather than sitting there inert.
-    expect(screen.queryByRole('button', { name: /more/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Show \d+ more$/ })).not.toBeInTheDocument()
   })
 
   it('does not show the control when everything already fits', async () => {
     mockPaginated(makeProjects(5))
     render(<Explore onOpen={vi.fn()} />)
     await waitFor(() => expect(cards().length).toBe(5))
-    expect(screen.queryByRole('button', { name: /more/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Show \d+ more$/ })).not.toBeInTheDocument()
   })
 
   it('reports progress through the list as text', async () => {
@@ -215,7 +248,7 @@ describe('Explore — pagination', () => {
 
     expect(mockGetProjectsPaginated).toHaveBeenCalledWith(2, 50)
     expect(cards()[59]).toHaveTextContent('Project 60')
-    expect(screen.queryByRole('button', { name: /more/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Show \d+ more$/ })).not.toBeInTheDocument()
   })
 
   it('preserves unrelated query parameters when selecting a type (#1057)', async () => {
@@ -282,6 +315,24 @@ describe('Explore — pagination', () => {
     expect(
       screen.queryByRole('button', { name: 'Search remaining projects' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('focuses the search field with / without hijacking typing in editable fields', () => {
+    render(<Explore onOpen={vi.fn()} initialProjects={makeProjects(5)} />)
+    const search = screen.getByRole('searchbox')
+
+    fireEvent.keyDown(document, { key: '/' })
+    expect(search).toHaveFocus()
+
+    const otherInput = document.createElement('input')
+    document.body.append(otherInput)
+    otherInput.focus()
+    const slashEvent = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+    otherInput.dispatchEvent(slashEvent)
+
+    expect(slashEvent.defaultPrevented).toBe(false)
+    expect(otherInput).toHaveFocus()
+    otherInput.remove()
   })
 
   it('displays actual verification age on project cards and omits label when timestamp is missing (#1005)', async () => {

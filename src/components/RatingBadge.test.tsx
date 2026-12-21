@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@/test/bun'
 import { render, screen } from '@/test/render'
 import { ProjectCard } from './ProjectCard'
-import { RatingBadge, isRiskRating } from './RatingBadge'
+import { RATING_TONES, RatingBadge, isRiskRating } from './RatingBadge'
 
 describe('RatingBadge (#1206)', () => {
   it('labels each level in text, not only colour', () => {
@@ -15,6 +15,14 @@ describe('RatingBadge (#1206)', () => {
     expect(screen.getByText('Low risk')).toHaveAttribute('data-rating', 'low')
     expect(screen.getByText('Medium risk')).toHaveAttribute('data-rating', 'medium')
     expect(screen.getByText('High risk')).toHaveAttribute('data-rating', 'high')
+  })
+
+  it('uses design token variables, not hardcoded colours (#1292)', () => {
+    for (const tone of Object.values(RATING_TONES)) {
+      for (const value of Object.values(tone)) {
+        expect(value).toMatch(/^var\(--rating-(low|medium|high)-(bg|fg|border)\)$/)
+      }
+    }
   })
 
   it('validates ratings', () => {

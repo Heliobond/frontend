@@ -108,7 +108,7 @@
       "kindClaim": "مطالبة",
       "kindClaimYield": "مطالبة بالعائد",
       "emptySub": "ستظهر هنا عمليات الإيداع والسحب والمطالبات التي تجريها.",
-      "emptyCta": "قم بإيداع"
+      "emptyCta": "قم بإيداع",
       "loadMore": "تحميل {count} أخرى"
     },
     "Toast": {
@@ -123,6 +123,7 @@
       "low": "مخاطر منخفضة",
       "medium": "مخاطر متوسطة",
       "high": "مخاطر مرتفعة"
+    },
     "SectionError": {
       "message": "تعذّر عرض {section} الآن.",
       "retry": "أعد المحاولة"
@@ -227,11 +228,14 @@
     "searchMore": "ابحث في المشاريع المتبقية",
     "showingCount": "عرض {shown} من {total} مشاريع",
     "filterLoadedNotice": "تغطي المشاريع {loaded} التي تم تحميلها حتى الآن",
-    "sortLabel": "ترتيب حسب",
-    "sortNewest": "الأحدث",
-    "sortYield": "الأعلى عائدًا",
-    "sortClosing": "تُغلق قريبًا",
-    "sortFunded": "الأكثر تمويلًا"
+    "viewModeLabel": "عرض قائمة المشاريع",
+    "loadMoreMode": "عرض المزيد",
+    "paginationMode": "الصفحات",
+    "paginationLabel": "صفحات المشاريع",
+    "previousPage": "السابق",
+    "nextPage": "التالي",
+    "pageNumber": "الصفحة {page}",
+    "showingRange": "عرض {start}–{end} من {total} مشاريع"
   },
   "Watchlist": {
     "title": "قائمة المتابعة الخاصة بك",
@@ -809,6 +813,7 @@
     "newAlert": "تنبيه جديد",
     "conditionLabel": "نبّهني عندما يتجاوز العائد",
     "thresholdLabel": "الحد",
+    "thresholdError": "أدخل حدًا بين 0 و100٪.",
     "operatorAbove": "أعلى من",
     "operatorBelow": "أقل من",
     "previewText": "نبّهني عندما يتجاوز عائد {name} {direction} {threshold}%",

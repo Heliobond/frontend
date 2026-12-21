@@ -101,7 +101,7 @@
       "kindClaim": "Resgate",
       "kindClaimYield": "Resgate de rendimento",
       "emptySub": "Seus depósitos, saques e resgates aparecerão aqui.",
-      "emptyCta": "Fazer um depósito"
+      "emptyCta": "Fazer um depósito",
       "loadMore": "Carregar mais {count}"
     },
     "Toast": {
@@ -116,6 +116,7 @@
       "low": "Risco baixo",
       "medium": "Risco médio",
       "high": "Risco alto"
+    },
     "SectionError": {
       "message": "Não foi possível mostrar {section} agora.",
       "retry": "Tentar novamente"
@@ -220,11 +221,14 @@
     "searchMore": "Buscar nos projetos restantes",
     "showingCount": "Mostrando {shown} de {total} projetos",
     "filterLoadedNotice": "Cobrindo os {loaded} projetos carregados até agora",
-    "sortLabel": "Ordenar por",
-    "sortNewest": "Mais recentes",
-    "sortYield": "Maior rendimento",
-    "sortClosing": "Encerrando em breve",
-    "sortFunded": "Mais financiados"
+    "viewModeLabel": "Visualização dos projetos",
+    "loadMoreMode": "Mostrar mais",
+    "paginationMode": "Páginas",
+    "paginationLabel": "Páginas de projetos",
+    "previousPage": "Anterior",
+    "nextPage": "Próxima",
+    "pageNumber": "Página {page}",
+    "showingRange": "Mostrando {start}–{end} de {total} projetos"
   },
   "Watchlist": {
     "title": "Projetos Salvos",
@@ -802,6 +806,7 @@
     "newAlert": "Novo alerta",
     "conditionLabel": "Alertar quando o rendimento for",
     "thresholdLabel": "Limite",
+    "thresholdError": "Insira um limite entre 0 e 100%.",
     "operatorAbove": "acima de",
     "operatorBelow": "abaixo de",
     "previewText": "Avise-me quando o rendimento de {name} for {direction} {threshold}%",

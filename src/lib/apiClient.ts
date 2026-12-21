@@ -12,6 +12,7 @@
 
 import { ApiError } from './error'
 import { reportError } from './errorReporting'
+import { toIsoDate } from './format'
 
 export const API_VERSION = '/v1'
 
@@ -289,7 +290,7 @@ export function historyToScorePoints(entries: BackendHistoryEntry[]): ScoreObser
   return [...entries]
     .sort((a, b) => a.timestamp - b.timestamp)
     .map((entry) => ({
-      date: new Date(entry.timestamp).toISOString().split('T')[0],
+      date: toIsoDate(entry.timestamp),
       credit: Number(entry.credit_quality),
       green: Number(entry.green_impact),
     }))
