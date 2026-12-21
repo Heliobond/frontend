@@ -173,7 +173,7 @@ describe('getProjects', () => {
     await expect(request).rejects.toMatchObject({
       status: 503,
       code: 'HTTP_503',
-      message: 'HTTP 503',
+      message: 'server error',
     })
   })
 
