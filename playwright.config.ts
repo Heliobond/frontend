@@ -27,12 +27,13 @@ export default defineConfig({
   testIgnore: ['chain/**'],
   timeout: 60_000,
   retries: process.env.CI ? 1 : 0,
-  workers: 1,
+  workers: 2,
+  fullyParallel: true,
   use: {
     baseURL,
     headless: true,
     screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
+    trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
   },
   // Both projects use Desktop Chrome against the same baseURL, so each spec must
   // belong to exactly one of them or a plain `playwright test` runs it twice

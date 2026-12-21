@@ -54,7 +54,7 @@ bun run format:check        # Prettier — check only
 bun run format              # Prettier — rewrite files in place
 bun run test                # Bun unit + component test suite
 bun run test:coverage       # Bun with the coverage thresholds CI enforces
-bun run test:e2e            # Playwright end-to-end tests (dev server)
+bun run test:e2e --project=chromium # Playwright end-to-end tests (dev server)
 bun run test:e2e:production # Playwright against a production build with CSP enforced
 bun run test:e2e:chain      # Playwright against a local Stellar network (see below)
 bun run typecheck:coverage  # fails on any `any` in src/ (local only, not in CI)
@@ -167,12 +167,15 @@ threshold.
 ### End-to-end tests (Playwright)
 
 [Playwright](https://playwright.dev) drives a real Chromium browser against the
-running Next.js dev server (config: `playwright.config.ts` — single Chromium
-project, dev server started automatically unless one is already running).
+running Next.js dev server. Playwright starts it automatically with the demo
+wallet fixture enabled. If you start it yourself, use `NEXT_PUBLIC_E2E_TEST_WALLET=true bun run dev`.
 
 ```bash
-bun run test:e2e    # headless Chromium (starts dev server automatically)
+bun run test:e2e --project=chromium
 ```
+
+Tests run in parallel with two workers. Append `--workers=1` to debug serially.
+Local failures retain traces. CI records traces on the first retry.
 
 **Structure.** E2E specs live in `e2e/` as `<flow>.spec.ts` (e.g.
 `e2e/deposit.spec.ts`), one file per user-facing flow, grouped with
@@ -185,15 +188,10 @@ specs seed a demo session via `page.addInitScript` before navigating, so the
 flow under test never depends on an actual Stellar wallet:
 
 ```ts
-async function seedDemoWallet(page: Page) {
-  await page.addInitScript(
-    ({ address }) => {
-      localStorage.setItem('hb-address', address)
-      localStorage.setItem('hb-wallet', 'demo')
-    },
-    { address: DEMO_ADDRESS },
-  )
-}
+import { seedDemoWallet } from './wallet-fixtures'
+
+// Inside the test, before page.goto()
+await seedDemoWallet(page)
 ```
 
 Follow `e2e/deposit.spec.ts` as the template for a new flow: seed whatever
@@ -217,13 +215,17 @@ Run it whenever you touch `src/proxy.ts`, `src/lib/securityHeaders.ts` or anythi
 
 ### Automated accessibility checks (Axe)
 
-Heliobond includes automated accessibility tests powered by `@axe-core/playwright` in `e2e/a11y.spec.ts`. The audit checks all public routes and authenticated flows across both light and dark themes against WCAG 2.0 and 2.1 AA rules.
+The Axe suite scans public pages and demo-wallet pages in light and dark
+mode. Separate guest tests check that protected routes redirect to Connect
+with the correct return URL.
 
 ```bash
-bun run test:e2e    # runs the full Playwright suite including a11y specs
+bun run test:e2e --project=chromium e2e/a11y.spec.ts
 ```
 
-The test fails on any serious or critical violation. Detailed results and violation objects are attached to the Playwright test report. Known pre-existing issues are tracked in the commented `KNOWN_VIOLATIONS` allowlist with links to their tracking GitHub issues.
+The suite attaches violations and incomplete checks to the report. Serious
+and critical violations fail the test unless listed in `KNOWN_VIOLATIONS`
+with a tracking issue.
 
 #### Local devnet setup
 

@@ -1,7 +1,5 @@
-import { describe, it, expect } from '@/test/bun'
+import { beforeEach, describe, it, expect, vi } from '@/test/bun'
 import { CircuitBreaker, CircuitOpenError } from './circuit-breaker'
-
-const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 /** Deferred promise — resolves externally, no timers involved. */
 function deferred<T>() {
@@ -26,6 +24,8 @@ async function tripOpen(breaker: CircuitBreaker) {
 }
 
 describe('CircuitBreaker', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }))
+
   it('stays CLOSED on success', async () => {
     const breaker = new CircuitBreaker()
     await expect(breaker.execute(async () => 1)).resolves.toBe(1)
@@ -63,7 +63,7 @@ describe('CircuitBreaker', () => {
   it('transitions to HALF_OPEN after recovery timeout', async () => {
     const breaker = new CircuitBreaker({ failureThreshold: 1, recoveryTimeoutMs: 5 })
     await tripOpen(breaker)
-    await sleep(10)
+    vi.advanceTimersByTime(5)
     // First caller after the window: admitted as the canary.
     const canary = breaker.execute(async () => 'probe')
     expect(breaker.getState()).toBe('HALF_OPEN')
@@ -79,7 +79,7 @@ describe('CircuitBreaker', () => {
     await tripOpen(breaker)
 
     // Trial 1: canary succeeds → stays HALF_OPEN (1/2 successes).
-    await sleep(10)
+    vi.advanceTimersByTime(5)
     await expect(breaker.execute(async () => 1)).resolves.toBe(1)
     expect(breaker.getState()).toBe('HALF_OPEN')
 
@@ -91,7 +91,7 @@ describe('CircuitBreaker', () => {
   it('re-opens immediately when the canary fails in HALF_OPEN', async () => {
     const breaker = new CircuitBreaker({ failureThreshold: 5, recoveryTimeoutMs: 5 })
     await tripOpen(breaker)
-    await sleep(10)
+    vi.advanceTimersByTime(5)
 
     await breaker
       .execute(async () => {
@@ -140,7 +140,7 @@ describe('CircuitBreaker', () => {
     it('admits exactly ONE caller while HALF_OPEN; concurrent callers fail fast', async () => {
       const breaker = new CircuitBreaker({ failureThreshold: 1, recoveryTimeoutMs: 5 })
       await tripOpen(breaker)
-      await sleep(10)
+      vi.advanceTimersByTime(5)
 
       let canaryStarted = false
       const gate = deferred<string>()
@@ -179,7 +179,7 @@ describe('CircuitBreaker', () => {
     it('concurrent burst at recovery-timeout instant: only one fn invocation total', async () => {
       const breaker = new CircuitBreaker({ failureThreshold: 1, recoveryTimeoutMs: 5 })
       await tripOpen(breaker)
-      await sleep(10)
+      vi.advanceTimersByTime(5)
 
       let invocations = 0
       const gate = deferred<string>()
@@ -193,7 +193,7 @@ describe('CircuitBreaker', () => {
       )
 
       // Let the rejections settle while the canary is still in flight.
-      await sleep(20)
+      await vi.advanceTimersByTimeAsync(0)
       expect(invocations).toBe(1)
 
       // Release the canary; the burst then settles with 9 CircuitOpenErrors.
@@ -210,7 +210,7 @@ describe('CircuitBreaker', () => {
         recoveryTimeoutMs: 5,
       })
       await tripOpen(breaker)
-      await sleep(10)
+      vi.advanceTimersByTime(5)
 
       const canary = breaker.execute(async () => 'probe')
       await Promise.allSettled([breaker.execute(async () => 'x').catch((e) => e)])
@@ -224,7 +224,7 @@ describe('CircuitBreaker', () => {
     it('new canary is admitted after failed trial re-opens and window elapses again', async () => {
       const breaker = new CircuitBreaker({ failureThreshold: 5, recoveryTimeoutMs: 5 })
       await tripOpen(breaker)
-      await sleep(10)
+      vi.advanceTimersByTime(5)
 
       // First canary fails → OPEN again.
       await breaker
@@ -235,7 +235,7 @@ describe('CircuitBreaker', () => {
       expect(breaker.getState()).toBe('OPEN')
 
       // Window elapses again → fresh canary admitted.
-      await sleep(10)
+      vi.advanceTimersByTime(5)
       await expect(breaker.execute(async () => 'recovered')).resolves.toBe('recovered')
     })
   })

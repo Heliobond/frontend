@@ -363,7 +363,7 @@ describe('Portfolio — Connected Wallet On-Chain Integration (#589)', () => {
     expect(copyButtons.length).toBe(1)
 
     // And it has a valid URL without ellipsis
-    const input = screen.getByRole('textbox') as HTMLInputElement
+    const input = screen.getByRole('textbox', { name: 'Your referral link' }) as HTMLInputElement
     expect(input.value).toBe(`https://heliobond.fi/ref/${mockWallet.address}`)
     expect(input.value).not.toContain('…')
   })

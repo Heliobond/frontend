@@ -3,6 +3,7 @@ import { seedDemoWallet } from './wallet-fixtures'
 
 test.describe('Withdraw flow — demo mode smoke test', () => {
   test('walks amount → confirmation → pending → success', async ({ page }) => {
+    await page.clock.install()
     await seedDemoWallet(page)
     await page.goto('/withdraw')
 
@@ -14,15 +15,12 @@ test.describe('Withdraw flow — demo mode smoke test', () => {
       confirmation.getByRole('heading', { name: 'Confirm your withdrawal' }),
     ).toBeVisible()
     await expect(confirmation).toContainText('150.00 USDC')
-    await Promise.all([
-      expect(
-        page
-          .getByRole('main')
-          .getByRole('status')
-          .filter({ hasText: 'Processing your withdrawal' }),
-      ).toBeVisible(),
-      confirmation.getByRole('button', { name: 'Confirm and sign' }).click(),
-    ])
+    await confirmation.getByRole('button', { name: 'Confirm and sign' }).click()
+    await expect(
+      page.getByRole('main').getByRole('status').filter({ hasText: 'Processing your withdrawal' }),
+    ).toBeVisible()
+    // Advance only after the real pending state has rendered.
+    await page.clock.fastForward(2000)
     await expect(page.getByRole('heading', { name: 'Withdrawal settled' })).toBeVisible({
       timeout: 15_000,
     })
