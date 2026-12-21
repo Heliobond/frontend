@@ -46,7 +46,7 @@ export function getMessageFallback({
   if (process.env.NODE_ENV !== 'production') {
     console.warn(`[i18n] missing message: ${path}`)
   }
-  return lookup(en as Catalog, path) ?? path
+  return lookup(en as Catalog, path) ?? ''
 }
 
 export function onMessageError(error: unknown): void {

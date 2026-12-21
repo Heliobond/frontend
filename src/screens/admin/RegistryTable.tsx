@@ -451,8 +451,8 @@ const inputStyle: CSSProperties = {
 }
 
 // ── Th static styles ────────────────────────────────────────────────────────
-const thLeft: CSSProperties = { ...thBase, textAlign: 'left' }
-const thRight: CSSProperties = { ...thBase, textAlign: 'right' }
+const thLeft: CSSProperties = { ...thBase, textAlign: 'start' }
+const thRight: CSSProperties = { ...thBase, textAlign: 'end' }
 const thActions: CSSProperties = { ...thBase, textAlign: 'end' }
 
 const thBtnBase: CSSProperties = {
