@@ -4,7 +4,13 @@ import { useCallback, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from './Button'
 import { CloseIcon } from './icons'
-import { type AlertOperator, type YieldAlert } from '../lib/yieldAlerts'
+import {
+  MAX_ALERT_THRESHOLD,
+  MIN_ALERT_THRESHOLD,
+  parseAlertThreshold,
+  type AlertOperator,
+  type YieldAlert,
+} from '../lib/yieldAlerts'
 import { formatDecimal } from '../lib/format'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { EmptyState } from './EmptyState'
@@ -83,14 +89,13 @@ export function YieldAlertModal({
     }
   }
 
-  const handleSave = useCallback(() => {
-    const parsed = parseFloat(threshold)
-    if (Number.isNaN(parsed) || parsed < 0 || parsed > 100) return
-    onSave(parsed, operator)
-  }, [threshold, operator, onSave])
+  const validThreshold = parseAlertThreshold(threshold)
+  const isValid = validThreshold !== null
 
-  const parsedThreshold = parseFloat(threshold)
-  const isValid = !Number.isNaN(parsedThreshold) && parsedThreshold >= 0 && parsedThreshold <= 100
+  const handleSave = useCallback(() => {
+    if (validThreshold === null) return
+    onSave(validThreshold, operator)
+  }, [validThreshold, operator, onSave])
 
   if (!open) return null
 
@@ -378,8 +383,8 @@ export function YieldAlertModal({
                 ref={firstInputRef}
                 id="yield-alert-threshold"
                 type="number"
-                min={0}
-                max={100}
+                min={MIN_ALERT_THRESHOLD}
+                max={MAX_ALERT_THRESHOLD}
                 step={0.1}
                 value={threshold}
                 onChange={(e) => setThreshold(e.target.value)}
@@ -434,7 +439,7 @@ export function YieldAlertModal({
                     operator === 'above'
                       ? t('operatorAbove').toLowerCase()
                       : t('operatorBelow').toLowerCase(),
-                  threshold: formatDecimal(parsedThreshold, 1),
+                  threshold: formatDecimal(validThreshold ?? 0, 1),
                 })}
               </div>
             )}

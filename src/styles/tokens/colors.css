@@ -66,6 +66,17 @@
   --progress-track: var(--ink-06);
   --progress-fill: var(--growth); /* swaps from forest green (#0e6f44) to mint (#5dd99a) in dark theme */
 
+  /* --- Risk rating badge tokens (#1206, #1292) ------------------------- */
+  --rating-low-bg: rgba(34, 197, 94, 0.15);
+  --rating-low-fg: #166534;
+  --rating-low-border: rgba(34, 197, 94, 0.45);
+  --rating-medium-bg: rgba(234, 179, 8, 0.18);
+  --rating-medium-fg: #854d0e;
+  --rating-medium-border: rgba(234, 179, 8, 0.5);
+  --rating-high-bg: rgba(239, 68, 68, 0.15);
+  --rating-high-fg: #991b1b;
+  --rating-high-border: rgba(239, 68, 68, 0.45);
+
   --focus-ring: var(--solar); /* 2px solar ring + 1px ink offset      */
   --focus-offset: var(--ink);
 
@@ -112,6 +123,11 @@
   --text-on-solar: #0b2b23; /* prevents text on solar from inverting to light ink in dark theme */
   --button-primary-bg: var(--solar);
   --button-primary-fg: #0b2b23; /* fixed deep-pine ink preserves 8.64:1 AAA contrast on solar */
+
+  /* --- Risk rating badge tokens (#1292) — light text on dark surface --- */
+  --rating-low-fg: #86efac;
+  --rating-medium-fg: #fde047;
+  --rating-high-fg: #fca5a5;
 
   /* --- Overlay & backdrop --------------------------------------------- */
   --backdrop: rgba(237, 242, 236, 0.65); /* modal/dialog backdrop overlay */

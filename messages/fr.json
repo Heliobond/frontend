@@ -101,7 +101,7 @@
       "kindClaim": "Réclamation",
       "kindClaimYield": "Réclamation du rendement",
       "emptySub": "Vos dépôts, retraits et réclamations apparaîtront ici.",
-      "emptyCta": "Faire un dépôt"
+      "emptyCta": "Faire un dépôt",
       "loadMore": "Charger {count} de plus"
     },
     "Toast": {
@@ -116,6 +116,7 @@
       "low": "Risque faible",
       "medium": "Risque moyen",
       "high": "Risque élevé"
+    },
     "SectionError": {
       "message": "{section} ne peut pas être affiché pour le moment.",
       "retry": "Réessayer"

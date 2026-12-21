@@ -22,6 +22,7 @@ import {
 } from '../config/network'
 import { reportError } from '../lib/errorReporting'
 import { defaultPollingConfig } from '../lib/polling'
+import { withTimeout } from '../lib/timeout'
 
 function getRegistryContractId(): string | undefined {
   return process.env.NEXT_PUBLIC_REGISTRY_CONTRACT_ID
@@ -55,17 +56,7 @@ export async function withSimulationTimeout<T>(
   promise: Promise<T>,
   timeoutMs = REGISTRY_SIMULATION_TIMEOUT_MS,
 ): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        reject(new Error(`Registry simulation timed out after ${timeoutMs}ms`))
-      }, timeoutMs)
-    })
-    return await Promise.race([promise, timeout])
-  } finally {
-    if (timer !== undefined) clearTimeout(timer)
-  }
+  return withTimeout(promise, timeoutMs, `Registry simulation timed out after ${timeoutMs}ms`)
 }
 
 /** Reject if an off-chain metadata fetch takes longer than timeoutMs. */
@@ -73,17 +64,7 @@ export async function withFetchTimeout<T>(
   promise: Promise<T>,
   timeoutMs = METADATA_FETCH_TIMEOUT_MS,
 ): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        reject(new Error(`Metadata fetch timed out after ${timeoutMs}ms`))
-      }, timeoutMs)
-    })
-    return await Promise.race([promise, timeout])
-  } finally {
-    if (timer !== undefined) clearTimeout(timer)
-  }
+  return withTimeout(promise, timeoutMs, `Metadata fetch timed out after ${timeoutMs}ms`)
 }
 
 /**

@@ -101,7 +101,7 @@
       "kindClaim": "Reclamar",
       "kindClaimYield": "Reclamar rendimiento",
       "emptySub": "Aquí aparecerán tus depósitos, retiros y reclamaciones.",
-      "emptyCta": "Hacer un depósito"
+      "emptyCta": "Hacer un depósito",
       "loadMore": "Cargar {count} más"
     },
     "Toast": {
@@ -116,6 +116,7 @@
       "low": "Riesgo bajo",
       "medium": "Riesgo medio",
       "high": "Riesgo alto"
+    },
     "SectionError": {
       "message": "No se pudo mostrar {section} en este momento.",
       "retry": "Reintentar"

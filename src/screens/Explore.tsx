@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ProjectCard, Tag, WatchlistButton, DemoDataBadge } from '../components'
@@ -10,6 +10,7 @@ import { selectProjects } from '../state/selectors'
 import { getProjectsPaginated, type ProjectSource } from '../lib/api'
 import { searchBondsByName } from '../lib/bondUtils'
 import { formatRelativeAge } from '../lib/format'
+import { useLoadMore } from '../hooks/useLoadMore'
 import { parseProjectSort, sortProjects, type ProjectSort } from '../lib/projectSort'
 
 /**
@@ -55,6 +56,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const [apiError, setApiError] = useState(false)
   const [viewMode, setViewMode] = useState<'more' | 'pages'>('more')
   const [requestedPage, setRequestedPage] = useState<number | null>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
@@ -71,9 +73,39 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
     pageSelection.filter === filter && pageSelection.searchTerm === searchTerm
       ? pageSelection.page
       : 1
+  const { visibleCount, showMore, reset: resetVisible } = useLoadMore(PAGE_SIZE)
 
-  const loadInitialCatalog = useCallback((isCurrent: () => boolean = () => true) => {
-    return getProjectsPaginated(1, 50)
+  useEffect(() => {
+    const focusSearchOnSlash = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.key !== '/' ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      ) {
+        return
+      }
+
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]'))
+      ) {
+        return
+      }
+
+      event.preventDefault()
+      searchInputRef.current?.focus()
+    }
+
+    document.addEventListener('keydown', focusSearchOnSlash)
+    return () => document.removeEventListener('keydown', focusSearchOnSlash)
+  }, [])
+
+  useEffect(() => {
+    if (initialProjects !== undefined) return
+    getProjectsPaginated(1, 50)
       .then((res) => {
         if (!isCurrent()) return
         setProjects(res.projects)
@@ -113,6 +145,8 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const setFilterAndUrl = (next: ProjectType | 'All') => {
     setVisibleCount(PAGE_SIZE)
     setLoadMoreErrorKey(null)
+    resetVisible()
+    setLoadMoreError(false)
     const params = new URLSearchParams(searchParams?.toString() ?? '')
     if (next === 'All') {
       params.delete('type')
@@ -124,7 +158,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   }
 
   const setSortAndUrl = (next: ProjectSort) => {
-    setVisibleCount(PAGE_SIZE)
+    resetVisible()
     const params = new URLSearchParams(searchParams?.toString() ?? '')
     if (next === 'newest') {
       params.delete('sort')
@@ -144,6 +178,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
     viewMode === 'pages'
       ? shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
       : shown.slice(0, visibleCount)
+  const paged = shown.slice(0, visibleCount)
   const totalCount = isDefaultView ? Math.max(total, projects.length) : shown.length
   const paginationTotal = isDefaultView ? totalCount : shown.length
   const pageCount = Math.max(1, Math.ceil(paginationTotal / PAGE_SIZE))
@@ -165,8 +200,8 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   const nextChunk = Math.min(PAGE_SIZE, remaining > 0 ? remaining : PAGE_SIZE)
 
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE)
-  }, [filter, searchTerm, sort])
+    resetVisible()
+  }, [filter, searchTerm, sort, resetVisible])
 
   const handleLoadMore = async () => {
     const shouldFetch =
@@ -188,14 +223,14 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
         setPage(nextPage)
         setHasMore(res.hasMore)
         setTotal(res.total)
-        setVisibleCount((v) => v + PAGE_SIZE)
+        showMore()
       } catch {
         setLoadMoreErrorKey(queryKey)
       } finally {
         setLoadingMore(false)
       }
     } else {
-      setVisibleCount((v) => v + PAGE_SIZE)
+      showMore()
     }
   }
 
@@ -338,6 +373,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
       >
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input
+            ref={searchInputRef}
             type="search"
             value={searchTerm}
             onChange={(event) => {
@@ -566,6 +602,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
                       fundingGoal={p.fundingGoal}
                       fundedAmount={p.fundedAmount}
                       riskRating={p.riskRating}
+                      couponRateBps={p.couponRateBps}
                       action={<WatchlistButton bondId={p.id} bondName={p.name} />}
                     />
                   )
