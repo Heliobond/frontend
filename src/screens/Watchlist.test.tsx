@@ -73,17 +73,18 @@ describe('Watchlist screen', () => {
   })
 
   it('bounds concurrent lookups and keeps saved order with mixed results (#976)', async () => {
-    const ids = [3, 1, 2, 5, 4]
+    const ids = [3, 1, 2, 5, 4, 6]
     localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(ids))
     let active = 0
     let maxActive = 0
+    const lookups = Promise.withResolvers<void>()
 
     const spy = vi
       .spyOn(await import('@/lib/api'), 'getProject')
       .mockImplementation(async (id: number) => {
         active++
         maxActive = Math.max(maxActive, active)
-        await new Promise((resolve) => setTimeout(resolve, 25))
+        await lookups.promise
         active--
         if (id === 2) throw new Error('Server unavailable')
         return {
@@ -105,6 +106,8 @@ describe('Watchlist screen', () => {
 
     render(<Watchlist onOpen={vi.fn()} />)
 
+    await waitFor(() => expect(active).toBe(MAX_CONCURRENT_PROJECT_LOOKUPS))
+    lookups.resolve()
     expect(await screen.findByText('Project 3')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText('Could not load project #2')).toBeInTheDocument())
 
@@ -114,6 +117,7 @@ describe('Watchlist screen', () => {
       'Project 1',
       'Project 5',
       'Project 4',
+      'Project 6',
     ])
     spy.mockRestore()
   })

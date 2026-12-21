@@ -540,6 +540,7 @@ export const Portfolio = memo(function Portfolio({ onWithdraw, onDeposit }: Port
               <input
                 type="text"
                 readOnly
+                aria-label={t('referralLink')}
                 value={referralLink}
                 style={{
                   flex: '1 1 280px',

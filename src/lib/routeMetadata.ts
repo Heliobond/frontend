@@ -1,4 +1,9 @@
-export const AUTH_ROUTES = ['/deposit', '/withdraw', '/portfolio'] as const
+export const AUTH_ROUTES = [
+  '/deposit',
+  '/withdraw',
+  '/portfolio',
+  '/portfolio/tax-reports',
+] as const
 
 import type { Metadata } from 'next'
 import { ogLocale } from '../i18n/config'
