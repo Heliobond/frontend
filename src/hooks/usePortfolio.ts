@@ -80,40 +80,43 @@ export function usePortfolio(customAddress?: string): UsePortfolioResult {
   const [settledKey, setSettledKey] = useState<string | null>(null)
   const loading = requestKey !== null && settledKey !== requestKey
 
-  const loadActivity = useCallback(async (addr: string, isCancelled: () => boolean) => {
-    if (!process.env.NEXT_PUBLIC_API_URL) return
-    try {
-      const portfolio = accessToken
-        ? await fetchBackendPortfolio(addr, accessToken)
-        : await fetchBackendPortfolio(addr)
-      if (isCancelled() || !Array.isArray(portfolio.events)) return
-      const feed = portfolio.events.flatMap((event): Activity[] => {
-        if (!event || (event.type !== 'deposit' && event.type !== 'withdraw')) return []
-        if (typeof event.timestamp !== 'number') return []
-        const date = new Date(event.timestamp)
-        if (
-          !Number.isFinite(date.getTime()) ||
-          !Number.isFinite(event.amount) ||
-          !Number.isFinite(event.shares) ||
-          typeof event.txHash !== 'string' ||
-          !event.txHash
-        )
-          return []
-        return [
-          {
-            kind: event.type === 'deposit' ? 'Deposit' : 'Withdrawal',
-            amount: String(event.amount),
-            shares: String(event.shares),
-            when: date.toISOString(),
-            hash: event.txHash,
-          },
-        ]
-      })
-      setActivityState({ address: addr, feed })
-    } catch {
-      // Silent fallback to standard demo activity when backend indexer endpoint is unavailable
-    }
-  }, [accessToken])
+  const loadActivity = useCallback(
+    async (addr: string, isCancelled: () => boolean) => {
+      if (!process.env.NEXT_PUBLIC_API_URL) return
+      try {
+        const portfolio = accessToken
+          ? await fetchBackendPortfolio(addr, accessToken)
+          : await fetchBackendPortfolio(addr)
+        if (isCancelled() || !Array.isArray(portfolio.events)) return
+        const feed = portfolio.events.flatMap((event): Activity[] => {
+          if (!event || (event.type !== 'deposit' && event.type !== 'withdraw')) return []
+          if (typeof event.timestamp !== 'number') return []
+          const date = new Date(event.timestamp)
+          if (
+            !Number.isFinite(date.getTime()) ||
+            !Number.isFinite(event.amount) ||
+            !Number.isFinite(event.shares) ||
+            typeof event.txHash !== 'string' ||
+            !event.txHash
+          )
+            return []
+          return [
+            {
+              kind: event.type === 'deposit' ? 'Deposit' : 'Withdrawal',
+              amount: String(event.amount),
+              shares: String(event.shares),
+              when: date.toISOString(),
+              hash: event.txHash,
+            },
+          ]
+        })
+        setActivityState({ address: addr, feed })
+      } catch {
+        // Silent fallback to standard demo activity when backend indexer endpoint is unavailable
+      }
+    },
+    [accessToken],
+  )
 
   const loadData = useCallback(
     async (isCancelled: () => boolean) => {

@@ -34,7 +34,7 @@ export function messagePath(namespace: string | undefined, key: string): string 
   return [namespace, key].filter((part) => part != null && part !== '').join('.')
 }
 
-/** English copy for a missing key, or the dotted path when English has it too. */
+/** English copy for a missing key, or empty text when English also lacks it. */
 export function getMessageFallback({
   namespace,
   key,

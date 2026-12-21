@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from '@/test/bun'
+import { parseAmount } from '../lib/format'
 import { AmountInput } from './AmountInput'
 import { render as rtlRender, fireEvent } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
@@ -105,7 +106,7 @@ describe('AmountInput', () => {
       expect(onChange).toHaveBeenCalledWith(expected)
     })
 
-    it('rejects multiple decimal points', () => {
+    it('preserves ambiguous separators and blocks the amount', () => {
       let result = ''
       const onChange = (value: string) => {
         result = value
@@ -115,10 +116,12 @@ describe('AmountInput', () => {
       const input = container.querySelector('input') as HTMLInputElement
 
       fireEvent.change(input, { target: { value: '1.2.3' } })
-      expect(result).toBe('1.23')
+      expect(result).toBe('1.2.3')
+      expect(parseAmount(result)).toBe(0)
 
       fireEvent.change(input, { target: { value: '1..2' } })
-      expect(result).toBe('1.2')
+      expect(result).toBe('1..2')
+      expect(parseAmount(result)).toBe(0)
     })
   })
 

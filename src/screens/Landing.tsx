@@ -71,7 +71,15 @@ export function Landing({ onConnect, onExplore }: LandingProps) {
           </div>
         </div>
 
-        <div className="hb-hero-helio" style={{ display: 'flex', justifyContent: 'center', maxWidth: '100%', overflow: 'hidden' }}>
+        <div
+          className="hb-hero-helio"
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            maxWidth: '100%',
+            overflow: 'hidden',
+          }}
+        >
           <LiveHelio size={380} motes={pool.projectsFunded} intensity={intensity} />
         </div>
       </section>

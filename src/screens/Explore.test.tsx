@@ -1,5 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@/test/render'
+import { describe, it, expect, vi, beforeEach } from '@/test/bun'
 import userEvent from '@testing-library/user-event'
 
 const mockReplace = vi.fn()
@@ -25,7 +24,7 @@ await vi.mockModule(import.meta.resolve('../components'), async (importOriginal)
   }
 })
 
-const { render, screen, waitFor } = await import('@/test/render')
+const { fireEvent, render, screen, waitFor } = await import('@/test/render')
 const { getProjectsPaginated } = await import('@/lib/api')
 const { Explore } = await import('./Explore')
 

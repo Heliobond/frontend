@@ -43,11 +43,12 @@ function verifyJwt(token: string, secret: string): { address: string | null } | 
     const actual = Buffer.from(parts[2].replace(/-/g, '+').replace(/_/g, '/'), 'base64')
     if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null
 
-    const address = typeof payload.address === 'string'
-      ? payload.address
-      : typeof payload.sub === 'string'
-        ? payload.sub
-        : null
+    const address =
+      typeof payload.address === 'string'
+        ? payload.address
+        : typeof payload.sub === 'string'
+          ? payload.sub
+          : null
     return { address }
   } catch {
     return null
@@ -59,8 +60,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     /\/+$/,
     '',
   )
-  const secret =
-    process.env.HELIOBOND_AUTH_JWT_SECRET ?? process.env.HELIOBOND_JWT_SECRET
+  const secret = process.env.HELIOBOND_AUTH_JWT_SECRET ?? process.env.HELIOBOND_JWT_SECRET
   if (!apiUrl) return jsonError('Backend is not configured', 503)
   if (!secret) return jsonError('Portfolio authentication is not configured', 503)
 

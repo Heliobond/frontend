@@ -1,6 +1,7 @@
 'use client'
 
 import { type ReactNode } from 'react'
+import { useTranslations } from 'next-intl'
 import { Badge } from './Badge'
 import { shouldShowDemoBadge, type ProjectSource } from '../lib/api'
 
@@ -19,6 +20,7 @@ export function DemoDataBadge({
   source?: ProjectSource
   show?: boolean
 } & Record<string, unknown>) {
+  const t = useTranslations('Common')
   const isDemo =
     show !== undefined
       ? show
@@ -28,7 +30,7 @@ export function DemoDataBadge({
   if (!isDemo) return null
   return (
     <Badge tone="testnet" {...props}>
-      {children ?? 'Demo data'}
+      {children ?? t('demoData')}
     </Badge>
   )
 }

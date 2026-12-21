@@ -155,6 +155,9 @@ describe('centralised date helpers (#1294)', () => {
   it('toIsoDate returns the UTC calendar date', () => {
     expect(toIsoDate(Date.UTC(2024, 11, 31, 23, 59))).toBe('2024-12-31')
     expect(toIsoDate(new Date('2025-01-01T00:00:00Z'))).toBe('2025-01-01')
+  })
+})
+
 describe('formatBasisPoints (#1171)', () => {
   it('converts basis points to a two-decimal percentage', () => {
     expect(formatBasisPoints(750)).toBe('7.50 %')

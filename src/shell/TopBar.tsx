@@ -151,7 +151,7 @@ export function TopBar() {
           }}
         />
       )}
-      {pendingCount > 0 ? `${pendingCount} Pending` : 'Activity'}
+      {pendingCount > 0 ? t('pendingCount', { count: pendingCount }) : t('activity')}
     </button>
   )
   const accountControl =
@@ -258,7 +258,7 @@ export function TopBar() {
           aria-controls="mobile-site-menu"
           onClick={() => setMobileMenuOpen((open) => !open)}
         >
-          Menu
+          {t('menuLabel')}
         </button>
 
         {mobileMenuOpen && (
@@ -486,7 +486,7 @@ function PreferencesDropdown() {
   }
 
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} className="hb-menu-anchor">
       <button
         ref={triggerRef}
         type="button"
@@ -508,7 +508,6 @@ function PreferencesDropdown() {
           onKeyDown={handleKeyDown}
           style={{
             position: 'absolute',
-            top: 48,
             insetInlineEnd: 0,
             minWidth: 200,
             background: 'var(--surface)',
@@ -757,7 +756,7 @@ function WalletMenu({
   itemRefs.current = []
 
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} className="hb-menu-anchor">
       <button
         ref={triggerRef}
         onClick={() => setOpen((o) => !o)}
@@ -809,7 +808,6 @@ function WalletMenu({
           onKeyDown={handleMenuKeyDown}
           style={{
             position: 'absolute',
-            top: 48,
             insetInlineEnd: 0,
             minWidth: 224,
             background: 'var(--surface)',

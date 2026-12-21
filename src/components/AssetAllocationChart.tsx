@@ -15,13 +15,7 @@ export interface AssetAllocationChartProps {
   'aria-label'?: string
 }
 
-const DEFAULT_COLORS = [
-  BRAND.solar,
-  SOLAR_DEEP,
-  SOLAR_HALO,
-  SOLAR_HIGHLIGHT,
-  BRAND.ink,
-]
+const DEFAULT_COLORS = [BRAND.solar, SOLAR_DEEP, SOLAR_HALO, SOLAR_HIGHLIGHT, BRAND.ink]
 
 export function AssetAllocationChart({
   slices,

@@ -24,8 +24,8 @@ async function seedSession(
       localStorage.setItem('hb-theme', selectedTheme)
       document.documentElement.dataset.theme = selectedTheme
       if (shouldSeedWallet) {
-        localStorage.setItem('hb-address', address)
-        localStorage.setItem('hb-wallet', 'demo')
+        sessionStorage.setItem('hb-address', address)
+        sessionStorage.setItem('hb-wallet', 'demo')
       }
     },
     { address: DEMO_ADDRESS, shouldSeedWallet: seedWallet, selectedTheme: theme },

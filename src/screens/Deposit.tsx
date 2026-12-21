@@ -235,17 +235,17 @@ export function Deposit({ onDone }: DepositProps) {
     ? t('vaultPaused')
     : isAmountAmbiguous
       ? t('reasonInvalidAmount')
-    : balance !== null && (n > balance || balance < minDeposit)
-      ? balance < minDeposit
-        ? t('reasonBalanceBelowMinimum', { min: formatDecimal(minDeposit, 2) })
-        : t('reasonExceeds')
-      : n > maxTx
-        ? t('amountExceedsPool')
-        : n < minDeposit
-          ? t('reasonMin', { min: formatDecimal(minDeposit, 2) })
-          : !isMemoValid
-            ? t('reasonMemoTooLong')
-            : undefined
+      : balance !== null && (n > balance || balance < minDeposit)
+        ? balance < minDeposit
+          ? t('reasonBalanceBelowMinimum', { min: formatDecimal(minDeposit, 2) })
+          : t('reasonExceeds')
+        : n > maxTx
+          ? t('amountExceedsPool')
+          : n < minDeposit
+            ? t('reasonMin', { min: formatDecimal(minDeposit, 2) })
+            : !isMemoValid
+              ? t('reasonMemoTooLong')
+              : undefined
 
   const handleAmountSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -255,13 +255,13 @@ export function Deposit({ onDone }: DepositProps) {
           ? 'vault_paused'
           : isAmountAmbiguous
             ? 'amount_invalid'
-          : balance !== null && (n > balance || balance < minDeposit)
-            ? 'amount_exceeds_balance'
-            : n > maxTx
-              ? 'amount_exceeds_max_tx'
-              : !isMemoValid && n >= minDeposit
-                ? 'memo_too_long'
-                : 'amount_too_low',
+            : balance !== null && (n > balance || balance < minDeposit)
+              ? 'amount_exceeds_balance'
+              : n > maxTx
+                ? 'amount_exceeds_max_tx'
+                : !isMemoValid && n >= minDeposit
+                  ? 'memo_too_long'
+                  : 'amount_too_low',
       )
       setTimeout(() => scrollToFirstError(document), 50)
       return
@@ -276,7 +276,9 @@ export function Deposit({ onDone }: DepositProps) {
         return (
           <Panel>
             <form onSubmit={handleAmountSubmit} noValidate>
-              <h1 ref={stepHeadingRef} tabIndex={-1} style={h1Style}>{t('amountH1')}</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1} style={h1Style}>
+                {t('amountH1')}
+              </h1>
               {txError && (
                 <div
                   id="deposit-form-error"
@@ -467,7 +469,9 @@ export function Deposit({ onDone }: DepositProps) {
       case 'review':
         return (
           <Panel>
-            <h1 ref={stepHeadingRef} tabIndex={-1} style={h1Style}>{t('reviewH1', { amount: n })}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={h1Style}>
+              {t('reviewH1', { amount: n })}
+            </h1>
             {/* Warn if a prior deposit submission may still be processing (#433) */}
             {pendingDeposit && (
               <div
@@ -690,7 +694,9 @@ export function Deposit({ onDone }: DepositProps) {
             <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 6px' }}>
               <Helio size={160} motes={projectsFunded} />
             </div>
-            <h1 ref={stepHeadingRef} tabIndex={-1} style={{ ...h1Style, textAlign: 'center' }}>{t('successH1')}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} style={{ ...h1Style, textAlign: 'center' }}>
+              {t('successH1')}
+            </h1>
             <p
               style={{
                 fontFamily: 'var(--font-body)',

@@ -124,7 +124,10 @@ export function YieldAlertButton({
         editing={Boolean(selectedAlert)}
         onSave={handleSave}
         onDelete={handleDelete}
-        onClose={() => { setModalOpen(false); triggerRef.current?.focus() }}
+        onClose={() => {
+          setModalOpen(false)
+          triggerRef.current?.focus()
+        }}
       />
     </>
   )

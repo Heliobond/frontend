@@ -1,11 +1,16 @@
 {
   "Common": {
+    "demoData": "Datos de demostración",
+    "creditScore": "Crédito",
+    "greenScore": "Verde",
+    "fundingProgress": "{percent} de {goal}",
     "copyAddress": "Copiar {label}",
     "copied": "Copiado",
     "viewInvestment": "Ver tu inversión",
     "viewOnExplorer": "Ver {label} en Stellar Expert"
   },
   "Nav": {
+    "menuLabel": "Menú",
     "explore": "Explorar",
     "how": "Cómo funciona",
     "learn": "Aprender",
@@ -209,7 +214,7 @@
     "searchLabel": "Buscar proyectos",
     "searchPlaceholder": "Busca por nombre o ubicación",
     "filterAll": "Todos",
-    "filterSolar": "Solar",
+    "filterSolar": "Energía solar",
     "filterWind": "Eólica",
     "filterHydro": "Hidráulica",
     "countSorted": "{count} proyectos",
@@ -220,6 +225,11 @@
     "loadMore": "Mostrar {count} más",
     "searchMore": "Buscar en los proyectos restantes",
     "showingCount": "Mostrando {shown} de {total} proyectos",
+    "sortLabel": "Ordenar por",
+    "sortNewest": "Más recientes",
+    "sortYield": "Mayor rendimiento",
+    "sortClosing": "Cierran pronto",
+    "sortFunded": "Más financiados",
     "filterLoadedNotice": "Cubriendo los {loaded} proyectos cargados hasta ahora",
     "viewModeLabel": "Vista de proyectos",
     "loadMoreMode": "Mostrar más",

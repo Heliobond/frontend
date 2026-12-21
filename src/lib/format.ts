@@ -201,9 +201,6 @@ export function formatDateTime(value: DateInput, locale?: string): string {
 }
 
 /**
- * Formats a timestamp into a compact relative age string using locale-aware
- * Intl.RelativeTimeFormat (#1183). Accepts timestamps in milliseconds (or seconds if
- * < 1e10). Returns empty string if invalid.
  * Formats a month and year, e.g. `Dec 2024` for `en-US` (#1294). Defaults to
  * UTC so an observation stamped at midnight UTC lands in the same month for
  * every viewer.
@@ -275,18 +272,23 @@ export function formatRelativeAge(
   const ms = timestamp < 10_000_000_000 ? timestamp * 1000 : timestamp
   const diffMs = Math.max(0, now - ms)
   const seconds = Math.floor(diffMs / 1000)
-  const rtf = new Intl.RelativeTimeFormat(locale ?? FALLBACK_LOCALE, { numeric: 'always', style: 'short' })
-  if (seconds < 60) return rtf.format(-Math.max(1, seconds), 'second')
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return rtf.format(-minutes, 'minute')
+  // The surrounding translation supplies the time direction (e.g. "ago").
+  const duration = (value: number, unit: string, suffix: string) =>
+    !locale || locale === 'en'
+      ? `${value}${suffix}`
+      : new Intl.NumberFormat(getLocaleCode(locale), {
+          style: 'unit',
+          unit,
+          unitDisplay: 'short',
+        }).format(value)
+  const minutes = Math.max(1, Math.floor(seconds / 60))
+  if (minutes < 60) return duration(minutes, 'minute', 'm')
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return rtf.format(-hours, 'hour')
+  if (hours < 24) return duration(hours, 'hour', 'h')
   const days = Math.floor(hours / 24)
-  if (days < 30) return rtf.format(-days, 'day')
-  const months = Math.floor(days / 30)
-  if (months < 12) return rtf.format(-months, 'month')
-  const years = Math.floor(days / 365)
-  return rtf.format(-years, 'year')
+  if (days < 30) return duration(days, 'day', 'd')
+  if (days < 365) return duration(Math.floor(days / 30), 'month', 'mo')
+  return duration(Math.floor(days / 365), 'year', 'y')
 }
 
 const ARABIC_INDIC_DIGITS: Record<string, string> = {

@@ -98,10 +98,10 @@ describe('usePortfolio (#821)', () => {
   it('keeps the on-chain portfolio available when the activity response fails', async () => {
     vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.test')
     vi.mocked(vault.fetchPortfolio).mockResolvedValue(position(5))
-    vi.mocked(apiFetch).mockRejectedValue(new Error('HTTP 502'))
+    vi.mocked(fetchBackendPortfolio).mockRejectedValue(new Error('HTTP 502'))
 
     const { result } = renderHook(() => usePortfolio())
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledWith(`/portfolio/${A}/activity`))
+    await waitFor(() => expect(fetchBackendPortfolio).toHaveBeenCalledWith(A))
 
     expect(result.current.loading).toBe(false)
     expect(result.current.portfolio?.usdcValue).toBe(5)

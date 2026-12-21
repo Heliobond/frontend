@@ -1,10 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ProjectCard, Tag, WatchlistButton, DemoDataBadge } from '../components'
 import { ProjectCardSkeleton } from '../components/Skeleton'
@@ -64,11 +61,17 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   // The URL is the source of truth so back/forward and shared links update
   // the selected chip and visible project set together.
   const filter = parseProjectTypeFilter(searchParams.get('type'))
-  const [searchTerm, setSearchTerm] = useState(
-    decodeURIComponent(searchParams.get('q') ?? ''),
-  )
+  const [searchTerm, setSearchTerm] = useState(() => {
+    const query = searchParams.get('q') ?? ''
+    try {
+      return decodeURIComponent(query)
+    } catch {
+      return query
+    }
+  })
   const sort = parseProjectSort(searchParams.get('sort'))
-  const [searchTerm, setSearchTerm] = useState('')
+  const [dataSource, setDataSource] = useState(initialSource)
+  const [retryingLive, setRetryingLive] = useState(false)
   const queryKey = `${filter}:${searchTerm}`
   const loadMoreError = loadMoreErrorKey === queryKey
   const [pageSelection, setPageSelection] = useState<{
@@ -97,7 +100,8 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
       const target = event.target
       if (
         target instanceof HTMLElement &&
-        (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]'))
+        (target.isContentEditable ||
+          target.closest('input, textarea, select, [contenteditable="true"]'))
       ) {
         return
       }
@@ -110,9 +114,8 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
     return () => document.removeEventListener('keydown', focusSearchOnSlash)
   }, [])
 
-  useEffect(() => {
-    if (initialProjects !== undefined) return
-    getProjectsPaginated(1, 50)
+  const loadInitialCatalog = useCallback((isCurrent: () => boolean = () => true) => {
+    return getProjectsPaginated(1, 50)
       .then((res) => {
         if (!isCurrent()) return
         setProjects(res.projects)
@@ -121,7 +124,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
         setPage(res.page ?? 1)
         setDataSource(res.source)
         setApiError(false)
-        setLoadMoreError(false)
+        setLoadMoreErrorKey(null)
       })
       .catch(() => {
         if (!isCurrent()) return
@@ -150,10 +153,8 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
   }, [initialProjects, loadInitialCatalog])
 
   const setFilterAndUrl = (next: ProjectType | 'All') => {
-    setVisibleCount(PAGE_SIZE)
     setLoadMoreErrorKey(null)
     resetVisible()
-    setLoadMoreError(false)
     const params = new URLSearchParams(searchParams?.toString() ?? '')
     if (next === 'All') {
       params.delete('type')
@@ -176,7 +177,6 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
     router.replace(queryStr ? `/explore?${queryStr}` : '/explore', { scroll: false })
   }
 
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const query = searchTerm.trim().toLowerCase()
   const isDefaultView = filter === 'All' && !query
   const filteredByType = useMemo(
@@ -187,15 +187,10 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
     () => sortProjects(searchBondsByName(filteredByType, searchTerm), sort),
     [filteredByType, searchTerm, sort],
   )
-  const paged = useMemo(() => shown.slice(0, visibleCount), [shown, visibleCount])
-  const filteredByType = filter === 'All' ? projects : projects.filter((p) => p.type === filter)
-  const shown = sortProjects(searchBondsByName(filteredByType, searchTerm), sort)
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const paged =
     viewMode === 'pages'
       ? shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
       : shown.slice(0, visibleCount)
-  const paged = shown.slice(0, visibleCount)
   const totalCount = isDefaultView ? Math.max(total, projects.length) : shown.length
   const paginationTotal = isDefaultView ? totalCount : shown.length
   const pageCount = Math.max(1, Math.ceil(paginationTotal / PAGE_SIZE))
@@ -440,7 +435,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
                 disabled={loadingMore}
                 onClick={() => {
                   setViewMode(mode)
-                  setVisibleCount(PAGE_SIZE)
+                  resetVisible()
                   setPageSelection({ filter, searchTerm, page: 1 })
                   setRequestedPage(null)
                   setLoadMoreErrorKey(null)
@@ -457,7 +452,7 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
                   cursor: loadingMore ? 'wait' : 'pointer',
                 }}
               >
-                {t(mode === 'more' ? 'loadMoreMode' : 'paginationMode')}
+                {mode === 'more' ? t('loadMoreMode') : t('paginationMode')}
               </button>
             ))}
           </div>
@@ -601,7 +596,9 @@ export function Explore({ onOpen, initialProjects, initialTotal, initialSource }
               ? Array.from({ length: 6 }, (_, i) => <ProjectCardSkeleton key={i} />)
               : paged.map((p) => {
                   const verifiedAge =
-                    typeof p.lastVerifiedAt === 'number' ? formatRelativeAge(p.lastVerifiedAt, Date.now(), locale) : ''
+                    typeof p.lastVerifiedAt === 'number'
+                      ? formatRelativeAge(p.lastVerifiedAt, undefined, locale)
+                      : ''
                   const verifiedLabel = verifiedAge
                     ? t('cardVerifiedAgo', { ago: verifiedAge })
                     : undefined

@@ -1,6 +1,7 @@
 import type { Viewport } from 'next'
 import { headers } from 'next/headers'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
+import { TopBar } from '../shell/TopBar'
 import dynamic from 'next/dynamic'
 import { Suspense } from 'react'
 import { Providers } from './providers'
@@ -14,7 +15,6 @@ import '../styles/index.css'
 // Title, description and OG/Twitter tags follow the cookie locale (#902).
 export { generateMetadata }
 
-const TopBar = dynamic(() => import('../shell/TopBar').then((m) => m.TopBar))
 const Footer = dynamic(() => import('../shell/Footer').then((m) => m.Footer))
 
 export const viewport: Viewport = {
@@ -52,9 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <a href="#main-content" className="hb-skip-link">
               {t('skipToContent')}
             </a>
-            <Suspense fallback={null}>
-              <TopBar />
-            </Suspense>
+            <TopBar />
             {children}
             <Suspense fallback={null}>
               <Footer />

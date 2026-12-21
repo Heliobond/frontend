@@ -51,6 +51,7 @@ export function Toast({
   }
   const accent = accents[tone] || accents.neutral
 
+  const statusColor = tone === 'solar' ? 'var(--text-on-solar)' : 'var(--surface)'
   const hasActions = Boolean(action) || Boolean(undo)
   const ariaLabel = hasActions
     ? (title ?? (typeof message === 'string' ? message : undefined))
@@ -94,9 +95,8 @@ export function Toast({
                 letterSpacing: '0.05em',
                 padding: '2px 6px',
                 backgroundColor: accent,
-                color: 'white',
+                color: statusColor,
                 borderRadius: '3px',
-                opacity: 0.7,
                 textTransform: 'uppercase',
                 flex: '0 0 auto',
               }}
@@ -127,9 +127,8 @@ export function Toast({
                 letterSpacing: '0.05em',
                 padding: '2px 6px',
                 backgroundColor: accent,
-                color: 'white',
+                color: statusColor,
                 borderRadius: '3px',
-                opacity: 0.7,
                 textTransform: 'uppercase',
                 flex: '0 0 auto',
               }}
@@ -298,7 +297,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             position: 'fixed',
             insetInlineEnd: 24,
             bottom: 24,
-            zIndex: 9999,
+            zIndex: 9989, // Keep notifications below the yield alert backdrop (9990).
             display: 'flex',
             flexDirection: 'column',
             gap: 12,
