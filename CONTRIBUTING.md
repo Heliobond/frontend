@@ -313,19 +313,21 @@ CONTRACTS_WASM_DIR=path/to/wasm ./scripts/contracts/update-specs.sh  # use anoth
    section for the format. Purely internal changes (refactors, tooling,
    formatting) don't need one.
 5. Open a PR using the template; link the issue with `Closes #123`.
-6. **CI runs two jobs** on every pull request and on pushes to `main`
-   (`.github/workflows/ci.yml`): **`build`** (`bun run build`) and
-   **`unit tests + coverage`** (`bun run test:coverage`). There is no CI job for
-   lint, `format:check` or the Playwright suites, so those are yours to run
-   locally. **`main` must be protected** so that green CI and human maintainer
-   review are required before merge (branch protection is tracked in #912).
+6. [CI](.github/workflows/ci.yml) selects checks from the changed files.
+   Documentation-only PRs run formatting and focused repository and documentation
+   tests alongside security scans. Run those tests locally with
+   `bun test src/__tests__/repoHygiene.test.ts src/__tests__/contributingCoverage.test.ts`.
+   Application changes run **`typecheck + lint`**, **`unit tests + coverage`**,
+   **`build`** and **`e2e (playwright)`**. Unit-test-only changes skip the
+   production build and browser suite. Dependency changes also run the
+   lockfile and audit gate. Pushes to main run the full CI workflow.
 
 ### Review & Security Policy
 
 - **Human Approval Required:** No pull request can be merged automatically. At least one human approval from a repository maintainer (or CODEOWNER) is required before code lands on `main`.
 - **Advisory Automated Review:** The DeepSeek AI review workflow (`auto-review.yml`) is strictly advisory. It provides helpful PR summary comments but has no permission to approve PRs or trigger merges.
 - **Least-Privilege Workflows:** Workflows running on `pull_request_target` operate with least-privilege `GITHUB_TOKEN` credentials (read-only repository contents access). Administrative Personal Access Tokens (`OWNER_PAT`) are strictly prohibited in public workflow runs.
-- **Enforced Status Checks:** Branch protection on `main` must require the two CI checks — `build` and `unit tests + coverage` — to pass prior to merging. Nothing else is a required check: the DeepSeek `auto-review.yml` run is advisory, and `e2e-chain.yml` is nightly/on-demand rather than per-PR.
+- **Status checks** — Require green CI and maintainer review before merging. The local Stellar network suite runs nightly and on demand.
 
 `CODEOWNERS` assigns maintainer review for sensitive areas — the wallet integration, design tokens, i18n catalogs, CI, and the supply-chain files (`package.json`, lockfiles, `.husky/`, `scripts/`, lint/build/test configs). Ownership is enforced only once branch protection requires code-owner review (#912).
 
@@ -478,8 +480,7 @@ git config core.hooksPath   # -> .husky/_
 2. `bun run typecheck` (`tsc --noEmit`) over the whole project.
 
 **No tests run on commit.** Run `bun run test`, and `bun run test:coverage` when
-you touched `src/lib/` or `src/wallet/`, yourself before pushing — CI runs the
-unit suite with coverage thresholds but not the Playwright suites.
+you touched `src/lib/` or `src/wallet/`, before pushing. Run the relevant Playwright journeys for UI changes.
 
 **Opting out**, if you need to:
 

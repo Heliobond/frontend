@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from '@/test/bun'
+import { beforeAll, afterAll, describe, it, expect, beforeEach, afterEach, vi } from '@/test/bun'
 import { restoreNodeGlobals } from '../../scripts/bun-test-setup'
 import { STELLAR_PRECISION } from '../lib/stellar/constants'
 import fs from 'node:fs'
@@ -239,13 +239,24 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
   const mockSign = async (xdr: unknown) =>
     typeof xdr === 'string' ? xdr : Buffer.from(xdr as Uint8Array).toString('base64')
 
+  // Advance the mocked RPC confirmation poll without waiting two seconds per write.
+  async function confirm(submission: Promise<unknown>) {
+    await Promise.all([submission, vi.advanceTimersByTimeAsync(2000)])
+  }
+
+  // Contract IDs are captured at module load. Isolate these live-mode fixtures
+  // from demo-mode tests even when Bun runs both files in one process.
+  beforeAll(() => vi.resetModules())
+  afterAll(() => vi.resetModules())
+
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     mockState.recordedCalls = []
-    process.env.NEXT_PUBLIC_VAULT_CONTRACT_ID = VAULT_ID
-    process.env.NEXT_PUBLIC_REGISTRY_CONTRACT_ID = REGISTRY_ID
-    process.env.NEXT_PUBLIC_STELLAR_NETWORK = 'testnet'
-    process.env.NEXT_PUBLIC_SOROBAN_RPC_URL = 'http://localhost:8000/rpc'
-    process.env.NEXT_PUBLIC_HORIZON_URL = 'http://localhost:8000'
+    vi.stubEnv('NEXT_PUBLIC_VAULT_CONTRACT_ID', VAULT_ID)
+    vi.stubEnv('NEXT_PUBLIC_REGISTRY_CONTRACT_ID', REGISTRY_ID)
+    vi.stubEnv('NEXT_PUBLIC_STELLAR_NETWORK', 'testnet')
+    vi.stubEnv('NEXT_PUBLIC_SOROBAN_RPC_URL', 'http://localhost:8000/rpc')
+    vi.stubEnv('NEXT_PUBLIC_HORIZON_URL', 'http://localhost:8000')
 
     // Mock RPC simulation retval
     mockState.simulateTransaction.mockReset().mockResolvedValue({
@@ -275,6 +286,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     // Validate every invocation captured during the test, including calls a test
     // did not explicitly select by method name.
     for (const call of mockState.recordedCalls) {
@@ -373,7 +385,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
 
     it('submitDeposit calls deposit with matching ABI', async () => {
       const { submitDeposit } = await import('./vault')
-      await submitDeposit(100, TEST_ACCOUNT, mockSign).catch(() => {})
+      await confirm(submitDeposit(100, TEST_ACCOUNT, mockSign).catch(() => {}))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'deposit')
       expect(call).toBeDefined()
@@ -382,7 +394,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
 
     it('submitWithdraw calls withdraw with matching ABI', async () => {
       const { submitWithdraw } = await import('./vault')
-      await submitWithdraw(100, TEST_ACCOUNT, mockSign).catch(() => {})
+      await confirm(submitWithdraw(100, TEST_ACCOUNT, mockSign).catch(() => {}))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'withdraw')
       expect(call).toBeDefined()
@@ -391,7 +403,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
 
     it('submitClaim calls claim with matching ABI', async () => {
       const { submitClaim } = await import('./vault')
-      await submitClaim(TEST_ACCOUNT, mockSign).catch(() => {})
+      await confirm(submitClaim(TEST_ACCOUNT, mockSign).catch(() => {}))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'claim')
       expect(call).toBeDefined()
@@ -400,7 +412,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
 
     it('submitClaimYield calls claim_yield with matching ABI', async () => {
       const { submitClaimYield } = await import('./vault')
-      await submitClaimYield(TEST_ACCOUNT, mockSign).catch(() => {})
+      await confirm(submitClaimYield(TEST_ACCOUNT, mockSign).catch(() => {}))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'claim_yield')
       expect(call).toBeDefined()
@@ -409,7 +421,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
 
     it('accepts a valid deposit only at the designated contract (Issue #1056)', async () => {
       const { submitDeposit } = await import('./vault')
-      await submitDeposit(100, TEST_ACCOUNT, mockSign).catch(() => {})
+      await confirm(submitDeposit(100, TEST_ACCOUNT, mockSign).catch(() => {}))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'deposit')
       expect(call).toBeDefined()
@@ -468,7 +480,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
   describe('Admin (src/wallet/admin.ts)', () => {
     it('submitFundProject with isMultisig=false calls fund_project with matching ABI', async () => {
       const { submitFundProject } = await import('./admin')
-      await submitFundProject(1, 100, TEST_ACCOUNT, mockSign, false).catch(() => {})
+      await confirm(submitFundProject(1, 100, TEST_ACCOUNT, mockSign, false).catch(() => {}))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'fund_project')
       expect(call).toBeDefined()
@@ -477,7 +489,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
 
     it('submitUpdateScores with isMultisig=false calls update_impact_score with matching ABI', async () => {
       const { submitUpdateScores } = await import('./admin')
-      await submitUpdateScores(1, 80, 90, TEST_ACCOUNT, mockSign, false).catch(() => {})
+      await confirm(submitUpdateScores(1, 80, 90, TEST_ACCOUNT, mockSign, false).catch(() => {}))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'update_impact_score')
       expect(call).toBeDefined()
@@ -486,7 +498,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
 
     it('submitSetWhitelist with isMultisig=false calls set_whitelist with matching ABI', async () => {
       const { submitSetWhitelist } = await import('./admin')
-      await submitSetWhitelist(TEST_ACCOUNT, true, TEST_ACCOUNT, mockSign).catch(() => {})
+      await confirm(submitSetWhitelist(TEST_ACCOUNT, true, TEST_ACCOUNT, mockSign).catch(() => {}))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'set_whitelist')
       expect(call).toBeDefined()
@@ -535,7 +547,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
       'reports mismatch: admin.ts calls non-existent method fund_project_approved (#719)',
       async () => {
         const { submitFundProject } = await import('./admin')
-        await submitFundProject(1, 100, TEST_ACCOUNT, mockSign, true).catch(() => {})
+        await confirm(submitFundProject(1, 100, TEST_ACCOUNT, mockSign, true).catch(() => {}))
 
         const call = mockState.recordedCalls.find((c) => c.method === 'fund_project_approved')
         expect(call).toBeDefined()
@@ -547,8 +559,8 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
     // 3. pause() and unpause() take 0 arguments; the emergency variants take the caller (#719, #695)
     it('calls pause() and unpause() with no arguments, matching the spec', async () => {
       const { submitSetPaused } = await import('./admin')
-      await submitSetPaused('vault', true, TEST_ACCOUNT, mockSign)
-      await submitSetPaused('vault', false, TEST_ACCOUNT, mockSign)
+      await confirm(submitSetPaused('vault', true, TEST_ACCOUNT, mockSign))
+      await confirm(submitSetPaused('vault', false, TEST_ACCOUNT, mockSign))
 
       const pauseCall = mockState.recordedCalls.find((c) => c.method === 'pause')
       const unpauseCall = mockState.recordedCalls.find((c) => c.method === 'unpause')
@@ -560,7 +572,7 @@ describe('Contract Spec Fixture & ABI Matching (Issue #719)', () => {
 
     it('calls emergency_pause with the caller address, matching the spec', async () => {
       const { submitSetPaused } = await import('./admin')
-      await submitSetPaused('registry', true, TEST_ACCOUNT, mockSign, { emergency: true })
+      await confirm(submitSetPaused('registry', true, TEST_ACCOUNT, mockSign, { emergency: true }))
 
       const call = mockState.recordedCalls.find((c) => c.method === 'emergency_pause')
       expect(call).toBeDefined()
