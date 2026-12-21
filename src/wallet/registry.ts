@@ -45,7 +45,9 @@ export const DEFAULT_IPFS_GATEWAY = 'https://ipfs.io/ipfs/'
 /** True when the active network configuration represents Stellar Mainnet (public). */
 export function isMainnetActive(): boolean {
   const envNet = process.env.NEXT_PUBLIC_STELLAR_NETWORK?.trim().toLowerCase()
-  const envPass = process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE
+  const envPass =
+    process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE ||
+    process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE
   return (
     envNet === 'public' || envPass === 'Public Global Stellar Network ; September 2015' || isMainnet
   )

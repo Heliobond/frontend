@@ -103,6 +103,11 @@ export function LocaleProvider({
   )
 }
 
+/**
+ * Reads the current locale and switches languages through the nearest `LocaleProvider`.
+ *
+ * @returns The active locale, text direction, and asynchronous locale switcher.
+ */
 export function useLocaleSwitcher() {
   const value = useContext(LocaleSwitcherContext)
   if (!value) {

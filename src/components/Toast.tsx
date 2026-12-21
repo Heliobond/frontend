@@ -323,6 +323,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   )
 }
 
+/**
+ * Provides toast notification actions from the nearest `ToastProvider`.
+ *
+ * @returns Toast creation and dismissal actions.
+ */
 export function useToast() {
   const context = useContext(ToastContext)
   if (!context) {

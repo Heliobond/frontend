@@ -28,6 +28,12 @@ interface WatchlistContextValue {
 
 const WatchlistContext = createContext<WatchlistContextValue | null>(null)
 
+/**
+ * Reads watchlist state and actions from the nearest `WatchlistProvider`.
+ *
+ * @returns The current watchlist and actions to add, remove, or clear items.
+ * @throws If called outside a `WatchlistProvider`.
+ */
 export function useWatchlist(): WatchlistContextValue {
   const ctx = useContext(WatchlistContext)
   if (!ctx) throw new Error('useWatchlist must be used within <WatchlistProvider>')

@@ -21,6 +21,9 @@ async function fetchProjectMetrics(projectId: number): Promise<ProjectMetrics> {
  * Polls project metrics every 5 s. Pauses when the tab is hidden to avoid
  * unnecessary network requests; resumes immediately when the tab becomes
  * visible again (#1195).
+ *
+ * @param projectId - ID of the project whose metrics should be polled.
+ * @returns The latest metrics and any error from the last request.
  */
 export function useProjectMetrics(projectId: number) {
   const [metrics, setMetrics] = useState<ProjectMetrics | null>(null)

@@ -215,6 +215,12 @@ const defaultContextValue: TransactionsContextValue = {
   updateTransactionStatus: updateTransaction,
   clearCompleted: clearCompletedTransactions,
 }
+
+/**
+ * Reads the transaction list and management actions from `TransactionsProvider`.
+ *
+ * @returns Current transactions, pending count, and transaction actions.
+ */
 export function useTransactions() {
   return useContext(TransactionsContext) ?? defaultContextValue
 }

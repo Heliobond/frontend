@@ -51,6 +51,12 @@ function systemMedia() {
   return typeof window.matchMedia === 'function' ? window.matchMedia(DARK_MODE_QUERY) : null
 }
 
+/**
+ * Reads theme state and actions from the nearest `ThemeProvider`.
+ *
+ * @returns The active theme and controls for changing it.
+ * @throws If called outside a `ThemeProvider`.
+ */
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext)
   if (!ctx) throw new Error('useTheme must be used within <ThemeProvider>')

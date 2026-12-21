@@ -66,6 +66,12 @@ interface WalletContextValue {
 
 const WalletContext = createContext<WalletContextValue | null>(null)
 
+/**
+ * Reads wallet connection state and wallet/network actions from `WalletProvider`.
+ *
+ * @returns The connected address, status flags, signing methods, and network controls.
+ * @throws If called outside a `WalletProvider`.
+ */
 export function useWallet(): WalletContextValue {
   const ctx = useContext(WalletContext)
   if (!ctx) throw new Error('useWallet must be used within <WalletProvider>')

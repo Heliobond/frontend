@@ -238,15 +238,15 @@ network passphrase in the repository-root `.env.local`:
 ```dotenv
 NEXT_PUBLIC_STELLAR_NETWORK=testnet
 NEXT_PUBLIC_SOROBAN_RPC_URL=http://localhost:8000/rpc
-NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE="Standalone Network ; February 2017"
+NEXT_PUBLIC_NETWORK_PASSPHRASE="Standalone Network ; February 2017"
 NEXT_PUBLIC_HORIZON_URL=http://localhost:8000
 ```
 
-The passphrase override is named `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` in
-this repository (not `NEXT_PUBLIC_NETWORK_PASSPHRASE`). For Stellar testnet
-instead, set `NEXT_PUBLIC_STELLAR_NETWORK=testnet` and use the testnet RPC URL
-`https://soroban-testnet.stellar.org`; the testnet passphrase is selected by
-default.
+`NEXT_PUBLIC_NETWORK_PASSPHRASE` overrides the network passphrase; the legacy
+`NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` name is also accepted. For Stellar
+testnet instead, set `NEXT_PUBLIC_STELLAR_NETWORK=testnet` and use the testnet
+RPC URL `https://soroban-testnet.stellar.org`; the testnet passphrase is
+selected by default.
 
 Prerequisites, none of which this repo installs for you:
 

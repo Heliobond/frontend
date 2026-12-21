@@ -11,6 +11,15 @@ export interface TransactionFeeResult {
   isUnavailable: boolean
 }
 
+/**
+ * Debounces and loads a Soroban fee estimate for a deposit or withdrawal.
+ *
+ * @param kind - Transaction type to estimate.
+ * @param amount - Transaction amount in USDC.
+ * @param address - Wallet address used to simulate the transaction, if available.
+ * @param slippage - Slippage tolerance as a decimal.
+ * @returns Fee estimate and flags describing its loading or availability state.
+ */
 export function useTransactionFee(
   kind: 'deposit' | 'withdraw',
   amount: number,

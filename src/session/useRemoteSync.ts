@@ -47,6 +47,9 @@ const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * The initial pull is retried with backoff, so one transient failure no longer
  * disables sync for the session (#831). All writes go through one queue, so
  * PUTs land in the order they were made and the last edit wins on the server.
+ *
+ * @param options - Resource, local value, and merge/apply callbacks for synchronization.
+ * @returns Whether the initial sync completed or exhausted its retries.
  */
 export function useRemoteSync<T>({
   resource,
