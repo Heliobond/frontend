@@ -109,7 +109,7 @@ export class ApiError extends Error {
 }
 
 export function normalizeApiError(
-  payload: ApiErrorPayload = {},
+  payload: unknown = {},
   fallbackMessage = 'unknown_error',
 ): ApiError {
   return new ApiError(payload, fallbackMessage)

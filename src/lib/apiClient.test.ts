@@ -101,9 +101,22 @@ describe('apiClient URL building', () => {
 })
 
 describe('apiGet errors', () => {
-  it('rejects with a typed ApiError carrying the status', async () => {
+  it('rejects with a typed ApiError normalizing a nested backend error', async () => {
     const client = await loadClient()
-    vi.mocked(fetch).mockResolvedValue(jsonResponse({ error: 'boom' }, 503))
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({ error: { code: 'service_unavailable', message: 'Backend is offline' } }, 503),
+    )
+    await expect(client.apiGet('/projects')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 503,
+      code: 'service_unavailable',
+      message: 'Backend is offline',
+    })
+  })
+
+  it('uses the HTTP status and message when the backend body has no error details', async () => {
+    const client = await loadClient()
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({}, 503))
     await expect(client.apiGet('/projects')).rejects.toMatchObject({
       name: 'ApiError',
       status: 503,
