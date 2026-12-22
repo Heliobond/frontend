@@ -3,6 +3,7 @@ import { seedDemoWallet } from './wallet-fixtures'
 
 test.describe('Deposit flow — demo mode smoke test', () => {
   test('walks amount → review → pending → success', async ({ page }) => {
+    await page.clock.install()
     await seedDemoWallet(page)
     await page.goto('/deposit')
 
@@ -21,18 +22,12 @@ test.describe('Deposit flow — demo mode smoke test', () => {
     await expect(page.getByText('You pay')).toBeVisible()
     await expect(page.getByText('150.00 USDC', { exact: true })).toBeVisible()
 
-    // Confirm the deposit.
-    // Use Promise.all to avoid a race condition where the 2s demo delay
-    // resolves before Playwright can assert the pending step.
-    await Promise.all([
-      expect(
-        page.getByRole('main').getByRole('status').filter({ hasText: 'Confirming your deposit' }),
-      ).toBeVisible(),
-      page.getByRole('button', { name: /confirm in wallet/i }).click(),
-    ])
-
-    // ── Step 4: Success ───────────────────────────────────────────────────
-    // Demo mode resolves in ~2 s.
+    await page.getByRole('button', { name: /confirm in wallet/i }).click()
+    await expect(
+      page.getByRole('main').getByRole('status').filter({ hasText: 'Confirming your deposit' }),
+    ).toBeVisible()
+    // Advance only after the real pending state has rendered.
+    await page.clock.fastForward(2000)
     await expect(page.getByRole('heading', { name: 'Welcome to the pool' })).toBeVisible({
       timeout: 15_000,
     })

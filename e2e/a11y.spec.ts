@@ -1,9 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { ROUTES, AUTH_ROUTES } from '../src/lib/routeMetadata'
-import { DEV_ROUTES } from '../src/lib/devRoutes'
-
-const DEMO_ADDRESS = 'GBQHWXVZ2K4M6N8P3R5T7W9YA2C4E6G8J3L5Q7S9U2X4Z6B8D1F3H59XQ'
+import { seedDemoWallet } from './wallet-fixtures'
 
 /**
  * Known violations allowlist.
@@ -14,78 +12,49 @@ const KNOWN_VIOLATIONS: Record<string, string> = {
   'color-contrast': 'https://github.com/Heliobond/frontend/issues/467',
 }
 
-async function seedSession(
-  page: import('@playwright/test').Page,
-  theme: 'light' | 'dark',
-  seedWallet: boolean,
-) {
-  await page.addInitScript(
-    ({ address, shouldSeedWallet, selectedTheme }) => {
-      localStorage.setItem('hb-theme', selectedTheme)
-      document.documentElement.dataset.theme = selectedTheme
-      if (shouldSeedWallet) {
-        sessionStorage.setItem('hb-address', address)
-        sessionStorage.setItem('hb-wallet', 'demo')
-      }
-    },
-    { address: DEMO_ADDRESS, shouldSeedWallet: seedWallet, selectedTheme: theme },
-  )
+// RequireWallet redirects guests to /connect. Audit that page once per theme
+// and verify each redirect separately instead of rescanning the same form.
+const gated = new Set<string>(AUTH_ROUTES)
+const paths = [...ROUTES.map(({ path }) => path), '/project/1']
+
+for (const path of gated) {
+  test(`guest on ${path} is sent to Connect with a return URL`, async ({ page }) => {
+    await page.goto(path, { waitUntil: 'domcontentloaded' })
+    await expect(page).toHaveURL('/connect?next=' + encodeURIComponent(path))
+    await expect(page.getByRole('button', { name: /try the demo/i })).toBeVisible()
+  })
 }
 
-const publicRoutes = ROUTES.map((r) => r.path).filter(
-  (p) => !(DEV_ROUTES as readonly string[]).includes(p),
-)
-const allTargetRoutes: { path: string; needsAuth: boolean }[] = [
-  ...publicRoutes.map((path) => ({ path, needsAuth: false })),
-  ...AUTH_ROUTES.map((path) => ({ path, needsAuth: true })),
-]
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`Automated Axe Accessibility Audit — ${theme}`, () => {
+    test.use({ colorScheme: theme })
+    for (const path of paths) {
+      const needsWallet = gated.has(path)
+      test(`${path} (${needsWallet ? 'authenticated' : 'guest'})`, async ({ page }, testInfo) => {
+        if (needsWallet) await seedDemoWallet(page)
+        await page.goto(path, { waitUntil: 'domcontentloaded' })
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+        await expect(page.getByRole('main').first()).toBeVisible()
+        await expect(page).toHaveURL(path)
 
-const themes: ('light' | 'dark')[] = ['light', 'dark']
-
-test.describe('Automated Axe Accessibility Audit', () => {
-  for (const theme of themes) {
-    test.describe(`Theme: ${theme}`, () => {
-      for (const route of allTargetRoutes) {
-        const sessionState = route.needsAuth ? 'authenticated' : 'guest'
-        test(`route ${route.path} (${sessionState}) meets WCAG standards in ${theme} mode`, async ({
-          page,
-        }, testInfo) => {
-          await seedSession(page, theme, route.needsAuth)
-          await page.goto(route.path)
-          await page.waitForLoadState('domcontentloaded')
-
-          const results = await new AxeBuilder({ page })
-            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
-            .exclude('canvas')
-            .analyze()
-
-          await testInfo.attach(
-            `axe-results-${route.path.replace(/\//g, '_') || 'root'}-${sessionState}-${theme}`,
-            {
-              body: JSON.stringify(results, null, 2),
-              contentType: 'application/json',
-            },
-          )
-
-          const criticalAndSeriousViolations = results.violations.filter(
-            (v) => (v.impact === 'serious' || v.impact === 'critical') && !KNOWN_VIOLATIONS[v.id],
-          )
-
-          expect(
-            criticalAndSeriousViolations,
-            `Unallowlisted accessibility violations detected on ${route.path} (${sessionState}, ${theme} mode): ` +
-              JSON.stringify(
-                criticalAndSeriousViolations.map((v) => ({
-                  id: v.id,
-                  impact: v.impact,
-                  help: v.help,
-                })),
-                null,
-                2,
-              ),
-          ).toEqual([])
-        })
-      }
-    })
-  }
-})
+        const audit = new AxeBuilder({ page })
+          .options({ resultTypes: ['violations', 'incomplete'] })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+          .exclude('canvas')
+        // A single document needs no extra page to merge cross-frame results.
+        if (page.frames().length === 1) audit.setLegacyMode()
+        const { violations, incomplete } = await audit.analyze()
+        if (violations.length || incomplete.length) {
+          await testInfo.attach('axe-results', {
+            body: JSON.stringify({ path, theme, violations, incomplete }),
+            contentType: 'application/json',
+          })
+        }
+        const blocking = violations.filter(
+          (v) => (v.impact === 'serious' || v.impact === 'critical') && !KNOWN_VIOLATIONS[v.id],
+        )
+        expect(blocking).toEqual([])
+      })
+    }
+  })
+}
