@@ -90,6 +90,22 @@ describe('network labels and passphrases (#611)', () => {
     expect(isMainnet).toBe(false)
   })
 
+  it('prefers NEXT_PUBLIC_NETWORK_PASSPHRASE and supports the legacy override', async () => {
+    const passphrase = 'Standalone Network ; February 2017'
+    vi.stubEnv('NEXT_PUBLIC_NETWORK_PASSPHRASE', passphrase)
+    vi.stubEnv('NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE', 'legacy passphrase')
+    vi.resetModules()
+
+    const network = await import('./network')
+
+    expect(network.NETWORK_PASSPHRASE).toBe(passphrase)
+
+    vi.stubEnv('NEXT_PUBLIC_NETWORK_PASSPHRASE', '')
+    vi.resetModules()
+    const legacyNetwork = await import('./network')
+    expect(legacyNetwork.NETWORK_PASSPHRASE).toBe('legacy passphrase')
+  })
+
   it('only allows plain HTTP for http:// URLs', () => {
     expect(allowHttpFor('http://localhost:8000/rpc')).toBe(true)
     expect(allowHttpFor('https://soroban-testnet.stellar.org')).toBe(false)

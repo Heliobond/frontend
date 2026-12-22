@@ -45,13 +45,23 @@ export interface SessionContextValue {
 
 const SessionContext = createContext<SessionContextValue | null>(null)
 
+/**
+ * Reads the authenticated session from the nearest `SessionProvider`.
+ *
+ * @returns Session identity, authentication state, token, and authenticated fetch helper.
+ * @throws If called outside a `SessionProvider`.
+ */
 export function useSession(): SessionContextValue {
   const ctx = useContext(SessionContext)
   if (!ctx) throw new Error('useSession must be used within <SessionProvider>')
   return ctx
 }
 
-/** Like useSession, but null outside a <SessionProvider> (e.g. isolated component tests). */
+/**
+ * Reads the session when available without requiring a `SessionProvider`.
+ *
+ * @returns The session context, or `null` when no provider is mounted.
+ */
 export function useOptionalSession(): SessionContextValue | null {
   return useContext(SessionContext)
 }

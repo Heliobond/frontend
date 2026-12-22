@@ -30,6 +30,11 @@ function readE2eLockExpiresAt(): number | null {
   }
 }
 
+/**
+ * Reads vault limits and the connected wallet's withdrawal lock status.
+ *
+ * @returns Current vault limits, loading state, and any read error code.
+ */
 export function useVaultLimits() {
   const { address, isDemo, network: walletNetwork } = useWallet()
   const network = (process.env.NEXT_PUBLIC_STELLAR_NETWORK?.toLowerCase() ||

@@ -45,11 +45,13 @@ export const STELLAR_NETWORK_UPPERCASE: StellarNetworkUpper =
 
 /**
  * Passphrase transactions are built and signed with. Defaults to the selected
- * network's; NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE overrides it so e2e runs can
- * target a local stellar/quickstart ("Standalone Network ; February 2017").
+ * network's; NEXT_PUBLIC_NETWORK_PASSPHRASE overrides it so local devnets can
+ * target stellar/quickstart ("Standalone Network ; February 2017").
  */
 export const NETWORK_PASSPHRASE: string =
-  process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE || PASSPHRASES[STELLAR_NETWORK]
+  process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE ||
+  process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE ||
+  PASSPHRASES[STELLAR_NETWORK]
 
 const KNOWN_PASSPHRASES: Record<string, string> = {
   [PASSPHRASES.public]: 'Mainnet',

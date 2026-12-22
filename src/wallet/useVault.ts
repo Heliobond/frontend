@@ -15,6 +15,11 @@ export interface VaultState {
   refresh: () => void
 }
 
+/**
+ * Reads the connected wallet's vault share price and total assets.
+ *
+ * @returns Vault values, last successful fetch time, loading/error state, and refresh action.
+ */
 export function useVault(): VaultState {
   const { address, isDemo, network: walletNetwork } = useWallet()
   // Allow explicit override via env var, otherwise use wallet's network, fallback to public

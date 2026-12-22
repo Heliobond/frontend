@@ -12,6 +12,9 @@ export interface LoadMoreState {
 /**
  * Client-side "Load more" pagination shared by list views (#1291). Starts with
  * one page visible and grows by `pageSize` on each `showMore()`.
+ *
+ * @param pageSize - Number of items to reveal initially and on each subsequent page.
+ * @returns The visible item count and actions to reveal or reset the list.
  */
 export function useLoadMore(pageSize: number): LoadMoreState {
   const [visibleCount, setVisibleCount] = useState(pageSize)

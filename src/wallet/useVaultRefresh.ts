@@ -5,7 +5,12 @@ import { subscribeVaultEvents } from '../lib/websocket'
 import { subscribeTransactionConfirmed } from './vaultEvents'
 import { defaultPollingConfig } from '../lib/polling'
 
-/** Refresh visible vault consumers after transactions, contract events, or tab return. */
+/**
+ * Refreshes visible vault consumers after transactions, contract events, or tab return.
+ *
+ * @param enabled - Whether event subscriptions and periodic refreshes should run.
+ * @returns A refresh counter and an action to trigger an immediate refresh.
+ */
 export function useVaultRefresh(enabled: boolean) {
   const [tick, setTick] = useState(0)
   const refresh = useCallback(() => {

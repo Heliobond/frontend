@@ -84,6 +84,8 @@ const YieldAlertContext = createContext<YieldAlertContextValue | null>(null)
  * @example
  * const { hasAlertForBond, add } = useYieldAlerts()
  * if (!hasAlertForBond(bond.id)) add(bond.id, bond.name, 8, 'above')
+ *
+ * @returns Yield-alert state and actions for adding, removing, and checking alerts.
  */
 export function useYieldAlerts(): YieldAlertContextValue {
   const ctx = useContext(YieldAlertContext)

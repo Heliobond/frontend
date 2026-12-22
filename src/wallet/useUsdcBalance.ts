@@ -21,6 +21,8 @@ export interface UsdcBalanceState {
  * In demo mode (isDemo === true), keeps the demo fixture balance (240 USDC).
  * While loading or when the balance is unknown/unavailable (disconnected, SAC unconfigured, read failure),
  * returns `balance: null` so callers do not invent a number.
+ *
+ * @returns The current USDC balance, loading/error state, and refresh action.
  */
 export function useUsdcBalance(): UsdcBalanceState {
   const { address, isDemo, network: walletNetwork } = useWallet()
